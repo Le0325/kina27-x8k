@@ -1,5 +1,5 @@
 // ============================================================================
-// KINA 2027 – REN, SNABB APP-LOGIK (all data i data.js)
+// KINA 2027 – APP-LOGIK v11 (0 emojis, SVG-ikoner, öppen tidslinje, delade platser)
 // ============================================================================
 
 (function () {
@@ -11,39 +11,22 @@
     return;
   }
 
+  const SVG = {
+    sun: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+    moon: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+    copy: '<svg class="ico-copy" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+    check: '<svg class="ico-check" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>',
+    car: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
+    train: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/></svg>',
+  };
+
   const STORAGE_KEYS = {
     checklist: 'kina2027_checklist_v3',
     expanded:  'kina2027_expanded_days_v3',
     theme:     'kina2027_theme_v1',
+    sim:       'kina2027_sim_v1',
   };
 
-  const state = {
-    activeTab: 'oversikt',
-    scheduleCity: 'Alla',
-    scheduleTraveler: 'all',
-    scheduleSearch: '',
-    scheduleFixedOnly: false,
-    // Days start collapsed for instant overview; clicked days stay open in localStorage
-    expandedDays: loadJson(STORAGE_KEYS.expanded, {}),
-    budgetView: 'main',
-    activeDetailTab: 'activities',
-    activityRegion: 'Alla',
-    sim: {
-      roomModeOdd: DATA.params.roomModeOdd,
-      exchangeRate: DATA.params.exchangeRate,
-      foodPerDayCny: DATA.params.foodPerDayCny,
-      bufferPct: Math.round(DATA.params.bufferPct * 100),
-    },
-    checklistDone: loadJson(STORAGE_KEYS.checklist, {}),
-    chkFilter: 'all',
-    taxiModalItems: [],
-    taxiModalIndex: 0,
-  };
-
-  let leafletMap = null;
-  let toastTimer = null;
-
-  // --- Helpers ---
   function loadJson(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -56,25 +39,68 @@
     try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* ignore */ }
   }
 
+  const defaultSim = {
+    roomModeOdd: DATA.params.roomModeOdd,
+    exchangeRate: DATA.params.exchangeRate,
+    foodPerDayCny: DATA.params.foodPerDayCny,
+    bufferPct: Math.round(DATA.params.bufferPct * 100),
+  };
+
+  const state = {
+    activeTab: 'oversikt',
+    scheduleCity: 'Alla',
+    scheduleTraveler: 'all',
+    scheduleSearch: '',
+    scheduleFixedOnly: false,
+    expandedDays: loadJson(STORAGE_KEYS.expanded, {}),
+    budgetView: 'main',
+    activeDetailTab: 'activities',
+    activityRegion: 'Alla',
+    sim: { ...defaultSim, ...loadJson(STORAGE_KEYS.sim, {}) },
+    checklistDone: loadJson(STORAGE_KEYS.checklist, {}),
+    chkFilter: 'all',
+    taxiModalItems: [],
+    taxiModalIndex: 0,
+    taxiIsPhrase: false,
+    taxiFromGuide: false,
+  };
+
+  let leafletMap = null;
+  let toastTimer = null;
+
   function showToast(msg) {
     const el = document.getElementById('toast');
     if (!el) return;
     el.textContent = msg;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2400);
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
   }
 
-  function copyText(text, successMsg) {
+  function flashCopied(btn) {
+    if (!btn) return;
+    btn.classList.add('is-copied');
+    const iconSlot = btn.querySelector('.copy-ico-slot');
+    if (iconSlot) iconSlot.innerHTML = SVG.check;
+    clearTimeout(btn._copyTimer);
+    btn._copyTimer = setTimeout(() => {
+      btn.classList.remove('is-copied');
+      if (iconSlot) iconSlot.innerHTML = SVG.copy;
+    }, 1400);
+  }
+
+  function copyText(text, successMsg, sourceBtn) {
+    const onDone = () => {
+      flashCopied(sourceBtn);
+      showToast(successMsg);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text)
-        .then(() => showToast(successMsg))
-        .catch(() => fallbackCopy(text, successMsg));
+      navigator.clipboard.writeText(text).then(onDone).catch(() => fallbackCopy(text, onDone));
     } else {
-      fallbackCopy(text, successMsg);
+      fallbackCopy(text, onDone);
     }
   }
-  function fallbackCopy(text, successMsg) {
+  function fallbackCopy(text, onDone) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
@@ -83,7 +109,7 @@
     ta.select();
     try {
       document.execCommand('copy');
-      showToast(successMsg);
+      onDone();
     } catch {
       prompt('Kopiera texten:', text);
     }
@@ -179,14 +205,14 @@
     const payFeeFriend = (hotelFriend + domFriend + foodFriend + actFriend + localFriend + extraFeeBaseFriend) * feePct;
 
     const categories = [
-      { key: 'flights',   name: 'Internationella Open-jaw-flyg', desc: 'ARN→BJS & KMG→ARN (huvudgrupp) resp. ARN→CKG & KMG→ARN (kompis), inkl. bagage', color: '#c44536', main: p.flightMainSek,              friend: p.flightFriendSek },
-      { key: 'food',      name: 'Mat & Dryck',                   desc: `${foodDay} CNY/dag × 30 resp. 13 dgr i Kina`,                                   color: '#d97706', main: foodMain,                     friend: foodFriend },
-      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      desc: `29 nätter huvudgrupp / 12 nätter kompis (${roomMode} vid 3 pers)`,              color: '#2f5568', main: hotelMain,                    friend: hotelFriend },
-      { key: 'pretravel', name: 'Före avresa & Vacciner',        desc: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring',                      color: '#6b5b95', main: preTravelMain,                friend: preTravelFriend },
-      { key: 'activities',name: 'Aktiviteter & Guidelines',      desc: 'Fullpris på alla 26 punkter inkl. valfria dagsturer (Leshan, Dazu, Sanxingdui)',color: '#246a4e', main: actMain,                      friend: actFriend },
-      { key: 'domestic',  name: 'Snabbtåg i Kina (100 % tåg)',   desc: 'Samtliga 11 tågsträckor inkl. valfria dagsturer via Railway12306',              color: '#4c7c89', main: domMain,                      friend: domFriend },
-      { key: 'local',     name: 'Lokal transport (metro/DiDi)',  desc: `${localDay} CNY/dag × 30 resp. 13 dgr`,                                         color: '#8c6d46', main: localMain,                    friend: localFriend },
-      { key: 'running',   name: 'Tvätt, Diamox & Betalavgifter', desc: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)',                                color: '#7a746c', main: runningBaseMain + payFeeMain, friend: runningBaseFriend + payFeeFriend },
+      { key: 'flights',   name: 'Internationella Open-jaw-flyg', desc: 'ARN→BJS & KMG→ARN (huvudgrupp) resp. ARN→CKG & KMG→ARN (kompis), inkl. bagage', color: '#e25f4d', main: p.flightMainSek,              friend: p.flightFriendSek },
+      { key: 'food',      name: 'Mat & Dryck',                   desc: `${foodDay} CNY/dag × 30 resp. 13 dgr i Kina`,                                   color: '#e59a3a', main: foodMain,                     friend: foodFriend },
+      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      desc: `29 nätter huvudgrupp / 12 nätter kompis (${roomMode} vid 3 pers)`,              color: '#5b95ae', main: hotelMain,                    friend: hotelFriend },
+      { key: 'pretravel', name: 'Före avresa & Vacciner',        desc: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring',                      color: '#8f7ec4', main: preTravelMain,                friend: preTravelFriend },
+      { key: 'activities',name: 'Aktiviteter & Guidelines',      desc: 'Fullpris på alla aktiviteter inkl. valfria dagsturer (Leshan, Dazu, Sanxingdui)',color: '#46b583', main: actMain,                      friend: actFriend },
+      { key: 'domestic',  name: 'Snabbtåg i Kina (100 % tåg)',   desc: 'Samtliga 11 tågsträckor inkl. valfria dagsturer via Railway12306',              color: '#5ca3b0', main: domMain,                      friend: domFriend },
+      { key: 'local',     name: 'Lokal transport (metro/DiDi)',  desc: `${localDay} CNY/dag × 30 resp. 13 dgr`,                                         color: '#b48d5c', main: localMain,                    friend: localFriend },
+      { key: 'running',   name: 'Tvätt, Diamox & Betalavgifter', desc: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)',                                color: '#8f887d', main: runningBaseMain + payFeeMain, friend: runningBaseFriend + payFeeFriend },
     ].map(c => ({ ...c, group: c.main * nMain + c.friend * nFriend }));
 
     const subMain = categories.reduce((s, c) => s + c.main, 0);
@@ -206,10 +232,9 @@
       preRows,
       payFeeMain,
       payFeeFriend,
-      main:   { sub: subMain,   buf: bufMain,   total: subMain + bufMain,     margin: p.maxBudgetCapSek - (subMain + bufMain), avgNight: hotelMain / p.mainNights },
+      main:   { sub: subMain,   buf: bufMain,   total: subMain + bufMain,     avgNight: hotelMain / p.mainNights },
       friend: { sub: subFriend, buf: bufFriend, total: subFriend + bufFriend, avgNight: hotelFriend / p.friendNights },
       group:  { sub: subGroup,  buf: bufGroup,  total: subGroup + bufGroup },
-      cap: p.maxBudgetCapSek,
     };
   }
 
@@ -244,18 +269,47 @@
     document.getElementById('schedule-search').value = '';
     document.getElementById('schedule-traveler-filter').value = 'all';
     document.getElementById('schedule-fixed-only').checked = false;
-    // Open the days of that specific city when jumping directly to it!
     DATA.days.forEach(d => {
-      if (d.hotelCity === cityName) state.expandedDays[d.day] = true;
+      const c = DATA.cities.find(x => x.id === d.cityId);
+      if ((c && c.name === cityName) || d.hotelCity === cityName) state.expandedDays[d.day] = true;
     });
     saveJson(STORAGE_KEYS.expanded, state.expandedDays);
     renderSchedule();
     switchTab('schema');
   }
 
+  function jumpToDayInSchedule(dayNum) {
+    const dayObj = DATA.days.find(d => d.day === dayNum);
+    if (!dayObj) return;
+    state.scheduleCity = 'Alla';
+    state.scheduleTraveler = 'all';
+    state.scheduleSearch = '';
+    state.scheduleFixedOnly = false;
+    state.expandedDays[dayNum] = true;
+    saveJson(STORAGE_KEYS.expanded, state.expandedDays);
+    renderSchedule();
+    switchTab('schema');
+    setTimeout(() => {
+      const el = document.querySelector(`.day-row[data-day="${dayNum}"]`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  }
+
   // ==========================================================================
   // 1. OVERVIEW, CITY GUIDES & MAP
   // ==========================================================================
+  function renderBarSplitBtn(b, extraClass = '') {
+    return `
+      <button type="button" class="bar-split ${extraClass}" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
+        <span class="bar-split-name">${esc(b.name)}</span>
+        <span class="bar-split-cn">
+          <span class="cn-inline">${esc(b.cn)}</span>
+          <span class="copy-ico-slot">${SVG.copy}</span>
+        </span>
+      </button>
+    `;
+  }
+
   function renderOverviewStatic() {
     document.getElementById('brand-title').textContent = DATA.meta.title;
     document.getElementById('hero-title').textContent = DATA.meta.title;
@@ -300,7 +354,6 @@
       }
     });
 
-    // 8 Stadskort med riktiga foton, vibe, väder, mat & barer
     const gridEl = document.getElementById('city-guides-grid');
     gridEl.innerHTML = DATA.cities.map((c, idx) => `
       <article class="city-guide-card" data-open-city="${esc(c.name)}">
@@ -326,11 +379,7 @@
             <div class="cg-row cg-bars-row">
               <span class="cg-lbl">Barer</span>
               <span class="cg-bar-chips">
-                ${(c.bars || []).map(b => `
-                  <button type="button" class="copy-cn-chip" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
-                    📋 ${esc(b.name)} <span class="cn-inline">${esc(b.cn)}</span>
-                  </button>
-                `).join('')}
+                ${(c.bars || []).map(b => renderBarSplitBtn(b)).join('')}
               </span>
             </div>
           </div>
@@ -348,7 +397,7 @@
       if (copyBtn) {
         e.stopPropagation();
         const cn = copyBtn.dataset.copyCn;
-        copyText(cn, `Kopierade ${cn} – klistra in i Amap / DiDi!`);
+        copyText(cn, `Kopierade ${cn} – klistra in i Amap / DiDi`, copyBtn);
         return;
       }
       const card = e.target.closest('[data-open-city]');
@@ -380,18 +429,18 @@
 
     (DATA.routeLegs || []).forEach(leg => {
       leg.path.forEach(pt => allBoundsCoords.push(pt));
-      L.polyline(leg.path, { color: '#ffffff', weight: 6, opacity: 0.72, interactive: false }).addTo(leafletMap);
-      const line = L.polyline(leg.path, { color: '#c44536', weight: 3.2, opacity: 0.92, lineJoin: 'round', lineCap: 'round' }).addTo(leafletMap);
+      L.polyline(leg.path, { color: '#ffffff', weight: 5.5, opacity: 0.72, interactive: false }).addTo(leafletMap);
+      const line = L.polyline(leg.path, { color: '#d84f3e', weight: 3.2, opacity: 0.94, lineJoin: 'round', lineCap: 'round' }).addTo(leafletMap);
       const tooltipHtml = `
         <div style="font-family:system-ui,sans-serif;line-height:1.35;color:var(--text)">
-          <strong>🚄 ${esc(leg.label)}</strong><br/>
+          <strong>${esc(leg.label)}</strong><br/>
           <span style="font-size:12px;color:var(--text-muted)">${esc(leg.day)} • ${esc(leg.duration)}</span><br/>
           <span style="font-size:11.5px;color:var(--text-light)">${esc(leg.via)}</span>
         </div>
       `;
       line.bindTooltip(tooltipHtml, { sticky: true, direction: 'top', opacity: 0.96 });
-      line.on('mouseover', () => line.setStyle({ weight: 5.4, opacity: 1 }));
-      line.on('mouseout', () => line.setStyle({ weight: 3.2, opacity: 0.92 }));
+      line.on('mouseover', () => line.setStyle({ weight: 5.2, opacity: 1 }));
+      line.on('mouseout', () => line.setStyle({ weight: 3.2, opacity: 0.94 }));
     });
 
     (DATA.waypoints || []).forEach(wp => {
@@ -400,9 +449,9 @@
         <div style="font-family:system-ui,sans-serif;min-width:190px;color:var(--text)">
           <div style="font-weight:700;font-size:13.5px;margin-bottom:2px">◆ ${esc(wp.name)} <span style="color:var(--text-muted);font-weight:500">${esc(wp.cn)}</span></div>
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">${esc(wp.date)} • ${esc(wp.note)}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
             <a href="${esc(wp.mapsUrl)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--slate)">Google Maps ↗</a>
-            <a href="#schema" data-popup-city="${esc(wp.filterKey)}" style="font-size:12px;font-weight:600;color:var(--terra)">Visa i schema</a>
+            <a href="#schema" data-popup-city="${esc(wp.filterKey)}" style="font-size:12px;font-weight:600;color:var(--terra)">Visa i schema →</a>
           </div>
         </div>
       `;
@@ -411,13 +460,13 @@
 
     DATA.cities.forEach((c, idx) => {
       allBoundsCoords.push([c.lat, c.lng]);
-      const icon = L.divIcon({ className: '', html: `<div class="china-marker">${idx + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
+      const icon = L.divIcon({ className: '', html: `<div class="china-marker">${idx + 1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
       const popupHtml = `
         <div style="font-family:system-ui,sans-serif;min-width:200px;color:var(--text)">
-          <div style="font-weight:700;font-size:14px;margin-bottom:2px">${idx + 1}. ${esc(c.name)} <span style="color:var(--text-muted);font-weight:500">${esc(c.cn)}</span></div>
+          <div style="font-weight:700;font-size:14px;margin-bottom:2px">${String(idx + 1).padStart(2, '0')} ${esc(c.name)} <span style="color:var(--text-muted);font-weight:500">${esc(c.cn)}</span></div>
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">${esc(c.dates)} • ${c.nights} n • ${esc(c.temp)}</div>
           <div style="font-size:12px;margin-bottom:8px">${esc(c.vibe)}</div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
             <a href="${esc(c.mapsUrl)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--slate)">Google Maps ↗</a>
             <a href="#schema" data-popup-city="${esc(c.name)}" style="font-size:12px;font-weight:600;color:var(--terra)">Öppna i schema →</a>
           </div>
@@ -436,34 +485,61 @@
     });
   }
 
-  function updateCountdown() {
-    const target = new Date('2027-06-11T00:00:00+02:00').getTime();
-    const end    = new Date('2027-07-11T23:59:59+02:00').getTime();
-    const now    = Date.now();
-    const lbl    = document.getElementById('countdown-label');
+  let currentTripDay = null;
 
-    if (now >= target && now <= end) {
-      lbl.textContent = 'Resan pågår just nu!';
-      document.getElementById('cd-days').textContent = `Dag ${Math.floor((now - target) / 86400000)}`;
-      document.getElementById('cd-hours').textContent = '✈️';
-      document.getElementById('cd-mins').textContent = '🇨🇳';
+  function updateCountdown() {
+    // Use China time (+08:00) during the trip so day number matches local Beijing/Yunnan date
+    const startCn = new Date('2027-06-11T00:00:00+08:00').getTime();
+    const endCn   = new Date('2027-07-11T23:59:59+08:00').getTime();
+    const depSe   = new Date('2027-06-11T00:00:00+02:00').getTime();
+    const now     = Date.now();
+    const lbl     = document.getElementById('countdown-label');
+    const todayBtn = document.getElementById('btn-jump-today');
+
+    if (now >= startCn && now <= endCn) {
+      const dayIdx = Math.min(30, Math.max(0, Math.floor((now - startCn) / 86400000)));
+      currentTripDay = dayIdx;
+      const dayObj = DATA.days.find(d => d.day === dayIdx);
+      lbl.textContent = 'PÅGÅR NU (KINA-TID)';
+      document.getElementById('cd-days').textContent = `DAG ${String(dayIdx).padStart(2, '0')}`;
+      document.getElementById('cd-days-lbl').textContent = dayObj ? dayObj.hotelCity : 'Kina';
+      document.getElementById('cd-hours').textContent = '';
+      document.getElementById('cd-hours-lbl').textContent = '';
+      document.getElementById('cd-mins').textContent = '';
+      document.getElementById('cd-mins-lbl').textContent = '';
+      document.getElementById('cd-sep-1').hidden = true;
+      document.getElementById('cd-sep-2').hidden = true;
+      if (todayBtn) {
+        todayBtn.textContent = `Hoppa till Dag ${dayIdx} →`;
+        todayBtn.hidden = false;
+      }
       return;
     }
-    if (now > end) {
-      lbl.textContent = 'Resan genomförd!';
+
+    currentTripDay = null;
+    if (todayBtn) todayBtn.hidden = true;
+    document.getElementById('cd-sep-1').hidden = false;
+    document.getElementById('cd-sep-2').hidden = false;
+    document.getElementById('cd-days-lbl').textContent = 'dgr';
+    document.getElementById('cd-hours-lbl').textContent = 'tim';
+    document.getElementById('cd-mins-lbl').textContent = 'min';
+
+    if (now > endCn) {
+      lbl.textContent = 'RESAN GENOMFÖRD';
       document.getElementById('cd-days').textContent = '0';
-      document.getElementById('cd-hours').textContent = '0';
-      document.getElementById('cd-mins').textContent = '0';
+      document.getElementById('cd-hours').textContent = '00';
+      document.getElementById('cd-mins').textContent = '00';
       return;
     }
-    const diff = target - now;
+
+    const diff = depSe - now;
     document.getElementById('cd-days').textContent = String(Math.floor(diff / 86400000));
     document.getElementById('cd-hours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
     document.getElementById('cd-mins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
   }
 
   // ==========================================================================
-  // 2. SCHEDULE – GRUPPERAT PER STAD MED BARER, VÄDER & KOMPAKTA DAGAR
+  // 2. SCHEDULE – ÖPPEN TIDSLINJE, TÅGBRYGGOR & SAMMANSATTA PLATSER
   // ==========================================================================
   function getTaxiCardsForDay(dayObj) {
     return (DATA.taxiCards || []).filter(t => t.day === dayObj.day).map(t => ({
@@ -472,17 +548,44 @@
   }
 
   function renderScheduleCityChips() {
-    const cities = ['Alla', 'Beijing', "Xi'an", 'Chengdu', 'Chongqing', 'Yunnan', 'Dali', 'Lijiang', 'Shangri-La', 'Kunming'];
-    document.getElementById('schedule-city-chips').innerHTML = cities.map(city => `
-      <button class="chip ${state.scheduleCity === city ? 'active' : ''}" data-scity="${esc(city)}">${esc(city)}</button>
+    const items = [
+      { key: 'Alla', label: 'Alla' },
+      ...DATA.cities.map((c, idx) => ({ key: c.name, label: `${String(idx + 1).padStart(2, '0')} ${c.name}` })),
+    ];
+    document.getElementById('schedule-city-chips').innerHTML = items.map(it => `
+      <button class="city-tab ${state.scheduleCity === it.key ? 'active' : ''}" data-scity="${esc(it.key)}" role="tab" aria-selected="${state.scheduleCity === it.key}">
+        ${esc(it.label)}
+      </button>
     `).join('');
   }
 
   function matchesCityFilter(day, filter) {
     if (filter === 'Alla') return true;
-    if (filter === 'Yunnan') return ['dali', 'lijiang', 'shangrila'].includes(day.cityId);
     const cityObj = DATA.cities.find(c => c.id === day.cityId);
     return (cityObj && cityObj.name === filter) || day.hotelCity === filter;
+  }
+
+  function renderTransitStrip(t) {
+    if (!t) return '';
+    return `
+      <div class="transit-strip">
+        <button type="button" class="transit-station" data-copy-cn="${esc(t.fromCn)}" title="Kopiera ${esc(t.fromCn)} för Amap/DiDi">
+          <span class="ts-name">${esc(t.from)}</span>
+          <span class="ts-cn cn-inline">${esc(t.fromCn)}</span>
+          <span class="copy-ico-slot">${SVG.copy}</span>
+        </button>
+        <div class="transit-line">
+          <span class="transit-dash"></span>
+          <span class="transit-pill mono">${SVG.train} ${esc(t.code)} · ${esc(t.duration)}</span>
+          <span class="transit-dash"></span>
+        </div>
+        <button type="button" class="transit-station" data-copy-cn="${esc(t.toCn)}" title="Kopiera ${esc(t.toCn)} för Amap/DiDi">
+          <span class="ts-name">${esc(t.to)}</span>
+          <span class="ts-cn cn-inline">${esc(t.toCn)}</span>
+          <span class="copy-ico-slot">${SVG.copy}</span>
+        </button>
+      </div>
+    `;
   }
 
   function renderSchedule() {
@@ -493,7 +596,7 @@
       if (!matchesCityFilter(d, state.scheduleCity)) return false;
       if (state.scheduleTraveler === 'main-only' && d.friendStatus === 'Ja') return false;
       if (state.scheduleTraveler === 'with-friend' && d.friendStatus !== 'Ja') return false;
-      if (state.scheduleFixedOnly && d.dayType !== 'fixed') return false;
+      if (state.scheduleFixedOnly && d.dayType !== 'fixed' && !d.bookingAlert) return false;
       if (q) {
         const hay = `${d.day} ${d.date} ${d.weekday} ${d.title} ${d.hotelCity} ${d.transport} ${d.activities} ${d.practical} ${d.foodToTry}`.toLowerCase();
         if (!hay.includes(q)) return false;
@@ -501,7 +604,7 @@
       return true;
     });
 
-    document.getElementById('schedule-count-info').textContent = `Visar ${filtered.length} av ${DATA.days.length} dagar`;
+    document.getElementById('schedule-count-info').textContent = `${filtered.length} / ${DATA.days.length} dagar`;
     const listEl = document.getElementById('timeline-list');
 
     if (filtered.length === 0) {
@@ -509,7 +612,6 @@
       return;
     }
 
-    // Group days by cityId in route order
     const groups = [];
     const groupMap = new Map();
     filtered.forEach(d => {
@@ -529,7 +631,7 @@
       const c = grp.city;
       const cityIdx = c ? (DATA.cities.findIndex(x => x.id === c.id) + 1) : '';
       const cityHeaderHtml = c ? `
-        <div class="city-section-head ${c.image ? 'has-photo' : ''}">
+        <div class="city-section-head">
           ${c.image ? `<img class="csh-bg-img" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" style="object-position:${esc(c.imagePos || 'center')}" />` : ''}
           <div class="csh-scrim" aria-hidden="true"></div>
           <div class="csh-content">
@@ -544,14 +646,10 @@
               <span class="csh-travelers-tag">${esc(c.travelers)}</span>
             </div>
             <div class="csh-vibe-bar">
-              <span class="csh-eat"><strong>Mat:</strong> ${esc(c.mustEat)}</span>
+              <span><strong>Mat:</strong> ${esc(c.mustEat)}</span>
               <span class="csh-bars">
                 <strong>Barer:</strong>
-                ${(c.bars || []).map(b => `
-                  <button type="button" class="copy-cn-chip on-photo" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
-                    📋 ${esc(b.name)} <span class="cn-inline">${esc(b.cn)}</span>
-                  </button>
-                `).join('')}
+                ${(c.bars || []).map(b => renderBarSplitBtn(b, 'on-photo')).join('')}
               </span>
             </div>
           </div>
@@ -561,52 +659,66 @@
       const daysHtml = grp.days.map(d => {
         const isOpen = isSearching || !!state.expandedDays[d.day];
         const isFixed = d.dayType === 'fixed';
-        const typeBadge = isFixed
-          ? '<span class="badge badge-amber">🔒 Fast</span>'
-          : '<span class="badge badge-jade">🍺 Fri dag</span>';
-        const friendBadge = d.friendStatus === 'Ja'
-          ? '<span class="badge badge-slate">4 pers</span>'
-          : (d.friendStatus === 'Flyg ARN' ? '<span class="badge badge-neutral">Kompis flyger</span>' : '');
+        const hasAlert = !!d.bookingAlert;
+        const isTransit = !!d.transit;
+
+        const statusFlags = [];
+        if (isFixed) statusFlags.push('<span class="status-flag is-fixed"><span class="flag-dot"></span>Fast</span>');
+        if (hasAlert) statusFlags.push('<span class="status-flag is-alert"><span class="flag-dot"></span>Släpp</span>');
+        if (d.friendStatus === 'Ja') statusFlags.push('<span class="status-flag is-group">4 pers</span>');
+        else if (d.friendStatus === 'Flyg ARN') statusFlags.push('<span class="status-flag is-group">Kompis flyger</span>');
 
         const dayTaxi = getTaxiCardsForDay(d);
-        const taxiBtnHtml = dayTaxi.length > 0
-          ? `<button type="button" class="taxi-btn" data-day-taxi="${d.day}">🚕 Taxi-kort (中文)</button>`
+        const quickTaxiBtn = dayTaxi.length > 0
+          ? `<button type="button" class="day-taxi-quick" data-day-taxi="${d.day}" title="Öppna kinesiskt taxi-kort för Dag ${d.day}" aria-label="Taxi-kort Dag ${d.day}">${SVG.car}</button>`
+          : '';
+        const bodyTaxiBtn = dayTaxi.length > 0
+          ? `<button type="button" class="taxi-btn" data-day-taxi="${d.day}">${SVG.car}<span>Taxi-kort (中文)</span></button>`
           : '';
 
-        const placeLinks = (d.places || []).map(p => {
-          const copyPart = p.cn
-            ? `<button type="button" class="copy-cn-chip" data-copy-cn="${esc(p.cn)}" title="Kopiera ${esc(p.cn)} för Amap/DiDi">📋 ${esc(p.cn)}</button>`
-            : '';
-          return `<a class="map-chip" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener noreferrer">📍 ${esc(p.label)} ↗</a>${copyPart}`;
-        }).join('');
+        // Joined split location components: [ Plats ↗ | 中文 copy ]
+        const placeLinks = (d.places || []).map(p => `
+          <span class="place-split">
+            <a class="place-split-map" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener noreferrer" title="Öppna ${esc(p.label)} i Google Maps">
+              <span>${esc(p.label)}</span><span class="ext-arrow" aria-hidden="true">↗</span>
+            </a>
+            ${p.cn ? `
+              <button type="button" class="place-split-copy" data-copy-cn="${esc(p.cn)}" title="Kopiera ${esc(p.cn)} för Amap/DiDi">
+                <span class="cn-inline">${esc(p.cn)}</span>
+                <span class="copy-ico-slot">${SVG.copy}</span>
+              </button>
+            ` : ''}
+          </span>
+        `).join('');
 
         const foodHtml = (d.foodToTry && d.foodToTry !== '-')
-          ? `<span class="food-tag">🍜 ${esc(d.foodToTry)}</span>`
+          ? `<span class="food-inline"><span class="food-lbl mono">MAT</span><span>${esc(d.foodToTry)}</span></span>`
           : '';
 
         const hasPractical = !!(d.practical && d.practical.trim());
 
         return `
-          <article class="day-card ${isFixed ? 'critical' : 'guideline'} ${isOpen ? '' : 'collapsed'}" data-day="${d.day}">
-            <button class="day-header" type="button" aria-expanded="${isOpen}">
-              <div class="day-header-left">
-                <div class="day-badge">
-                  <span class="d-num">Dag ${d.day}</span>
+          <article class="day-row ${isFixed ? 'is-fixed' : ''} ${isTransit ? 'is-transit' : ''} ${isOpen ? 'is-open' : 'collapsed'}" data-day="${d.day}">
+            <div class="day-header-wrap">
+              <button class="day-header" type="button" aria-expanded="${isOpen}">
+                <div class="day-rail-col mono">
+                  <span class="rail-dot ${isFixed ? 'amber' : (hasAlert ? 'terra' : '')}"></span>
+                  <span class="d-num">DAG ${String(d.day).padStart(2, '0')}</span>
                   <span class="d-date">${esc(d.weekday)} ${esc(fmtDateShort(d.date))}</span>
                 </div>
                 <div class="day-title-wrap">
                   <div class="day-title">${esc(d.title)}</div>
-                  <div class="day-subline">
-                    <span>${esc(d.transport)}</span>
-                  </div>
+                  <div class="day-subline">${esc(d.transport)}</div>
                 </div>
-              </div>
-              <div class="day-header-right">
-                ${typeBadge}
-                ${friendBadge}
-                <span class="chevron" aria-hidden="true">▾</span>
-              </div>
-            </button>
+                <div class="day-header-right">
+                  ${statusFlags.join('')}
+                  <span class="chevron" aria-hidden="true">▾</span>
+                </div>
+              </button>
+              ${quickTaxiBtn}
+            </div>
+
+            ${isTransit ? renderTransitStrip(d.transit) : ''}
 
             <div class="day-body">
               <div class="day-detail-grid ${hasPractical ? '' : 'single-col'}">
@@ -617,12 +729,12 @@
                 ${hasPractical ? `
                 <div>
                   <div class="day-section-lbl">Bokning &amp; Praktiskt</div>
-                  <div class="day-practical ${isFixed ? 'alert' : ''}">${esc(d.practical)}</div>
+                  <div class="day-practical ${(isFixed || hasAlert) ? 'alert' : ''}">${esc(d.practical)}</div>
                 </div>` : ''}
               </div>
               <div class="day-meta-strip">
                 <div class="maps-link-row">
-                  ${taxiBtnHtml}
+                  ${bodyTaxiBtn}
                   ${placeLinks}
                 </div>
                 ${foodHtml}
@@ -644,8 +756,8 @@
     const view = state.budgetView;
     const fx = state.sim.exchangeRate;
 
-    const fxRateEl = document.getElementById('fx-rate-display');
-    if (fxRateEl) fxRateEl.textContent = fx.toFixed(2).replace('.', ',');
+    const fxRateInp = document.getElementById('fx-rate-input');
+    if (fxRateInp && document.activeElement !== fxRateInp) fxRateInp.value = fx.toFixed(2);
 
     const heroMainTotal = document.getElementById('hero-main-total');
     if (heroMainTotal) heroMainTotal.textContent = fmtSek(b.main.total);
@@ -676,7 +788,7 @@
       return `
         <div class="cat-row">
           <div class="cat-row-top">
-            <span class="cat-name">${esc(c.name)}</span>
+            <span class="cat-name"><span class="cat-dot" style="background:${c.color}"></span>${esc(c.name)}</span>
             <span><span class="cat-amount">${fmtSek(val)}</span><span class="cat-pct">${pct.toFixed(1)} %</span></span>
           </div>
           <div class="cat-desc">${esc(c.desc)}</div>
@@ -686,11 +798,11 @@
     }).join('') + `
       <div class="cat-row">
         <div class="cat-row-top">
-          <span class="cat-name">Säkerhetsbuffert (${state.sim.bufferPct} %)</span>
+          <span class="cat-name"><span class="cat-dot" style="background:#8f887d"></span>Säkerhetsbuffert (${state.sim.bufferPct} %)</span>
           <span><span class="cat-amount">${fmtSek(activeObj.buf)}</span><span class="cat-pct">${((activeObj.buf / totalDenom) * 100).toFixed(1)} %</span></span>
         </div>
         <div class="cat-desc">Uteliv, lokala inköp &amp; oförutsett</div>
-        <div class="cat-track"><div class="cat-fill" style="width:${(activeObj.buf / totalDenom) * 100}%;background:#a8a29e"></div></div>
+        <div class="cat-track"><div class="cat-fill" style="width:${(activeObj.buf / totalDenom) * 100}%;background:#8f887d"></div></div>
       </div>
     `;
 
@@ -722,7 +834,7 @@
       <tr>
         <td><strong>${esc(t.route)}</strong></td>
         <td>${esc(t.mode)}</td>
-        <td><span class="badge ${t.friendIncluded ? 'badge-slate' : 'badge-neutral'}">${t.friendIncluded ? 'Ja' : 'Nej'}</span></td>
+        <td class="muted">${t.friendIncluded ? 'Ja' : 'Nej'}</td>
         <td class="num">${fmtCny(t.priceCny)}</td>
         <td class="num">${fmtSek(t.mainSek)}</td>
         <td class="num">${t.friendIncluded ? fmtSek(t.friendSek) : '–'}</td>
@@ -738,16 +850,16 @@
 
     document.getElementById('pretravel-tbody').innerHTML = b.preRows.map(r => `
       <tr>
-        <td><strong>${esc(r.name)}</strong><span class="td-sub">${esc(r.note)}</span></td>
-        <td><span class="badge ${r.type === 'Pre-travel' ? 'badge-neutral' : 'badge-slate'}">${esc(r.type)}</span></td>
+        <td><strong>${esc(r.name)}</strong>${r.note ? `<span class="td-sub">${esc(r.note)}</span>` : ''}</td>
+        <td class="muted">${esc(r.type)}</td>
         <td>${esc(r.details)}</td>
         <td class="num">${fmtSek(r.calcMainSek)}</td>
         <td class="num">${fmtSek(r.calcFriendSek)}</td>
       </tr>
     `).join('') + `
       <tr>
-        <td><strong>Kort- &amp; betalavgifter (Alipay/WeChat)</strong><span class="td-sub">Köp ≤200 CNY = 0 % avgift!</span></td>
-        <td><span class="badge badge-slate">Löpande</span></td>
+        <td><strong>Kort- &amp; betalavgifter (Alipay/WeChat)</strong><span class="td-sub">Köp ≤200 CNY = 0 % avgift</span></td>
+        <td class="muted">Löpande</td>
         <td>Effektiv avgift (${(DATA.params.paymentFeePct * 100).toFixed(1)} %) på lokala utgifter</td>
         <td class="num">${fmtSek(b.payFeeMain)}</td>
         <td class="num">${fmtSek(b.payFeeFriend)}</td>
@@ -761,34 +873,44 @@
   }
 
   function renderActivitiesTable(b) {
-    const regions = ['Alla', ...Array.from(new Set(DATA.activities.map(a => a.region)))];
+    // Bugfix: filter to Kompis activities when Kompis view is selected!
+    const isFriendView = state.budgetView === 'friend';
+    const baseRows = isFriendView ? b.activityRows.filter(a => a.friendIncluded) : b.activityRows;
+
+    const actBtn = document.getElementById('dtab-btn-activities');
+    if (actBtn) actBtn.textContent = `Aktiviteter (${baseRows.length})`;
+
+    const regions = ['Alla', ...Array.from(new Set(baseRows.map(a => a.region)))];
+    if (!regions.includes(state.activityRegion)) state.activityRegion = 'Alla';
+
     document.getElementById('act-region-chips').innerHTML = regions.map(reg => `
       <button class="chip ${state.activityRegion === reg ? 'active' : ''}" data-areg="${esc(reg)}">${esc(reg)}</button>
     `).join('');
 
     const rows = state.activityRegion === 'Alla'
-      ? b.activityRows
-      : b.activityRows.filter(a => a.region === state.activityRegion);
+      ? baseRows
+      : baseRows.filter(a => a.region === state.activityRegion);
 
     const sumCny = rows.reduce((s, a) => s + a.totalCny, 0);
     const sumSek = rows.reduce((s, a) => s + a.totalSek, 0);
-    document.getElementById('act-sum-label').textContent = `${rows.length} poster • ${fmtCny(sumCny)} (${fmtSek(sumSek)})`;
+    document.getElementById('act-sum-label').textContent =
+      `${rows.length} poster${isFriendView ? ' (Kompis)' : ''} • ${fmtCny(sumCny)} (${fmtSek(sumSek)})`;
 
     document.getElementById('activities-tbody').innerHTML = rows.map(a => `
       <tr>
-        <td><span class="badge badge-neutral">${esc(a.region)}</span></td>
+        <td class="muted">${esc(a.region)}</td>
         <td><strong>${esc(a.name)}</strong><span class="td-sub">${esc(a.notes)}</span></td>
-        <td><span class="badge ${a.friendIncluded ? 'badge-slate' : 'badge-neutral'}">${a.friendIncluded ? 'Ja' : 'Nej'}</span></td>
+        <td class="muted">${a.friendIncluded ? 'Ja' : 'Nej'}</td>
         <td class="num">${a.entryCny > 0 ? fmtCny(a.entryCny) : 'Gratis'}</td>
         <td class="num">${a.extraCny > 0 ? fmtCny(a.extraCny) : '–'}</td>
         <td class="num"><strong>${fmtSek(a.totalSek)}</strong><span class="td-sub">${fmtCny(a.totalCny)}</span></td>
-        <td><a class="map-chip" href="${esc(a.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps ↗</a></td>
+        <td><a class="table-link" href="${esc(a.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps ↗</a></td>
       </tr>
     `).join('');
   }
 
   // ==========================================================================
-  // 4. CHECKLIST (ENKEL!)
+  // 4. CHECKLIST (ÖPPEN REDAKTIONELL LISTA MED DIREKTLÄNKAR)
   // ==========================================================================
   function renderChecklist() {
     const total = DATA.checklist.length;
@@ -823,32 +945,38 @@
     container.innerHTML = Array.from(groups.entries()).map(([cat, items]) => {
       const catDone = items.filter(i => !!state.checklistDone[i.id]).length;
       return `
-        <div class="group-card">
-          <div class="group-header">
+        <section class="chk-group">
+          <div class="chk-group-head">
             <h3>${esc(cat)}</h3>
             <span class="mono small muted">${catDone} / ${items.length}</span>
           </div>
-          ${items.map(item => {
-            const done = !!state.checklistDone[item.id];
-            const dlClass = item.timezone === 'CN' ? 'badge-amber' : (item.timezone === 'CEST' ? 'badge-terra' : 'badge-neutral');
-            const whoBadge = item.appliesTo !== 'Alla' ? `<span class="badge ${item.appliesTo === 'Kompis' ? 'badge-slate' : 'badge-neutral'}">${esc(item.appliesTo)}</span>` : '';
-            return `
-              <div class="check-item ${done ? 'is-done' : ''}">
-                <input class="check-box" type="checkbox" id="${esc(item.id)}" data-chk-id="${esc(item.id)}" ${done ? 'checked' : ''} />
-                <div class="check-body">
-                  <div class="check-top">
-                    <label class="check-title" for="${esc(item.id)}">${esc(item.task)}</label>
-                    <div class="check-badges">
-                      ${whoBadge}
-                      <span class="badge ${dlClass} mono">${esc(item.deadline)}</span>
+          <div class="chk-list">
+            ${items.map(item => {
+              const done = !!state.checklistDone[item.id];
+              const isSharp = item.timezone === 'CN' || item.timezone === 'CEST';
+              const dlClass = item.timezone === 'CN' ? 'is-cn' : (item.timezone === 'CEST' ? 'is-cest' : '');
+              const whoTag = item.appliesTo !== 'Alla' ? `<span class="chk-who ${item.appliesTo === 'Kompis' ? 'is-kompis' : ''}">${esc(item.appliesTo)}</span>` : '';
+              const linkHtml = item.url
+                ? ` <a class="chk-inline-link" href="${esc(item.url)}" target="_blank" rel="noopener noreferrer">${esc(item.urlLabel || 'Öppna')} ↗</a>`
+                : '';
+              return `
+                <div class="check-item ${done ? 'is-done' : ''}">
+                  <input class="check-box" type="checkbox" id="${esc(item.id)}" data-chk-id="${esc(item.id)}" ${done ? 'checked' : ''} />
+                  <div class="check-body">
+                    <div class="check-top">
+                      <label class="check-title" for="${esc(item.id)}">${esc(item.task)}</label>
+                      <div class="check-meta">
+                        ${whoTag}
+                        <span class="chk-deadline mono ${isSharp ? 'is-sharp' : ''} ${dlClass}">${esc(item.deadline)}</span>
+                      </div>
                     </div>
+                    <p class="check-desc">${esc(item.details)}${linkHtml}</p>
                   </div>
-                  <p class="check-desc">${esc(item.details)}</p>
                 </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
+              `;
+            }).join('')}
+          </div>
+        </section>
       `;
     }).join('');
   }
@@ -869,11 +997,18 @@
     document.body.style.overflow = 'hidden';
   }
 
-  function openTaxiModal(items, badgeText = 'VISA FÖR CHAUFFÖREN') {
+  function openTaxiModal(items, badgeText = 'VISA FÖR CHAUFFÖREN', opts = {}) {
     if (!items || items.length === 0) return;
     state.taxiModalItems = items;
     state.taxiModalIndex = 0;
+    state.taxiIsPhrase = !!opts.isPhrase;
+    state.taxiFromGuide = !!opts.fromGuide;
     document.getElementById('taxi-modal-badge').textContent = badgeText;
+    document.getElementById('btn-taxi-back').hidden = !state.taxiFromGuide;
+    document.getElementById('taxi-modal-prompt').hidden = state.taxiIsPhrase;
+    document.getElementById('btn-copy-taxi-label').textContent = state.taxiIsPhrase
+      ? 'Kopiera kinesisk text'
+      : 'Kopiera för Amap / DiDi';
     renderTaxiModalContent();
     openModal('modal-taxi');
   }
@@ -911,7 +1046,7 @@
       const feeSek = Math.round(sek * 0.03);
       const splits = Math.ceil(cnyVal / 200);
       document.getElementById('fx-200-text').textContent =
-        `Alipay/WeChat tar 3 % avgift över 200 CNY (+ca ${feeSek} kr). Dela betalningen i ${splits} delar ≤ 200 CNY så blir avgiften 0 kr!`;
+        `Alipay/WeChat tar 3 % avgift över 200 CNY (+ca ${feeSek} kr). Dela betalningen i ${splits} delar ≤ 200 CNY så blir avgiften 0 kr.`;
       warnBox.hidden = false;
     } else {
       warnBox.hidden = true;
@@ -943,6 +1078,7 @@
 
     document.getElementById('guide-phrases-list').innerHTML = (DATA.phraseCards || []).map((p, idx) => `
       <button type="button" class="phrase-card" data-phrase-idx="${idx}">
+        <span class="phrase-cat mono">${esc(p.category)}</span>
         <span class="phrase-sv">${esc(p.sv)}</span>
         <span class="phrase-cn">${esc(p.cn)}</span>
         <span class="phrase-py">${esc(p.pinyin)}</span>
@@ -954,8 +1090,14 @@
   // EVENTS
   // ==========================================================================
   function bindEvents() {
-    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
-    document.querySelectorAll('[data-nav]').forEach(link => link.addEventListener('click', e => { e.preventDefault(); switchTab(link.dataset.nav); }));
+    document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
+      switchTab(btn.dataset.tab);
+      btn.blur();
+    }));
+    document.querySelectorAll('[data-nav]').forEach(link => link.addEventListener('click', e => {
+      e.preventDefault();
+      switchTab(link.dataset.nav);
+    }));
     document.querySelectorAll('[data-jump]').forEach(card => card.addEventListener('click', () => {
       if (card.dataset.jumpBview) {
         state.budgetView = card.dataset.jumpBview;
@@ -964,6 +1106,12 @@
       }
       switchTab(card.dataset.jump);
     }));
+    const todayBtn = document.getElementById('btn-jump-today');
+    if (todayBtn) {
+      todayBtn.addEventListener('click', () => {
+        if (currentTripDay !== null) jumpToDayInSchedule(currentTripDay);
+      });
+    }
     window.addEventListener('hashchange', () => {
       const h = window.location.hash.replace('#', '');
       if (VALID_TABS.includes(h)) switchTab(h, false);
@@ -974,9 +1122,9 @@
       if (isDark) document.documentElement.dataset.theme = 'dark';
       else delete document.documentElement.dataset.theme;
       const ico = document.getElementById('theme-ico');
-      if (ico) ico.textContent = isDark ? '☀️' : '🌙';
+      if (ico) ico.innerHTML = isDark ? SVG.sun : SVG.moon;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#121110' : '#c44536');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#0e0e0d' : '#f6f4ef');
       try { localStorage.setItem(STORAGE_KEYS.theme, isDark ? 'dark' : 'light'); } catch { /* ignore */ }
     }
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
@@ -986,11 +1134,14 @@
 
     document.getElementById('btn-open-fx').addEventListener('click', () => {
       openModal('modal-fx');
+      document.getElementById('fx-rate-input').value = state.sim.exchangeRate.toFixed(2);
       const inp = document.getElementById('fx-cny-input');
       if (!inp.value) { inp.value = 180; updateFxFromCny(180); }
+      else updateFxFromCny(parseFloat(inp.value));
       setTimeout(() => inp.focus(), 60);
     });
     document.getElementById('btn-open-guide').addEventListener('click', () => openModal('modal-guide'));
+    document.getElementById('btn-taxi-back').addEventListener('click', () => openModal('modal-guide'));
     document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', closeAllModals));
     document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) closeAllModals(); }));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
@@ -1003,17 +1154,28 @@
     });
     document.getElementById('btn-copy-taxi-cn').addEventListener('click', () => {
       const cur = state.taxiModalItems[state.taxiModalIndex];
-      if (cur) copyText(cur.cn, `Kopierade ${cur.cn} – klistra in i Amap / DiDi!`);
+      if (cur) copyText(cur.cn, state.taxiIsPhrase ? `Kopierade: ${cur.cn}` : `Kopierade ${cur.cn} – klistra in i Amap / DiDi`);
     });
     document.getElementById('guide-phrases-list').addEventListener('click', e => {
       const btn = e.target.closest('[data-phrase-idx]');
       if (!btn) return;
       const p = DATA.phraseCards[parseInt(btn.dataset.phraseIdx, 10)];
-      if (p) openTaxiModal([{ label: p.sv, cn: p.cn, pinyin: p.pinyin }], `PEKA & VISA • ${p.category.toUpperCase()}`);
+      if (p) openTaxiModal([{ label: p.sv, cn: p.cn, pinyin: p.pinyin }], `PEKA & VISA • ${p.category.toUpperCase()}`, { isPhrase: true, fromGuide: true });
     });
 
     document.getElementById('fx-cny-input').addEventListener('input', e => updateFxFromCny(parseFloat(e.target.value)));
     document.getElementById('fx-sek-input').addEventListener('input', e => updateFxFromSek(parseFloat(e.target.value)));
+    document.getElementById('fx-rate-input').addEventListener('input', e => {
+      const v = parseFloat(e.target.value);
+      if (v > 0.5 && v < 5) {
+        state.sim.exchangeRate = v;
+        saveJson(STORAGE_KEYS.sim, state.sim);
+        document.getElementById('sim-fx').value = v;
+        renderBudget();
+        const cny = parseFloat(document.getElementById('fx-cny-input').value);
+        if (!isNaN(cny) && cny > 0) updateFxFromCny(cny);
+      }
+    });
     document.getElementById('fx-quick-chips').addEventListener('click', e => {
       const btn = e.target.closest('[data-fxcny]');
       if (!btn) return;
@@ -1028,27 +1190,39 @@
     document.getElementById('schedule-fixed-only').addEventListener('change', e => { state.scheduleFixedOnly = e.target.checked; renderSchedule(); });
     document.getElementById('schedule-city-chips').addEventListener('click', e => {
       const btn = e.target.closest('[data-scity]');
-      if (btn) { state.scheduleCity = btn.dataset.scity; renderSchedule(); }
+      if (!btn) return;
+      state.scheduleCity = btn.dataset.scity;
+      if (state.scheduleCity !== 'Alla') {
+        DATA.days.forEach(d => {
+          const c = DATA.cities.find(x => x.id === d.cityId);
+          if ((c && c.name === state.scheduleCity) || d.hotelCity === state.scheduleCity) state.expandedDays[d.day] = true;
+        });
+        saveJson(STORAGE_KEYS.expanded, state.expandedDays);
+      }
+      renderSchedule();
     });
     document.getElementById('timeline-list').addEventListener('click', e => {
       const copyBtn = e.target.closest('[data-copy-cn]');
       if (copyBtn) {
-        copyText(copyBtn.dataset.copyCn, `Kopierade ${copyBtn.dataset.copyCn} – klistra in i Amap / DiDi!`);
+        e.stopPropagation();
+        copyText(copyBtn.dataset.copyCn, `Kopierade ${copyBtn.dataset.copyCn} – klistra in i Amap / DiDi`, copyBtn);
         return;
       }
       const taxiBtn = e.target.closest('[data-day-taxi]');
       if (taxiBtn) {
+        e.stopPropagation();
         const dayObj = DATA.days.find(d => d.day === parseInt(taxiBtn.dataset.dayTaxi, 10));
-        if (dayObj) openTaxiModal(getTaxiCardsForDay(dayObj), `DAG ${dayObj.day} • VISA FÖR CHAUFFÖREN`);
+        if (dayObj) openTaxiModal(getTaxiCardsForDay(dayObj), `DAG ${dayObj.day} • VISA FÖR CHAUFFÖREN`, { isPhrase: false, fromGuide: false });
         return;
       }
       const hdr = e.target.closest('.day-header');
       if (!hdr) return;
-      const card = hdr.closest('.day-card');
-      const willOpen = card.classList.contains('collapsed');
-      card.classList.toggle('collapsed', !willOpen);
+      const row = hdr.closest('.day-row');
+      const willOpen = row.classList.contains('collapsed');
+      row.classList.toggle('collapsed', !willOpen);
+      row.classList.toggle('is-open', willOpen);
       hdr.setAttribute('aria-expanded', String(willOpen));
-      state.expandedDays[card.dataset.day] = willOpen;
+      state.expandedDays[row.dataset.day] = willOpen;
       saveJson(STORAGE_KEYS.expanded, state.expandedDays);
     });
     document.getElementById('btn-expand-all').addEventListener('click', () => {
@@ -1089,17 +1263,13 @@
       document.getElementById('sim-buffer').value = state.sim.bufferPct;
     };
     syncSimInputs();
-    document.getElementById('sim-room').addEventListener('change', e => { state.sim.roomModeOdd = e.target.value; renderBudget(); });
-    document.getElementById('sim-fx').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) { state.sim.exchangeRate = v; renderBudget(); } });
-    document.getElementById('sim-food').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v) && v >= 0) { state.sim.foodPerDayCny = v; renderBudget(); } });
-    document.getElementById('sim-buffer').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v) && v >= 0) { state.sim.bufferPct = v; renderBudget(); } });
+    document.getElementById('sim-room').addEventListener('change', e => { state.sim.roomModeOdd = e.target.value; saveJson(STORAGE_KEYS.sim, state.sim); renderBudget(); });
+    document.getElementById('sim-fx').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) { state.sim.exchangeRate = v; saveJson(STORAGE_KEYS.sim, state.sim); renderBudget(); } });
+    document.getElementById('sim-food').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v) && v >= 0) { state.sim.foodPerDayCny = v; saveJson(STORAGE_KEYS.sim, state.sim); renderBudget(); } });
+    document.getElementById('sim-buffer').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v) && v >= 0) { state.sim.bufferPct = v; saveJson(STORAGE_KEYS.sim, state.sim); renderBudget(); } });
     document.getElementById('btn-reset-sim').addEventListener('click', () => {
-      state.sim = {
-        roomModeOdd: DATA.params.roomModeOdd,
-        exchangeRate: DATA.params.exchangeRate,
-        foodPerDayCny: DATA.params.foodPerDayCny,
-        bufferPct: Math.round(DATA.params.bufferPct * 100),
-      };
+      state.sim = { ...defaultSim };
+      saveJson(STORAGE_KEYS.sim, state.sim);
       syncSimInputs();
       renderBudget();
     });

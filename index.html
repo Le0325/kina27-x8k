@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
-  <meta name="theme-color" content="#c44536" />
+  <meta name="theme-color" content="#0e0e0d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kina 2027" />
@@ -21,6 +21,8 @@
         var saved = localStorage.getItem('kina2027_theme_v1');
         var dark = saved ? saved === 'dark' : (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (dark) document.documentElement.dataset.theme = 'dark';
+        var mt = document.querySelector('meta[name="theme-color"]');
+        if (mt) mt.setAttribute('content', dark ? '#0e0e0d' : '#f6f4ef');
       } catch(e) {}
     })();
   </script>
@@ -47,14 +49,15 @@
       </nav>
 
       <div class="topbar-tools">
-        <button class="tool-btn" id="btn-toggle-theme" title="Växla mörkt / ljust läge" aria-label="Växla mörkt eller ljust läge">
-          <span id="theme-ico" aria-hidden="true">🌙</span>
+        <button class="tool-btn tool-btn-icon" id="btn-toggle-theme" title="Växla mörkt / ljust läge" aria-label="Växla mörkt eller ljust läge">
+          <span id="theme-ico" aria-hidden="true"></span>
         </button>
         <button class="tool-btn" id="btn-open-fx" title="Valutaomvandlare CNY ⇄ SEK">
           <span class="mono">¥⇄kr</span>
         </button>
         <button class="tool-btn tool-btn-sos" id="btn-open-guide" title="Nödnummer &amp; kinesiska fraskort">
-          <span>🆘 Guide</span>
+          <svg class="svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/><line x1="4.93" y1="4.93" x2="9.17" y2="9.17"/><line x1="14.83" y1="14.83" x2="19.07" y2="19.07"/><line x1="14.83" y1="9.17" x2="19.07" y2="4.93"/><line x1="4.93" y1="19.07" x2="9.17" y2="14.83"/></svg>
+          <span>Guide</span>
         </button>
       </div>
     </div>
@@ -76,15 +79,16 @@
             <p class="hero-meta" id="hero-group-summary"></p>
           </div>
 
-          <div class="countdown-box" aria-live="polite">
+          <div class="countdown-box" id="countdown-box" aria-live="polite">
             <div class="countdown-label mono" id="countdown-label">Avresa 11 jun 2027</div>
             <div class="countdown-grid">
-              <div class="cd-unit"><span class="cd-num" id="cd-days">–</span><span class="cd-lbl">dgr</span></div>
-              <div class="cd-sep">:</div>
-              <div class="cd-unit"><span class="cd-num" id="cd-hours">–</span><span class="cd-lbl">tim</span></div>
-              <div class="cd-sep">:</div>
-              <div class="cd-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl">min</span></div>
+              <div class="cd-unit"><span class="cd-num" id="cd-days">–</span><span class="cd-lbl" id="cd-days-lbl">dgr</span></div>
+              <div class="cd-sep" id="cd-sep-1">:</div>
+              <div class="cd-unit"><span class="cd-num" id="cd-hours">–</span><span class="cd-lbl" id="cd-hours-lbl">tim</span></div>
+              <div class="cd-sep" id="cd-sep-2">:</div>
+              <div class="cd-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl" id="cd-mins-lbl">min</span></div>
             </div>
+            <button type="button" class="btn btn-sm hero-today-btn" id="btn-jump-today" hidden>Hoppa till idag →</button>
           </div>
         </div>
 
@@ -146,7 +150,7 @@
             <p id="info-visa-text"></p>
           </div>
           <div class="info-block">
-            <div class="info-block-title">Tåg &amp; bagage</div>
+            <div class="info-block-title">Tåg, spärrar &amp; bagage</div>
             <p id="info-baggage-text"></p>
           </div>
           <div class="info-block">
@@ -165,43 +169,45 @@
         <div class="section-header">
           <div>
             <h2>8 Städer • 29 Nätter</h2>
-            <p class="muted">Klicka på en stad för att hoppa rakt till schemat. Kopiera kinesiska namn (📋) direkt till Amap/DiDi.</p>
+            <p class="muted">Klicka på en stad för att hoppa rakt till schemat. Klicka på ett bar- eller platsnamn för att kopiera kinesiska tecken till Amap/DiDi.</p>
           </div>
         </div>
         <div id="city-guides-grid" class="city-guides-grid"></div>
       </div>
     </section>
 
-    <!-- ==================== 2. SCHEMA (GRUPPERAT PER STAD) ==================== -->
+    <!-- ==================== 2. SCHEMA (ÖPPEN TIDSLINJE PER STAD) ==================== -->
     <section id="tab-schema" class="tab-panel" aria-label="Dag-för-dag-schema">
       <div class="section-header">
         <div>
           <h1>Schema &amp; Guidelines</h1>
-          <p class="muted"><strong>🔒 Fast / Boka</strong> = tåg &amp; riktiga måsten. <strong>🍺 Fri dag</strong> = bara förslag. Klicka på en dag för detaljer, kartor &amp; taxi-kort.</p>
+          <p class="muted"><span class="inline-dot amber"></span><strong>Fast</strong> = tåg &amp; bokade måsten. <span class="inline-dot terra"></span><strong>Släpp</strong> = biljettsläpp den dagen. Övriga dagar är fria förslag.</p>
         </div>
         <div class="toolbar-actions">
-          <button class="btn btn-secondary btn-sm" id="btn-expand-all">Öppna alla</button>
-          <button class="btn btn-secondary btn-sm" id="btn-collapse-all">Fäll ihop alla</button>
+          <button class="btn btn-ghost btn-sm" id="btn-expand-all">Öppna alla</button>
+          <button class="btn btn-ghost btn-sm" id="btn-collapse-all">Fäll ihop</button>
         </div>
       </div>
 
-      <div class="card filter-card">
-        <div class="filter-row">
-          <div class="search-wrap">
-            <input type="search" id="schedule-search" class="input" placeholder="Sök i schemat (t.ex. panda, Dazu, Jiu Jie, hotpot)..." aria-label="Sök i schemat" />
+      <!-- Sticky stadsrad + platt kompakt filterrad (inget tungt filterkort!) -->
+      <div class="schedule-bar">
+        <div id="schedule-city-chips" class="city-tab-strip" role="tablist" aria-label="Filtrera på stad"></div>
+        <div class="schedule-tools-row">
+          <div class="search-inline">
+            <svg class="search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="schedule-search" class="input sm search-input" placeholder="Sök stad, plats, tåg eller mat..." aria-label="Sök i schemat" />
           </div>
-          <select id="schedule-traveler-filter" class="select" aria-label="Filtrera på resenärer">
-            <option value="all">Alla dagar (0–30)</option>
-            <option value="main-only">Endast huvudgrupp (Dag 0–17)</option>
-            <option value="with-friend">Hela gänget inkl. kompis (Dag 18–30)</option>
-          </select>
           <label class="toggle-chip">
             <input type="checkbox" id="schedule-fixed-only" />
-            <span>🔒 Bara fasta måsten</span>
+            <span>Fasta &amp; släpp</span>
           </label>
+          <select id="schedule-traveler-filter" class="select sm" aria-label="Filtrera på resenärer">
+            <option value="all">Alla dagar (0–30)</option>
+            <option value="main-only">Huvudgrupp (Dag 0–17)</option>
+            <option value="with-friend">Hela gänget (Dag 18–30)</option>
+          </select>
+          <span class="filter-summary" id="schedule-count-info">31 / 31 dagar</span>
         </div>
-        <div id="schedule-city-chips" class="chip-row" role="group" aria-label="Filtrera på stad"></div>
-        <div class="filter-summary" id="schedule-count-info">Visar 31 av 31 dagar</div>
       </div>
 
       <div id="timeline-list" class="timeline-grouped"></div>
@@ -221,7 +227,7 @@
         </div>
       </div>
 
-      <div class="card budget-total-card" style="margin-bottom:16px">
+      <div class="card budget-total-card">
         <div class="kpi-head">
           <span class="kpi-label" id="b-hero-label">Huvudgrupp – Totalt ALL-IN</span>
         </div>
@@ -259,9 +265,9 @@
             <button class="btn btn-ghost btn-sm" id="btn-reset-sim" style="margin-top:10px">Återställ</button>
           </div>
         </details>
-      </div>
 
-      <div class="card">
+        <div class="budget-divider"></div>
+
         <div class="card-header">
           <div>
             <h2>Fördelning per kategori</h2>
@@ -271,15 +277,15 @@
         <div id="budget-category-bars" class="cat-bars"></div>
       </div>
 
-      <!-- Detaljtabellerna hopfällda så sidan inte känns som ett bokföringsprogram -->
+      <!-- Detaljtabeller hopfällda från start -->
       <details class="card detail-details-card">
         <summary class="detail-details-summary">
           <span>Visa detaljerade kostnadstabeller (Aktiviteter, Boende, Snabbtåg, Övrigt)</span>
-          <span class="muted small">Klicka för att fälla ut ▾</span>
+          <span class="muted small">Fäll ut ▾</span>
         </summary>
         <div class="detail-tabs-inner">
           <div class="detail-tab-bar" role="tablist">
-            <button class="dtab active" data-dtab="activities">Aktiviteter (26)</button>
+            <button class="dtab active" data-dtab="activities" id="dtab-btn-activities">Aktiviteter (26)</button>
             <button class="dtab" data-dtab="hotels">Boende (9)</button>
             <button class="dtab" data-dtab="transport">Snabbtåg (11)</button>
             <button class="dtab" data-dtab="pretravel">Före avresa &amp; Övrigt</button>
@@ -290,6 +296,7 @@
               <div id="act-region-chips" class="chip-row"></div>
               <div class="mono small muted" id="act-sum-label"></div>
             </div>
+            <div class="mobile-scroll-hint mono">Svep tabellen i sidled för priser →</div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -310,6 +317,7 @@
 
           <div id="dtab-hotels" class="dtab-panel">
             <p class="muted small table-intro" id="hotels-intro"></p>
+            <div class="mobile-scroll-hint mono">Svep tabellen i sidled för priser →</div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -329,6 +337,7 @@
 
           <div id="dtab-transport" class="dtab-panel">
             <p class="muted small table-intro">100 % snabbtåg i 2:a klass via Railway12306 (0 % bokningsavgift).</p>
+            <div class="mobile-scroll-hint mono">Svep tabellen i sidled för priser →</div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -348,6 +357,7 @@
 
           <div id="dtab-pretravel" class="dtab-panel">
             <p class="muted small table-intro">0 kr visumkostnad (visumfritt ≤ 30 dgr t.o.m. 31 dec 2028).</p>
+            <div class="mobile-scroll-hint mono">Svep tabellen i sidled för priser →</div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
@@ -367,24 +377,22 @@
       </details>
     </section>
 
-    <!-- ==================== 4. CHECKLISTA (ENKEL!) ==================== -->
+    <!-- ==================== 4. CHECKLISTA (ÖPPEN REDAKTIONELL LISTA) ==================== -->
     <section id="tab-checklista" class="tab-panel" aria-label="Checklista och bokningar">
       <div class="section-header">
         <div>
           <h1>Checklista &amp; Biljettsläpp</h1>
-          <p class="muted">Sparas lokalt i webbläsaren. Tider före 12 jun = svensk tid (CEST), från 12 jun = kinesisk tid (CN).</p>
+          <p class="muted">Sparas lokalt i din webbläsare. Tider före 12 jun = svensk tid (CEST), från 12 jun = kinesisk tid (CN).</p>
         </div>
         <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
       </div>
 
-      <div class="card progress-card">
+      <div class="progress-strip">
         <div class="progress-card-top">
-          <div>
-            <strong id="chk-progress-title">0 av 22 klara</strong>
-          </div>
+          <strong id="chk-progress-title">0 av 22 klara</strong>
           <span class="mono big-pct" id="chk-progress-pct">0%</span>
         </div>
-        <div class="progress-track lg"><div class="progress-fill jade" id="chk-progress-bar" style="width:0%"></div></div>
+        <div class="progress-track"><div class="progress-fill jade" id="chk-progress-bar" style="width:0%"></div></div>
         <div class="filter-row compact-top">
           <div class="segmented sm" id="chk-filter-bar">
             <button class="seg-btn active" data-cfilter="all">Alla</button>
@@ -406,27 +414,46 @@
   </footer>
 
   <nav class="mobile-nav" aria-label="Mobilmeny">
-    <button class="mnav-btn active" data-tab="oversikt"><span class="mnav-ico" aria-hidden="true">🧭</span><span>Översikt</span></button>
-    <button class="mnav-btn" data-tab="schema"><span class="mnav-ico" aria-hidden="true">📅</span><span>Schema</span></button>
-    <button class="mnav-btn" data-tab="budget"><span class="mnav-ico" aria-hidden="true">💰</span><span>Budget</span></button>
-    <button class="mnav-btn" data-tab="checklista"><span class="mnav-ico" aria-hidden="true">☑️</span><span>Att göra</span></button>
+    <button class="mnav-btn active" data-tab="oversikt">
+      <svg class="mnav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span>Översikt</span>
+    </button>
+    <button class="mnav-btn" data-tab="schema">
+      <svg class="mnav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Schema</span>
+    </button>
+    <button class="mnav-btn" data-tab="budget">
+      <svg class="mnav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span>Budget</span>
+    </button>
+    <button class="mnav-btn" data-tab="checklista">
+      <svg class="mnav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span>Checklista</span>
+    </button>
   </nav>
 
-  <!-- MODAL 1: TAXI- & FRASKORT -->
+  <!-- MODAL 1: TAXI- & FRASKORT (HÖGKONTRAST LJUST KORT FÖR CHAUFFÖR/SOLSKEN) -->
   <div id="modal-taxi" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="taxi-modal-title" hidden>
     <div class="modal-sheet taxi-sheet">
       <div class="modal-head">
-        <span class="badge badge-terra" id="taxi-modal-badge">VISA FÖR CHAUFFÖREN</span>
+        <div class="modal-head-left">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-taxi-back" hidden>← Guide</button>
+          <span class="badge badge-terra mono" id="taxi-modal-badge">VISA FÖR CHAUFFÖREN</span>
+        </div>
         <button class="modal-close" data-close-modal aria-label="Stäng">✕</button>
       </div>
       <div id="taxi-card-switcher" class="chip-row" style="margin-top:0;margin-bottom:12px"></div>
       <div class="taxi-display">
+        <div class="taxi-prompt" id="taxi-modal-prompt">请带我去这个地址</div>
         <div class="taxi-sv" id="taxi-modal-title"></div>
         <div class="taxi-cn" id="taxi-modal-cn"></div>
         <div class="taxi-pinyin" id="taxi-modal-pinyin"></div>
       </div>
       <div class="modal-foot">
-        <button class="btn btn-secondary" id="btn-copy-taxi-cn">📋 Kopiera för Amap / DiDi</button>
+        <button class="btn btn-secondary" id="btn-copy-taxi-cn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="btn-copy-taxi-label">Kopiera för Amap / DiDi</span>
+        </button>
         <button class="btn btn-ghost" data-close-modal>Stäng</button>
       </div>
     </div>
@@ -439,7 +466,10 @@
         <h2 id="fx-modal-title">Valutaomvandlare (CNY ⇄ SEK)</h2>
         <button class="modal-close" data-close-modal aria-label="Stäng">✕</button>
       </div>
-      <p class="muted small" style="margin-bottom:14px">Fungerar offline. Växelkurs <strong class="mono" id="fx-rate-display">1,60</strong> SEK/CNY.</p>
+      <div class="fx-rate-row">
+        <span class="muted small">Fungerar offline. Kurs (SEK/CNY):</span>
+        <input id="fx-rate-input" type="number" step="0.05" min="1.00" max="2.50" class="input sm mono fx-rate-inp" aria-label="Växelkurs SEK per CNY" />
+      </div>
       <div class="fx-inputs">
         <label class="fx-box">
           <span>Kinesiska Yuan (CNY / ¥)</span>
@@ -459,11 +489,11 @@
         <button class="chip" data-fxcny="350">350 ¥</button>
       </div>
       <div id="fx-200-warning" class="fx-warning" hidden>
-        <strong>⚠️ Över 200 CNY!</strong>
+        <strong>Över 200 CNY</strong>
         <p id="fx-200-text"></p>
       </div>
       <div class="fx-tip">
-        💡 Betalningar ≤ 200 CNY i Alipay/WeChat har <strong>0 % avgift</strong>. Växla CNY i Revolut på <strong>vardagar</strong>.
+        Betalningar ≤ 200 CNY i Alipay/WeChat har <strong>0 % avgift</strong>. Växla CNY i Revolut på <strong>vardagar</strong>.
       </div>
     </div>
   </div>
