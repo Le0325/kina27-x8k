@@ -1,8 +1,8 @@
 // ============================================================================
-// KINA 2027 – OFFLINE SERVICE WORKER (v7)
+// KINA 2027 – OFFLINE SERVICE WORKER (v9)
 // ============================================================================
 
-const CACHE_NAME = 'kina2027-pwa-v8';
+const CACHE_NAME = 'kina2027-pwa-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,15 @@ const CORE_ASSETS = [
   './data.js',
   './manifest.json',
   './icon.svg',
+  './images/hero.jpg',
+  './images/beijing.jpg',
+  './images/xian.jpg',
+  './images/chengdu.jpg',
+  './images/chongqing.jpg',
+  './images/dali.jpg',
+  './images/lijiang.jpg',
+  './images/shangrila.jpg',
+  './images/kunming.jpg',
 ];
 
 self.addEventListener('install', event => {

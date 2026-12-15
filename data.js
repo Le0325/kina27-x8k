@@ -14,7 +14,8 @@ window.TRIP_DATA = {
     "visaSummary": "Visumfritt upp till 30 dagar för svenska medborgare t.o.m. 31 dec 2028. Ankomst 12 jun ger vistelse 13 jun–11 jul (1 dags marginal).",
     "groupSummary": "Huvudgrupp: 3 pers, 11 jun–11 jul (30 dgr / 29 nätter). Kompis: 1 pers, ansluter i Chongqing 29 jun (alt. 28 jun) till 11 jul (13 dgr / 12 nätter).",
     "trainBaggageRule": "Max 20 kg och L+B+H ≤ 130 cm på snabbtåg. Spray/aerosol max 150 ml, inga syrgasburkar på tåg, 3C-märkt powerbank vid inrikesflyg.",
-    "chinaMapsTip": "Google Maps funkar för bilder och betyg hemifrån. På plats i Kina: kopiera kinesiska namn (📋) rakt in i Amap/DiDi, eller använd Apple Maps på iPhone."
+    "chinaMapsTip": "Google Maps funkar för bilder och betyg hemifrån. På plats i Kina: kopiera kinesiska namn (📋) rakt in i Amap/DiDi, eller använd Apple Maps på iPhone.",
+    "heroImage": "images/hero.jpg"
   },
   "params": {
     "mainGroupCount": 3,
@@ -52,7 +53,9 @@ window.TRIP_DATA = {
         { "name": "Gulou / Shichahai", "cn": "鼓楼 / 什刹海" },
         { "name": "Sanlitun", "cn": "三里屯" }
       ],
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Beijing%2C+China"
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Beijing%2C+China",
+      "image": "images/beijing.jpg",
+      "imagePos": "center 50%"
     },
     {
       "id": "xian",
@@ -72,7 +75,9 @@ window.TRIP_DATA = {
         { "name": "Defu Xiang", "cn": "德福巷" },
         { "name": "Sajinqiao", "cn": "洒金桥" }
       ],
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Xi%27an%2C+Shaanxi%2C+China"
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Xi%27an%2C+Shaanxi%2C+China",
+      "image": "images/xian.jpg",
+      "imagePos": "center 24%"
     },
     {
       "id": "chengdu",
@@ -92,7 +97,9 @@ window.TRIP_DATA = {
         { "name": "Jiuyanqiao", "cn": "九眼桥酒吧街" },
         { "name": "Taikoo Li / Lan Kwai Fong", "cn": "成都太古里 / 兰桂坊" }
       ],
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chengdu%2C+Sichuan%2C+China"
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chengdu%2C+Sichuan%2C+China",
+      "image": "images/chengdu.jpg",
+      "imagePos": "center 52%"
     },
     {
       "id": "chongqing",
@@ -112,7 +119,9 @@ window.TRIP_DATA = {
         { "name": "Jiu Jie (9th Street)", "cn": "九街" },
         { "name": "Hongyadong", "cn": "洪崖洞" }
       ],
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chongqing%2C+China"
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chongqing%2C+China",
+      "image": "images/chongqing.jpg",
+      "imagePos": "center 58%"
     },
     {
       "id": "dali",
@@ -131,7 +140,9 @@ window.TRIP_DATA = {
       "bars": [
         { "name": "Renmin Lu", "cn": "大理古城人民路" }
       ],
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dali+Old+Town%2C+Yunnan%2C+China"
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dali+Old+Town%2C+Yunnan%2C+China",
+      "image": "images/dali.jpg",
+      "imagePos": "center 40%"
     },
     {
       "id": "lijiang",
@@ -150,7 +161,9 @@ window.TRIP_DATA = {
       "bars": [
         { "name": "Shuhe Ancient Town", "cn": "束河古镇" }
       ],
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lijiang+Old+Town%2C+Yunnan%2C+China"
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lijiang+Old+Town%2C+Yunnan%2C+China",
+      "image": "images/lijiang.jpg",
+      "imagePos": "center 52%"
     },
     {
       "id": "shangrila",
@@ -169,7 +182,9 @@ window.TRIP_DATA = {
       "bars": [
         { "name": "Dukezong Old Town", "cn": "独克宗古城" }
       ],
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Shangri-La%2C+Yunnan%2C+China"
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Shangri-La%2C+Yunnan%2C+China",
+      "image": "images/shangrila.jpg",
+      "imagePos": "center 55%"
     },
     {
       "id": "kunming",
@@ -188,7 +203,9 @@ window.TRIP_DATA = {
       "bars": [
         { "name": "Wenlin Street", "cn": "文林街" }
       ],
-      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kunming%2C+Yunnan%2C+China"
+      "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kunming%2C+Yunnan%2C+China",
+      "image": "images/kunming.jpg",
+      "imagePos": "center 48%"
     }
   ],
   "waypoints": [

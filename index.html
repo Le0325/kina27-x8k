@@ -65,65 +65,64 @@
 
     <!-- ==================== 1. ÖVERSIKT ==================== -->
     <section id="tab-oversikt" class="tab-panel active" aria-label="Översikt">
-      <div class="hero-card">
-        <div class="hero-top">
-          <div class="hero-badges">
-            <span class="badge badge-jade">Visumfritt ≤ 30 dgr • 1 dag marginal</span>
-            <span class="badge badge-neutral">11 jun – 11 jul 2027</span>
+      <div class="hero-banner">
+        <img id="hero-bg-img" class="hero-bg-img" src="images/hero.jpg" alt="Kinesiska muren vid Jinshanling" />
+        <div class="hero-scrim" aria-hidden="true"></div>
+
+        <div class="hero-inner">
+          <div class="hero-top">
+            <div class="hero-eyebrow mono">11 JUN – 11 JUL 2027 &nbsp;/&nbsp; VISUMFRITT ≤ 30 DGR (1 DAG MARGINAL)</div>
+            <h1 class="hero-title" id="hero-title">Kina 2027</h1>
+            <p class="hero-route" id="hero-subtitle">Beijing → Xi'an → Chengdu → Chongqing → Yunnan → Kunming</p>
+            <p class="hero-meta" id="hero-group-summary"></p>
           </div>
-          <h1 class="hero-title" id="hero-title">Kina 2027</h1>
-          <p class="hero-route" id="hero-subtitle">Beijing → Xi'an → Chengdu → Chongqing → Yunnan → Kunming</p>
-          <p class="hero-meta" id="hero-group-summary"></p>
+
+          <div class="countdown-box" aria-live="polite">
+            <div class="countdown-label mono" id="countdown-label">Avresa 11 jun 2027</div>
+            <div class="countdown-grid">
+              <div class="cd-unit"><span class="cd-num" id="cd-days">–</span><span class="cd-lbl">dgr</span></div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit"><span class="cd-num" id="cd-hours">–</span><span class="cd-lbl">tim</span></div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl">min</span></div>
+            </div>
+          </div>
         </div>
 
-        <div class="countdown-box" aria-live="polite">
-          <div class="countdown-label" id="countdown-label">Nedräkning till avresa (11 jun 2027)</div>
-          <div class="countdown-grid">
-            <div class="cd-unit"><span class="cd-num" id="cd-days">–</span><span class="cd-lbl">dagar</span></div>
-            <div class="cd-sep">:</div>
-            <div class="cd-unit"><span class="cd-num" id="cd-hours">–</span><span class="cd-lbl">tim</span></div>
-            <div class="cd-sep">:</div>
-            <div class="cd-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl">min</span></div>
+        <div class="hero-stats-bar">
+          <button type="button" class="hero-stat clickable" data-jump="budget" data-jump-bview="main">
+            <span class="hero-stat-lbl">Huvudgrupp • ALL-IN</span>
+            <span class="hero-stat-row">
+              <strong class="hero-stat-val mono" id="hero-main-total">–</strong>
+              <span class="hero-stat-tag jade" id="hero-cap-badge">INOM TAK</span>
+            </span>
+            <span class="hero-stat-sub" id="hero-main-sub">inkl. 10 % buffert</span>
+          </button>
+
+          <button type="button" class="hero-stat clickable" data-jump="budget" data-jump-bview="friend">
+            <span class="hero-stat-lbl">Kompis • 13 dgr i Kina</span>
+            <span class="hero-stat-row">
+              <strong class="hero-stat-val mono" id="hero-friend-total">–</strong>
+            </span>
+            <span class="hero-stat-sub" id="hero-friend-sub">29 jun – 11 jul • 12 nätter</span>
+          </button>
+
+          <button type="button" class="hero-stat clickable" data-jump="schema">
+            <span class="hero-stat-lbl">Rutt &amp; Tempo</span>
+            <span class="hero-stat-row">
+              <strong class="hero-stat-val mono">29 nätter</strong>
+            </span>
+            <span class="hero-stat-sub">8 städer • 100 % snabbtåg</span>
+          </button>
+
+          <div class="hero-stat">
+            <span class="hero-stat-lbl">Flyg &amp; Sällskap</span>
+            <span class="hero-stat-row">
+              <strong class="hero-stat-val mono">3 + 1 pers</strong>
+            </span>
+            <span class="hero-stat-sub">Open-jaw ARN→BJS / KMG→ARN</span>
           </div>
         </div>
-      </div>
-
-      <div class="kpi-grid">
-        <article class="kpi-card clickable" data-jump="budget">
-          <div class="kpi-head">
-            <span class="kpi-label">Huvudgrupp • ALL-IN</span>
-            <span class="badge badge-jade" id="kpi-cap-badge">INOM TAK</span>
-          </div>
-          <div class="kpi-value mono" id="kpi-main-total">–</div>
-          <div class="kpi-sub" id="kpi-main-sub">inkl. buffert</div>
-        </article>
-
-        <article class="kpi-card clickable" data-jump="budget">
-          <div class="kpi-head">
-            <span class="kpi-label">Kompis (13 dgr i Kina)</span>
-            <span class="badge badge-slate">29 jun – 11 jul</span>
-          </div>
-          <div class="kpi-value mono" id="kpi-friend-total">–</div>
-          <div class="kpi-sub" id="kpi-friend-sub">inkl. buffert • 12 nätter</div>
-        </article>
-
-        <article class="kpi-card clickable" data-jump="checklista">
-          <div class="kpi-head">
-            <span class="kpi-label">Checklista</span>
-            <span class="kpi-pct mono" id="kpi-check-pct">0%</span>
-          </div>
-          <div class="kpi-value mono" id="kpi-check-val">0 / 23</div>
-          <div class="progress-track"><div class="progress-fill jade" id="kpi-check-bar" style="width:0%"></div></div>
-        </article>
-
-        <article class="kpi-card clickable" data-jump="packlista">
-          <div class="kpi-head">
-            <span class="kpi-label">Packlista</span>
-            <span class="kpi-pct mono" id="kpi-pack-pct">0%</span>
-          </div>
-          <div class="kpi-value mono" id="kpi-pack-val">0 / 19</div>
-          <div class="progress-track"><div class="progress-fill terra" id="kpi-pack-bar" style="width:0%"></div></div>
-        </article>
       </div>
 
       <div class="overview-grid">
@@ -143,10 +142,7 @@
           <div id="map-city-pills" class="city-pill-row"></div>
         </div>
 
-        <div class="card info-card">
-          <div class="card-header compact">
-            <h2>Viktigt &amp; länkar</h2>
-          </div>
+        <aside class="info-panel">
           <div class="info-block">
             <div class="info-block-title">Visum &amp; marginal</div>
             <p id="info-visa-text"></p>
@@ -163,15 +159,15 @@
             <div class="info-block-title">Direktlänkar</div>
             <div id="useful-links-list" class="link-list"></div>
           </div>
-        </div>
+        </aside>
       </div>
 
-      <!-- 8 Stadsguider: Vibe, Väder, Barer, Mat & Måsten -->
+      <!-- 8 Stadsguider med riktiga foton -->
       <div class="section-block">
         <div class="section-header">
           <div>
-            <h2>Stadsguider (8 städer • 29 nätter)</h2>
-            <p class="muted">Vibe, temperatur, barer (klicka för att kopiera 中文 till DiDi/Amap) och mat. Klicka på en stad för att öppna schemat.</p>
+            <h2>8 Städer • 29 Nätter</h2>
+            <p class="muted">Klicka på en stad för att hoppa rakt till schemat. Kopiera kinesiska namn (📋) direkt till Amap/DiDi.</p>
           </div>
         </div>
         <div id="city-guides-grid" class="city-guides-grid"></div>

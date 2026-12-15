@@ -264,6 +264,8 @@
     document.getElementById('hero-title').textContent = DATA.meta.title;
     document.getElementById('hero-subtitle').textContent = DATA.meta.subtitle;
     document.getElementById('hero-group-summary').textContent = DATA.meta.groupSummary;
+    const heroImg = document.getElementById('hero-bg-img');
+    if (heroImg && DATA.meta.heroImage) heroImg.src = DATA.meta.heroImage;
     document.getElementById('info-visa-text').textContent = DATA.meta.visaSummary;
     document.getElementById('info-baggage-text').textContent = DATA.meta.trainBaggageRule;
     document.getElementById('info-maps-text').textContent = DATA.meta.chinaMapsTip;
@@ -276,14 +278,14 @@
     document.getElementById('useful-links-list').innerHTML = DATA.usefulLinks.map(l => `
       <a class="ext-link-item" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">
         <span>${esc(l.label)}</span>
-        <span class="badge badge-neutral">${esc(l.tag)} ↗</span>
+        <span class="ext-link-tag mono">${esc(l.tag)} ↗</span>
       </a>
     `).join('');
 
     const pillsEl = document.getElementById('map-city-pills');
     pillsEl.innerHTML = DATA.cities.map((c, idx) => `
       <button class="city-pill" data-city-focus="${esc(c.id)}" title="${esc(c.dates)} • ${esc(c.temp)}">
-        <span class="num">${idx + 1}</span>
+        <span class="num">${String(idx + 1).padStart(2, '0')}</span>
         <span>${esc(c.name)}</span>
         <span class="muted">${esc(c.cn)}</span>
       </button>
@@ -302,41 +304,45 @@
       }
     });
 
-    // 8 Riktiga Stadskort (Vibe, Väder, Barer med 1-klicks kopiera 中文, Mat & Måsten)
+    // 8 Stadskort med riktiga foton, vibe, väder, mat & barer
     const gridEl = document.getElementById('city-guides-grid');
     gridEl.innerHTML = DATA.cities.map((c, idx) => `
       <article class="city-guide-card" data-open-city="${esc(c.name)}">
-        <div class="cg-head">
-          <div class="cg-title-row">
-            <span class="cg-num">${idx + 1}</span>
-            <div>
-              <h3 class="cg-name">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h3>
-              <div class="cg-sub mono">${esc(c.dates)} • ${c.nights} n • ${esc(c.elevation)}</div>
+        <div class="cg-media">
+          ${c.image ? `<img class="cg-img" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" style="object-position:${esc(c.imagePos || 'center')}" />` : ''}
+          <div class="cg-media-scrim" aria-hidden="true"></div>
+          <div class="cg-media-top">
+            <span class="cg-num">${String(idx + 1).padStart(2, '0')}</span>
+            <span class="cg-media-tag mono">${esc(c.dates)} • ${c.nights} N</span>
+          </div>
+          <div class="cg-media-bottom">
+            <h3 class="cg-name">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h3>
+            <span class="cg-temp mono">${esc(c.temp)} • ${esc(c.elevation)}</span>
+          </div>
+        </div>
+
+        <div class="cg-body">
+          <p class="cg-vibe">${esc(c.vibe)}</p>
+
+          <div class="cg-rows">
+            <div class="cg-row"><span class="cg-lbl">Måsten</span><span>${esc(c.mustDo)}</span></div>
+            <div class="cg-row"><span class="cg-lbl">Mat</span><span>${esc(c.mustEat)}</span></div>
+            <div class="cg-row cg-bars-row">
+              <span class="cg-lbl">Barer</span>
+              <span class="cg-bar-chips">
+                ${(c.bars || []).map(b => `
+                  <button type="button" class="copy-cn-chip" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
+                    📋 ${esc(b.name)} <span class="cn-inline">${esc(b.cn)}</span>
+                  </button>
+                `).join('')}
+              </span>
             </div>
           </div>
-          <span class="badge badge-neutral">${esc(c.temp)}</span>
-        </div>
 
-        <p class="cg-vibe">${esc(c.vibe)}</p>
-
-        <div class="cg-rows">
-          <div class="cg-row"><span class="cg-lbl">🔒 Måsten:</span><span>${esc(c.mustDo)}</span></div>
-          <div class="cg-row"><span class="cg-lbl">🍜 Mat:</span><span>${esc(c.mustEat)}</span></div>
-          <div class="cg-row cg-bars-row">
-            <span class="cg-lbl">🍺 Barer:</span>
-            <span class="cg-bar-chips">
-              ${(c.bars || []).map(b => `
-                <button type="button" class="copy-cn-chip" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
-                  📋 ${esc(b.name)} <span class="cn-inline">${esc(b.cn)}</span>
-                </button>
-              `).join('')}
-            </span>
+          <div class="cg-foot">
+            <span class="cg-travelers ${c.travelers.includes('Hela') ? 'is-all' : ''}">${esc(c.travelers)}</span>
+            <span class="cg-cta">Schema →</span>
           </div>
-        </div>
-
-        <div class="cg-foot">
-          <span class="badge ${c.travelers.includes('Hela') ? 'badge-slate' : 'badge-neutral'}">${esc(c.travelers)}</span>
-          <span class="cg-cta">Visa dagar i schemat →</span>
         </div>
       </article>
     `).join('');
@@ -527,27 +533,31 @@
       const c = grp.city;
       const cityIdx = c ? (DATA.cities.findIndex(x => x.id === c.id) + 1) : '';
       const cityHeaderHtml = c ? `
-        <div class="city-section-head">
-          <div class="csh-top">
-            <div class="csh-title-wrap">
-              <span class="cg-num">${cityIdx}</span>
-              <div>
-                <h2 class="csh-title">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h2>
-                <div class="csh-meta mono">${esc(c.dates)} • ${c.nights} nätter • ${esc(c.elevation)} • ${esc(c.temp)}</div>
+        <div class="city-section-head ${c.image ? 'has-photo' : ''}">
+          ${c.image ? `<img class="csh-bg-img" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" style="object-position:${esc(c.imagePos || 'center')}" />` : ''}
+          <div class="csh-scrim" aria-hidden="true"></div>
+          <div class="csh-content">
+            <div class="csh-top">
+              <div class="csh-title-wrap">
+                <span class="cg-num">${String(cityIdx).padStart(2, '0')}</span>
+                <div>
+                  <h2 class="csh-title">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h2>
+                  <div class="csh-meta mono">${esc(c.dates)} • ${c.nights} nätter • ${esc(c.elevation)} • ${esc(c.temp)}</div>
+                </div>
               </div>
+              <span class="csh-travelers-tag">${esc(c.travelers)}</span>
             </div>
-            <span class="badge ${c.travelers.includes('Hela') ? 'badge-slate' : 'badge-neutral'}">${esc(c.travelers)}</span>
-          </div>
-          <div class="csh-vibe-bar">
-            <span class="csh-eat">🍜 <strong>Mat:</strong> ${esc(c.mustEat)}</span>
-            <span class="csh-bars">
-              <strong>🍺 Barer:</strong>
-              ${(c.bars || []).map(b => `
-                <button type="button" class="copy-cn-chip" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
-                  📋 ${esc(b.name)} <span class="cn-inline">${esc(b.cn)}</span>
-                </button>
-              `).join('')}
-            </span>
+            <div class="csh-vibe-bar">
+              <span class="csh-eat"><strong>Mat:</strong> ${esc(c.mustEat)}</span>
+              <span class="csh-bars">
+                <strong>Barer:</strong>
+                ${(c.bars || []).map(b => `
+                  <button type="button" class="copy-cn-chip on-photo" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
+                    📋 ${esc(b.name)} <span class="cn-inline">${esc(b.cn)}</span>
+                  </button>
+                `).join('')}
+              </span>
+            </div>
           </div>
         </div>
       ` : '';
@@ -641,14 +651,20 @@
     const fxRateEl = document.getElementById('fx-rate-display');
     if (fxRateEl) fxRateEl.textContent = fx.toFixed(2).replace('.', ',');
 
-    const kpiCapBadge = document.getElementById('kpi-cap-badge');
     const inCap = b.main.margin >= 0;
-    kpiCapBadge.textContent = inCap ? 'INOM TAK' : 'ÖVER TAK';
-    kpiCapBadge.className = `badge ${inCap ? 'badge-jade' : 'badge-terra'}`;
-    document.getElementById('kpi-main-total').textContent = fmtSek(b.main.total);
-    document.getElementById('kpi-main-sub').textContent = `Delsumma ${fmtSek(b.main.sub)} • ${inCap ? '+' : ''}${fmtSek(b.main.margin)} till taket`;
-    document.getElementById('kpi-friend-total').textContent = fmtSek(b.friend.total);
-    document.getElementById('kpi-friend-sub').textContent = `Delsumma ${fmtSek(b.friend.sub)} • ${DATA.params.friendNights} nätter`;
+    const heroCapBadge = document.getElementById('hero-cap-badge');
+    if (heroCapBadge) {
+      heroCapBadge.textContent = inCap ? 'INOM TAK' : 'ÖVER TAK';
+      heroCapBadge.className = `hero-stat-tag ${inCap ? 'jade' : 'terra'}`;
+    }
+    const heroMainTotal = document.getElementById('hero-main-total');
+    if (heroMainTotal) heroMainTotal.textContent = fmtSek(b.main.total);
+    const heroMainSub = document.getElementById('hero-main-sub');
+    if (heroMainSub) heroMainSub.textContent = `Delsumma ${fmtSek(b.main.sub)} • ${inCap ? '+' : ''}${fmtSek(b.main.margin)} till taket`;
+    const heroFriendTotal = document.getElementById('hero-friend-total');
+    if (heroFriendTotal) heroFriendTotal.textContent = fmtSek(b.friend.total);
+    const heroFriendSub = document.getElementById('hero-friend-sub');
+    if (heroFriendSub) heroFriendSub.textContent = `29 jun – 11 jul • ${DATA.params.friendNights} nätter`;
 
     const activeObj = view === 'main' ? b.main : (view === 'friend' ? b.friend : b.group);
     const labelMap = {
@@ -810,9 +826,6 @@
     const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
     document.getElementById('nav-check-count').textContent = `${doneCount}/${total}`;
-    document.getElementById('kpi-check-val').textContent = `${doneCount} / ${total}`;
-    document.getElementById('kpi-check-pct').textContent = `${pct}%`;
-    document.getElementById('kpi-check-bar').style.width = `${pct}%`;
     document.getElementById('chk-progress-title').textContent = `${doneCount} av ${total} klara`;
     document.getElementById('chk-progress-pct').textContent = `${pct}%`;
     document.getElementById('chk-progress-bar').style.width = `${pct}%`;
@@ -879,9 +892,6 @@
     const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
     document.getElementById('nav-pack-count').textContent = `${doneCount}/${total}`;
-    document.getElementById('kpi-pack-val').textContent = `${doneCount} / ${total}`;
-    document.getElementById('kpi-pack-pct').textContent = `${pct}%`;
-    document.getElementById('kpi-pack-bar').style.width = `${pct}%`;
     document.getElementById('pck-progress-title').textContent = `${doneCount} av ${total} packade`;
     document.getElementById('pck-progress-pct').textContent = `${pct}%`;
     document.getElementById('pck-progress-bar').style.width = `${pct}%`;
@@ -1034,7 +1044,14 @@
   function bindEvents() {
     document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     document.querySelectorAll('[data-nav]').forEach(link => link.addEventListener('click', e => { e.preventDefault(); switchTab(link.dataset.nav); }));
-    document.querySelectorAll('[data-jump]').forEach(card => card.addEventListener('click', () => switchTab(card.dataset.jump)));
+    document.querySelectorAll('[data-jump]').forEach(card => card.addEventListener('click', () => {
+      if (card.dataset.jumpBview) {
+        state.budgetView = card.dataset.jumpBview;
+        document.querySelectorAll('#budget-view-toggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.bview === state.budgetView));
+        renderBudget();
+      }
+      switchTab(card.dataset.jump);
+    }));
     window.addEventListener('hashchange', () => {
       const h = window.location.hash.replace('#', '');
       if (VALID_TABS.includes(h)) switchTab(h, false);
