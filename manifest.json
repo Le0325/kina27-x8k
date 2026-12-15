@@ -1,0 +1,18 @@
+{
+  "name": "Kina 2027 – Reseplan",
+  "short_name": "Kina 2027",
+  "description": "Reseschema, karta, budget, taxi-kort, checklista och packlista för Kina 2027 (11 jun – 11 jul).",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#faf9f6",
+  "theme_color": "#c44536",
+  "lang": "sv",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
