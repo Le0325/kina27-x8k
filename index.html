@@ -4,10 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kina 2027 – Reseplan</title>
-  <meta name="description" content="Reseplan, karta, budget, taxi-kort, checklista och packlista för Kina 2027 (11 jun – 11 jul)." />
+  <meta name="description" content="Reseplan, stadsguider, karta, budget, taxi-kort, checklista och packlista för Kina 2027." />
   <meta name="robots" content="noindex, nofollow" />
 
-  <!-- Hemskärmsapp / Offline-stöd (körs tyst i bakgrunden) -->
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -16,7 +15,6 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kina 2027" />
 
-  <!-- Sätt mörkt/ljust tema före första målning -->
   <script>
     (function(){
       try {
@@ -31,23 +29,22 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Toppnavigering -->
   <header class="topbar">
     <div class="container topbar-inner">
       <a href="#oversikt" class="brand" data-nav="oversikt">
         <span class="brand-mark" aria-hidden="true">中</span>
         <div class="brand-text">
           <span class="brand-title" id="brand-title">Kina 2027</span>
-          <span class="brand-sub" id="brand-dates">11 jun – 11 jul 2027</span>
+          <span class="brand-sub">11 jun – 11 jul 2027</span>
         </div>
       </a>
 
       <nav class="desktop-nav" aria-label="Huvudmeny">
         <button class="nav-pill active" data-tab="oversikt">Översikt</button>
-        <button class="nav-pill" data-tab="schema">Schema <span class="nav-count" id="nav-days-count">31</span></button>
+        <button class="nav-pill" data-tab="schema">Schema <span class="nav-count">31</span></button>
         <button class="nav-pill" data-tab="budget">Budget</button>
         <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/23</span></button>
-        <button class="nav-pill" data-tab="packlista">Packlista <span class="nav-count" id="nav-pack-count">0/23</span></button>
+        <button class="nav-pill" data-tab="packlista">Packlista <span class="nav-count" id="nav-pack-count">0/20</span></button>
       </nav>
 
       <div class="topbar-tools">
@@ -64,7 +61,6 @@
     </div>
   </header>
 
-  <!-- Huvudinnehåll -->
   <main class="container main-content">
 
     <!-- ==================== 1. ÖVERSIKT ==================== -->
@@ -80,7 +76,7 @@
           <p class="hero-meta" id="hero-group-summary"></p>
         </div>
 
-        <div class="countdown-box" id="countdown-box" aria-live="polite">
+        <div class="countdown-box" aria-live="polite">
           <div class="countdown-label" id="countdown-label">Nedräkning till avresa (11 jun 2027)</div>
           <div class="countdown-grid">
             <div class="cd-unit"><span class="cd-num" id="cd-days">–</span><span class="cd-lbl">dagar</span></div>
@@ -92,7 +88,6 @@
         </div>
       </div>
 
-      <!-- Nyckeltalskort -->
       <div class="kpi-grid">
         <article class="kpi-card clickable" data-jump="budget">
           <div class="kpi-head">
@@ -100,7 +95,7 @@
             <span class="badge badge-jade" id="kpi-cap-badge">INOM TAK</span>
           </div>
           <div class="kpi-value mono" id="kpi-main-total">–</div>
-          <div class="kpi-sub" id="kpi-main-sub">inkl. buffert • marginal till tak</div>
+          <div class="kpi-sub" id="kpi-main-sub">inkl. buffert</div>
         </article>
 
         <article class="kpi-card clickable" data-jump="budget">
@@ -109,7 +104,7 @@
             <span class="badge badge-slate">29 jun – 11 jul</span>
           </div>
           <div class="kpi-value mono" id="kpi-friend-total">–</div>
-          <div class="kpi-sub" id="kpi-friend-sub">inkl. buffert • 12 hotellnätter</div>
+          <div class="kpi-sub" id="kpi-friend-sub">inkl. buffert • 12 nätter</div>
         </article>
 
         <article class="kpi-card clickable" data-jump="checklista">
@@ -126,12 +121,11 @@
             <span class="kpi-label">Packlista</span>
             <span class="kpi-pct mono" id="kpi-pack-pct">0%</span>
           </div>
-          <div class="kpi-value mono" id="kpi-pack-val">0 / 23</div>
+          <div class="kpi-value mono" id="kpi-pack-val">0 / 20</div>
           <div class="progress-track"><div class="progress-fill terra" id="kpi-pack-bar" style="width:0%"></div></div>
         </article>
       </div>
 
-      <!-- Ruttkarta + Snabbfakta -->
       <div class="overview-grid">
         <div class="card map-card">
           <div class="card-header">
@@ -154,14 +148,6 @@
             <h2>Viktigt &amp; länkar</h2>
           </div>
           <div class="info-block">
-            <div class="info-block-title">Kartapp för platslänkar</div>
-            <div class="segmented sm full-width" id="map-provider-toggle" role="tablist" aria-label="Välj kartapp">
-              <button class="seg-btn active" data-mapapp="google">Google Maps</button>
-              <button class="seg-btn" data-mapapp="apple">Apple Maps</button>
-              <button class="seg-btn" data-mapapp="amap">Amap (Kina)</button>
-            </div>
-          </div>
-          <div class="info-block">
             <div class="info-block-title">Visum &amp; marginal</div>
             <p id="info-visa-text"></p>
           </div>
@@ -170,38 +156,41 @@
             <p id="info-baggage-text"></p>
           </div>
           <div class="info-block">
+            <div class="info-block-title">Kartor i Kina</div>
+            <p id="info-maps-text"></p>
+          </div>
+          <div class="info-block">
             <div class="info-block-title">Direktlänkar</div>
             <div id="useful-links-list" class="link-list"></div>
           </div>
         </div>
       </div>
 
-      <!-- Etappöversikt -->
+      <!-- 8 Stadsguider: Vibe, Väder, Barer, Mat & Måsten -->
       <div class="section-block">
         <div class="section-header">
           <div>
-            <h2>6 Etapper (29 nätter)</h2>
-            <p class="muted">Klicka på en etapp för att hoppa direkt till dess dagar i schemat.</p>
+            <h2>Stadsguider (8 städer • 29 nätter)</h2>
+            <p class="muted">Vibe, temperatur, barer (klicka för att kopiera 中文 till DiDi/Amap) och mat. Klicka på en stad för att öppna schemat.</p>
           </div>
         </div>
-        <div id="stages-grid" class="stages-grid"></div>
+        <div id="city-guides-grid" class="city-guides-grid"></div>
       </div>
     </section>
 
-    <!-- ==================== 2. DAG-FÖR-DAG-SCHEMA ==================== -->
+    <!-- ==================== 2. SCHEMA (GRUPPERAT PER STAD) ==================== -->
     <section id="tab-schema" class="tab-panel" aria-label="Dag-för-dag-schema">
       <div class="section-header">
         <div>
           <h1>Schema &amp; Guidelines</h1>
-          <p class="muted"><strong>🔒 Fast / Boka</strong> = tåg &amp; få riktiga måsten. <strong>🍺 Fri dag / Guideline</strong> = bara förslag – sov ut eller ta en öl om ni hellre vill.</p>
+          <p class="muted"><strong>🔒 Fast / Boka</strong> = tåg &amp; riktiga måsten. <strong>🍺 Fri dag</strong> = bara förslag. Klicka på en dag för detaljer, kartor &amp; taxi-kort.</p>
         </div>
         <div class="toolbar-actions">
-          <button class="btn btn-secondary btn-sm" id="btn-expand-all">Expandera alla</button>
+          <button class="btn btn-secondary btn-sm" id="btn-expand-all">Öppna alla</button>
           <button class="btn btn-secondary btn-sm" id="btn-collapse-all">Fäll ihop alla</button>
         </div>
       </div>
 
-      <!-- Filterpanel -->
       <div class="card filter-card">
         <div class="filter-row">
           <div class="search-wrap">
@@ -221,25 +210,23 @@
         <div class="filter-summary" id="schedule-count-info">Visar 31 av 31 dagar</div>
       </div>
 
-      <!-- Tidslinje -->
-      <div id="timeline-list" class="timeline-list"></div>
+      <div id="timeline-list" class="timeline-grouped"></div>
     </section>
 
-    <!-- ==================== 3. BUDGET & AKTIVITETER ==================== -->
+    <!-- ==================== 3. BUDGET ==================== -->
     <section id="tab-budget" class="tab-panel" aria-label="Budget och priser">
       <div class="section-header">
         <div>
-          <h1>Budget &amp; Priser</h1>
-          <p class="muted">Värsta-fall-kalkyl ALL-IN (kurs 1,60 + 10 % buffert + fullpris på alla guidelines). Allt ni skippar blir extra ölpengar!</p>
+          <h1>Budget</h1>
+          <p class="muted">Värsta-fall-kalkyl ALL-IN (kurs 1,60 + 10 % buffert + fullpris på alla guidelines). Allt ni skippar blir extra ölpengar.</p>
         </div>
-        <div class="segmented" id="budget-view-toggle" role="tablist" aria-label="Välj vems budget som visas">
+        <div class="segmented" id="budget-view-toggle" role="tablist" aria-label="Välj vems budget">
           <button class="seg-btn active" data-bview="main">Huvudgrupp (30 dgr)</button>
           <button class="seg-btn" data-bview="friend">Kompis (13 dgr)</button>
           <button class="seg-btn" data-bview="group">Hela gänget</button>
         </div>
       </div>
 
-      <!-- Budget-översiktskort -->
       <div class="card budget-total-card" style="margin-bottom:16px">
         <div class="kpi-head">
           <span class="kpi-label" id="b-hero-label">Huvudgrupp – Totalt ALL-IN</span>
@@ -259,7 +246,6 @@
           <div class="progress-track lg"><div class="progress-fill jade" id="b-cap-bar" style="width:0%"></div></div>
         </div>
 
-        <!-- Hopfällbar scenariotestare -->
         <details class="sim-details">
           <summary>Testa annan växelkurs, rumstyp eller matbudget ▾</summary>
           <div class="sim-details-body">
@@ -284,118 +270,123 @@
                 <input id="sim-buffer" type="number" step="1" min="0" max="30" class="input sm mono" />
               </label>
             </div>
-            <button class="btn btn-ghost btn-sm" id="btn-reset-sim" style="margin-top:10px">Återställ standardvärden</button>
+            <button class="btn btn-ghost btn-sm" id="btn-reset-sim" style="margin-top:10px">Återställ</button>
           </div>
         </details>
       </div>
 
-      <!-- Kategorifördelning -->
       <div class="card">
         <div class="card-header">
           <div>
-            <h2>Kostnader per kategori</h2>
-            <p class="muted">Andel av totalbudget (inkl. buffert)</p>
+            <h2>Fördelning per kategori</h2>
+            <p class="muted">Andel av totalbudget inkl. buffert</p>
           </div>
         </div>
         <div id="budget-category-bars" class="cat-bars"></div>
       </div>
 
-      <!-- Detaljflikar för tabellerna -->
-      <div class="card detail-tabs-card">
-        <div class="detail-tab-bar" role="tablist">
-          <button class="dtab active" data-dtab="activities">Aktiviteter (26)</button>
-          <button class="dtab" data-dtab="hotels">Boende (9)</button>
-          <button class="dtab" data-dtab="transport">Snabbtåg (11)</button>
-          <button class="dtab" data-dtab="pretravel">Före avresa &amp; Övrigt</button>
-        </div>
+      <!-- Detaljtabellerna hopfällda så sidan inte känns som ett bokföringsprogram -->
+      <details class="card detail-details-card">
+        <summary class="detail-details-summary">
+          <span>Visa detaljerade kostnadstabeller (Aktiviteter, Boende, Snabbtåg, Övrigt)</span>
+          <span class="muted small">Klicka för att fälla ut ▾</span>
+        </summary>
+        <div class="detail-tabs-inner">
+          <div class="detail-tab-bar" role="tablist">
+            <button class="dtab active" data-dtab="activities">Aktiviteter (26)</button>
+            <button class="dtab" data-dtab="hotels">Boende (9)</button>
+            <button class="dtab" data-dtab="transport">Snabbtåg (11)</button>
+            <button class="dtab" data-dtab="pretravel">Före avresa &amp; Övrigt</button>
+          </div>
 
-        <div id="dtab-activities" class="dtab-panel active">
-          <div class="dtab-toolbar">
-            <div id="act-region-chips" class="chip-row"></div>
-            <div class="mono small muted" id="act-sum-label"></div>
+          <div id="dtab-activities" class="dtab-panel active">
+            <div class="dtab-toolbar">
+              <div id="act-region-chips" class="chip-row"></div>
+              <div class="mono small muted" id="act-sum-label"></div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Stad</th>
+                    <th>Aktivitet / Guideline</th>
+                    <th>Kompis</th>
+                    <th class="num">Entré</th>
+                    <th class="num">Övrigt</th>
+                    <th class="num">Totalt</th>
+                    <th>Karta</th>
+                  </tr>
+                </thead>
+                <tbody id="activities-tbody"></tbody>
+              </table>
+            </div>
           </div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Stad</th>
-                  <th>Aktivitet / Guideline</th>
-                  <th>Kompis</th>
-                  <th class="num">Entré</th>
-                  <th class="num">Övrigt</th>
-                  <th class="num">Totalt</th>
-                  <th>Karta</th>
-                </tr>
-              </thead>
-              <tbody id="activities-tbody"></tbody>
-            </table>
-          </div>
-        </div>
 
-        <div id="dtab-hotels" class="dtab-panel">
-          <p class="muted small table-intro" id="hotels-intro"></p>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Ort &amp; Datum</th>
-                  <th class="num">Twin/natt (CNY)</th>
-                  <th class="num">Nätter</th>
-                  <th class="num">Pers</th>
-                  <th class="num">Huvudgrupp</th>
-                  <th class="num">Kompis</th>
-                </tr>
-              </thead>
-              <tbody id="hotels-tbody"></tbody>
-            </table>
+          <div id="dtab-hotels" class="dtab-panel">
+            <p class="muted small table-intro" id="hotels-intro"></p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Ort &amp; Datum</th>
+                    <th class="num">Twin/natt</th>
+                    <th class="num">Nätter</th>
+                    <th class="num">Pers</th>
+                    <th class="num">Huvudgrupp</th>
+                    <th class="num">Kompis</th>
+                  </tr>
+                </thead>
+                <tbody id="hotels-tbody"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        <div id="dtab-transport" class="dtab-panel">
-          <p class="muted small table-intro">100 % snabbtåg i 2:a klass via Railway12306 (0 % bokningsavgift) – inget inrikesflyg tack vare Open-jaw hem från Kunming!</p>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Sträcka</th>
-                  <th>Tåg &amp; Restid</th>
-                  <th>Kompis</th>
-                  <th class="num">CNY</th>
-                  <th class="num">Huvudgrupp</th>
-                  <th class="num">Kompis (SEK)</th>
-                </tr>
-              </thead>
-              <tbody id="transport-tbody"></tbody>
-            </table>
+          <div id="dtab-transport" class="dtab-panel">
+            <p class="muted small table-intro">100 % snabbtåg i 2:a klass via Railway12306 (0 % bokningsavgift).</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Sträcka</th>
+                    <th>Tåg &amp; Restid</th>
+                    <th>Kompis</th>
+                    <th class="num">CNY</th>
+                    <th class="num">Huvudgrupp</th>
+                    <th class="num">Kompis (SEK)</th>
+                  </tr>
+                </thead>
+                <tbody id="transport-tbody"></tbody>
+              </table>
+            </div>
           </div>
-        </div>
 
-        <div id="dtab-pretravel" class="dtab-panel">
-          <p class="muted small table-intro">Inkluderar 0 kr visumkostnad (svenskar reser visumfritt ≤ 30 dgr t.o.m. 31 dec 2028).</p>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Post</th>
-                  <th>Typ</th>
-                  <th>Innehåll</th>
-                  <th class="num">Huvudgrupp</th>
-                  <th class="num">Kompis</th>
-                </tr>
-              </thead>
-              <tbody id="pretravel-tbody"></tbody>
-            </table>
+          <div id="dtab-pretravel" class="dtab-panel">
+            <p class="muted small table-intro">0 kr visumkostnad (visumfritt ≤ 30 dgr t.o.m. 31 dec 2028).</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Post</th>
+                    <th>Typ</th>
+                    <th>Innehåll</th>
+                    <th class="num">Huvudgrupp</th>
+                    <th class="num">Kompis</th>
+                  </tr>
+                </thead>
+                <tbody id="pretravel-tbody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-      </div>
+      </details>
     </section>
 
-    <!-- ==================== 4. CHECKLISTA ==================== -->
+    <!-- ==================== 4. CHECKLISTA (ENKEL!) ==================== -->
     <section id="tab-checklista" class="tab-panel" aria-label="Checklista och bokningar">
       <div class="section-header">
         <div>
           <h1>Checklista &amp; Biljettsläpp</h1>
-          <p class="muted">Kryssrutorna sparas lokalt i din webbläsare. Tider före 12 jun = svensk tid (CEST), från 12 jun = kinesisk tid (CN).</p>
+          <p class="muted">Sparas lokalt i webbläsaren. Tider före 12 jun = svensk tid (CEST), från 12 jun = kinesisk tid (CN).</p>
         </div>
         <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
       </div>
@@ -403,41 +394,32 @@
       <div class="card progress-card">
         <div class="progress-card-top">
           <div>
-            <strong id="chk-progress-title">0 av 23 uppgifter klara</strong>
-            <span class="muted small">Sparat lokalt i din webbläsare</span>
+            <strong id="chk-progress-title">0 av 23 klara</strong>
           </div>
           <span class="mono big-pct" id="chk-progress-pct">0%</span>
         </div>
         <div class="progress-track lg"><div class="progress-fill jade" id="chk-progress-bar" style="width:0%"></div></div>
         <div class="filter-row compact-top">
-          <div class="segmented sm" id="chk-status-filter">
-            <button class="seg-btn active" data-cstatus="all">Alla</button>
-            <button class="seg-btn" data-cstatus="todo">Kvar</button>
-            <button class="seg-btn" data-cstatus="done">Klara</button>
+          <div class="segmented sm" id="chk-filter-bar">
+            <button class="seg-btn active" data-cfilter="all">Alla</button>
+            <button class="seg-btn" data-cfilter="todo">Kvar</button>
+            <button class="seg-btn" data-cfilter="done">Klara</button>
+            <button class="seg-btn" data-cfilter="kompis">Kompis</button>
           </div>
-          <select id="chk-who-filter" class="select sm" aria-label="Filtrera på vem">
-            <option value="all">Alla resenärer</option>
-            <option value="Alla">Gäller: Alla</option>
-            <option value="Huvudgrupp">Gäller: Huvudgrupp</option>
-            <option value="Kompis">Gäller: Kompis</option>
-          </select>
-          <select id="chk-cat-filter" class="select sm" aria-label="Filtrera på kategori">
-            <option value="all">Alla kategorier</option>
-          </select>
         </div>
       </div>
 
       <div id="checklist-groups" class="checklist-groups"></div>
     </section>
 
-    <!-- ==================== 5. PACKLISTA ==================== -->
+    <!-- ==================== 5. PACKLISTA (ENKEL!) ==================== -->
     <section id="tab-packlista" class="tab-panel" aria-label="Packlista">
       <div class="section-header">
         <div>
           <h1>Packlista</h1>
-          <p class="muted">Anpassad för 35 °C värme, sommarregn, svala 3 280–4 680 möh i Yunnan och kinesiska tåg-/flygregler.</p>
+          <p class="muted">35 °C värme, sommarregn, 0 °C på Jade Dragon och kinesiska tåg-/flygregler.</p>
         </div>
-        <button class="btn btn-ghost btn-sm" id="btn-reset-packlist">Återställ packning</button>
+        <button class="btn btn-ghost btn-sm" id="btn-reset-packlist">Återställ</button>
       </div>
 
       <div class="callout-banner">
@@ -448,26 +430,17 @@
       <div class="card progress-card">
         <div class="progress-card-top">
           <div>
-            <strong id="pck-progress-title">0 av 23 packade</strong>
-            <span class="muted small" id="pck-progress-sub">1 pryl markerad ”Köps i Kina”</span>
+            <strong id="pck-progress-title">0 av 20 packade</strong>
           </div>
           <span class="mono big-pct" id="pck-progress-pct">0%</span>
         </div>
         <div class="progress-track lg"><div class="progress-fill terra" id="pck-progress-bar" style="width:0%"></div></div>
         <div class="filter-row compact-top">
-          <div class="segmented sm" id="pck-status-filter">
-            <button class="seg-btn active" data-pstatus="all">Alla</button>
-            <button class="seg-btn" data-pstatus="todo">Kvar att packa</button>
-            <button class="seg-btn" data-pstatus="packed">Packade</button>
-            <button class="seg-btn" data-pstatus="buy">Köps i Kina</button>
+          <div class="segmented sm" id="pck-filter-bar">
+            <button class="seg-btn active" data-pfilter="all">Alla</button>
+            <button class="seg-btn" data-pfilter="todo">Kvar</button>
+            <button class="seg-btn" data-pfilter="done">Packade</button>
           </div>
-          <select id="pck-prio-filter" class="select sm" aria-label="Filtrera på prioritet">
-            <option value="all">Alla prioriteter</option>
-            <option value="KRITISKT">KRITISKT</option>
-            <option value="Måste">Måste</option>
-            <option value="Viktigt">Viktigt</option>
-            <option value="Bra att ha">Bra att ha</option>
-          </select>
         </div>
       </div>
 
@@ -481,31 +454,15 @@
     <span>11 jun – 11 jul 2027</span>
   </footer>
 
-  <!-- Mobil bottennavigering -->
   <nav class="mobile-nav" aria-label="Mobilmeny">
-    <button class="mnav-btn active" data-tab="oversikt">
-      <span class="mnav-ico" aria-hidden="true">🧭</span>
-      <span>Översikt</span>
-    </button>
-    <button class="mnav-btn" data-tab="schema">
-      <span class="mnav-ico" aria-hidden="true">📅</span>
-      <span>Schema</span>
-    </button>
-    <button class="mnav-btn" data-tab="budget">
-      <span class="mnav-ico" aria-hidden="true">💰</span>
-      <span>Budget</span>
-    </button>
-    <button class="mnav-btn" data-tab="checklista">
-      <span class="mnav-ico" aria-hidden="true">☑️</span>
-      <span>Att göra</span>
-    </button>
-    <button class="mnav-btn" data-tab="packlista">
-      <span class="mnav-ico" aria-hidden="true">🎒</span>
-      <span>Packa</span>
-    </button>
+    <button class="mnav-btn active" data-tab="oversikt"><span class="mnav-ico" aria-hidden="true">🧭</span><span>Översikt</span></button>
+    <button class="mnav-btn" data-tab="schema"><span class="mnav-ico" aria-hidden="true">📅</span><span>Schema</span></button>
+    <button class="mnav-btn" data-tab="budget"><span class="mnav-ico" aria-hidden="true">💰</span><span>Budget</span></button>
+    <button class="mnav-btn" data-tab="checklista"><span class="mnav-ico" aria-hidden="true">☑️</span><span>Att göra</span></button>
+    <button class="mnav-btn" data-tab="packlista"><span class="mnav-ico" aria-hidden="true">🎒</span><span>Packa</span></button>
   </nav>
 
-  <!-- ==================== MODAL 1: FULLSKÄRMS TAXI- / FRASKORT ==================== -->
+  <!-- MODAL 1: TAXI- & FRASKORT -->
   <div id="modal-taxi" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="taxi-modal-title" hidden>
     <div class="modal-sheet taxi-sheet">
       <div class="modal-head">
@@ -519,13 +476,13 @@
         <div class="taxi-pinyin" id="taxi-modal-pinyin"></div>
       </div>
       <div class="modal-foot">
-        <button class="btn btn-secondary" id="btn-copy-taxi-cn">📋 Kopiera kinesisk text (DiDi/Amap)</button>
+        <button class="btn btn-secondary" id="btn-copy-taxi-cn">📋 Kopiera för Amap / DiDi</button>
         <button class="btn btn-ghost" data-close-modal>Stäng</button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: VALUTAOMVANDLARE (CNY ⇄ SEK) ==================== -->
+  <!-- MODAL 2: VALUTAOMVANDLARE -->
   <div id="modal-fx" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fx-modal-title" hidden>
     <div class="modal-sheet">
       <div class="modal-head">
@@ -536,11 +493,11 @@
       <div class="fx-inputs">
         <label class="fx-box">
           <span>Kinesiska Yuan (CNY / ¥)</span>
-          <input id="fx-cny-input" type="number" inputmode="decimal" min="0" step="1" placeholder="t.ex. 180" class="input mono fx-big" />
+          <input id="fx-cny-input" type="number" inputmode="decimal" min="0" step="1" placeholder="180" class="input mono fx-big" />
         </label>
         <label class="fx-box">
           <span>Svenska Kronor (SEK / kr)</span>
-          <input id="fx-sek-input" type="number" inputmode="decimal" min="0" step="1" placeholder="t.ex. 288" class="input mono fx-big" />
+          <input id="fx-sek-input" type="number" inputmode="decimal" min="0" step="1" placeholder="288" class="input mono fx-big" />
         </label>
       </div>
       <div class="chip-row" id="fx-quick-chips" style="margin-top:12px">
@@ -556,12 +513,12 @@
         <p id="fx-200-text"></p>
       </div>
       <div class="fx-tip">
-        💡 Betalningar ≤ 200 CNY i Alipay/WeChat har <strong>0 % avgift</strong>. Växla till CNY i Revolut på <strong>vardagar</strong>.
+        💡 Betalningar ≤ 200 CNY i Alipay/WeChat har <strong>0 % avgift</strong>. Växla CNY i Revolut på <strong>vardagar</strong>.
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: OFFLINE NÖD- & SNABBGUIDE ==================== -->
+  <!-- MODAL 3: NÖDGUIDE & PEKA-OCH-VISA -->
   <div id="modal-guide" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" hidden>
     <div class="modal-sheet guide-sheet">
       <div class="modal-head">
@@ -583,14 +540,13 @@
         <h3>Bra att komma ihåg</h3>
         <ul class="safety-list">
           <li><strong>Yunnan svamp-hotpot:</strong> Låt personalen klocka koktiden (15–20 min) – halvkokt vild svamp ger matförgiftning.</li>
-          <li><strong>Hög höjd (3 280–4 680 möh):</strong> Ta första kvällen i Shangri-La lugnt med vatten &amp; måttligt med alkohol. Syrgasburkar är <strong>förbjudna på kinesiska tåg</strong>.</li>
-          <li><strong>Erhai-sjön (Dali):</strong> Hyr ej extern el-moped (förbjudet i korridoren &amp; oförsäkrat) – kör vanlig cykel eller korridorens elcyklar.</li>
+          <li><strong>Hög höjd (3 280–4 680 möh):</strong> Ta första kvällen i Shangri-La lugnt med vatten &amp; måttligt med alkohol. Syrgasburkar är <strong>förbjudna på tåg</strong>.</li>
+          <li><strong>Erhai-sjön (Dali):</strong> Hyr ej extern el-moped (förbjudet &amp; oförsäkrat) – kör vanlig cykel eller korridorens elcyklar.</li>
         </ul>
       </div>
     </div>
   </div>
 
-  <!-- Toast-notis -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>

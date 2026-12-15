@@ -1,8 +1,8 @@
 // ============================================================================
-// KINA 2027 – OFFLINE SERVICE WORKER (tyst bakgrundscache för Kina)
+// KINA 2027 – OFFLINE SERVICE WORKER (v7)
 // ============================================================================
 
-const CACHE_NAME = 'kina2027-pwa-v6';
+const CACHE_NAME = 'kina2027-pwa-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -34,10 +34,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-
-  if (url.hostname.includes('arcgisonline.com')) {
-    return;
-  }
+  if (url.hostname.includes('arcgisonline.com')) return;
 
   if (url.origin === self.location.origin) {
     event.respondWith(

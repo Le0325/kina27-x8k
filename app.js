@@ -1,5 +1,5 @@
 // ============================================================================
-// KINA 2027 – REN APP-LOGIK (läser all data från window.TRIP_DATA i data.js)
+// KINA 2027 – REN, SNABB APP-LOGIK (all data i data.js)
 // ============================================================================
 
 (function () {
@@ -12,21 +12,20 @@
   }
 
   const STORAGE_KEYS = {
-    checklist: 'kina2027_checklist_v2',
-    packlist:  'kina2027_packlist_v2',
-    collapsed: 'kina2027_collapsed_days_v2',
-    mapApp:    'kina2027_mapapp_v1',
+    checklist: 'kina2027_checklist_v3',
+    packlist:  'kina2027_packlist_v3',
+    expanded:  'kina2027_expanded_days_v3',
     theme:     'kina2027_theme_v1',
   };
 
   const state = {
     activeTab: 'oversikt',
-    mapApp: loadJson(STORAGE_KEYS.mapApp, 'google'),
     scheduleCity: 'Alla',
     scheduleTraveler: 'all',
     scheduleSearch: '',
     scheduleFixedOnly: false,
-    collapsedDays: loadJson(STORAGE_KEYS.collapsed, {}),
+    // Days start collapsed for instant overview; clicked days stay open in localStorage
+    expandedDays: loadJson(STORAGE_KEYS.expanded, {}),
     budgetView: 'main',
     activeDetailTab: 'activities',
     activityRegion: 'Alla',
@@ -36,13 +35,10 @@
       foodPerDayCny: DATA.params.foodPerDayCny,
       bufferPct: Math.round(DATA.params.bufferPct * 100),
     },
-    checklistDone: initChecklistState(),
-    chkStatusFilter: 'all',
-    chkWhoFilter: 'all',
-    chkCatFilter: 'all',
-    packStatus: initPacklistState(),
-    pckStatusFilter: 'all',
-    pckPrioFilter: 'all',
+    checklistDone: loadJson(STORAGE_KEYS.checklist, {}),
+    chkFilter: 'all',
+    packDone: loadJson(STORAGE_KEYS.packlist, {}),
+    pckFilter: 'all',
     taxiModalItems: [],
     taxiModalIndex: 0,
   };
@@ -97,22 +93,6 @@
     document.body.removeChild(ta);
   }
 
-  function initChecklistState() {
-    const saved = loadJson(STORAGE_KEYS.checklist, null);
-    if (saved && typeof saved === 'object') return saved;
-    const init = {};
-    DATA.checklist.forEach(item => { init[item.id] = !!item.defaultDone; });
-    return init;
-  }
-
-  function initPacklistState() {
-    const saved = loadJson(STORAGE_KEYS.packlist, null);
-    if (saved && typeof saved === 'object') return saved;
-    const init = {};
-    DATA.packlist.forEach(item => { init[item.id] = item.defaultStatus || 'Ej packad'; });
-    return init;
-  }
-
   function fmtSek(n) { return `${Math.round(n).toLocaleString('sv-SE')} kr`; }
   function fmtCny(n) { return `${Math.round(n).toLocaleString('sv-SE')} CNY`; }
   function fmtDateShort(iso) {
@@ -127,42 +107,6 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
-  }
-
-  // --- Kartapp-länkar (Google / Apple / Amap) ---
-  function extractQueryFromGoogleUrl(googleUrl, fallbackLabel) {
-    try {
-      const u = new URL(googleUrl);
-      const q = u.searchParams.get('query');
-      if (q) return q;
-    } catch { /* ignore */ }
-    return fallbackLabel || 'China';
-  }
-
-  function getMapUrl(googleUrl, label, cnKeyword) {
-    const q = extractQueryFromGoogleUrl(googleUrl, label);
-    if (state.mapApp === 'apple') return `https://maps.apple.com/?q=${encodeURIComponent(q)}`;
-    if (state.mapApp === 'amap') return `https://uri.amap.com/search?keyword=${encodeURIComponent(cnKeyword || q)}&callnative=1`;
-    return googleUrl || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
-  }
-
-  function getMapAppLabel() {
-    if (state.mapApp === 'apple') return 'Apple Maps';
-    if (state.mapApp === 'amap') return 'Amap';
-    return 'Google Maps';
-  }
-
-  function setMapApp(app) {
-    if (!['google', 'apple', 'amap'].includes(app)) app = 'google';
-    state.mapApp = app;
-    saveJson(STORAGE_KEYS.mapApp, app);
-
-    document.querySelectorAll('#map-provider-toggle .seg-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.mapapp === app);
-    });
-    renderSchedule();
-    renderBudget();
-    refreshMapPopupLinks();
   }
 
   // ==========================================================================
@@ -237,18 +181,15 @@
     const payFeeMain = (hotelMain + domMain + foodMain + actMain + localMain + extraFeeBaseMain) * feePct;
     const payFeeFriend = (hotelFriend + domFriend + foodFriend + actFriend + localFriend + extraFeeBaseFriend) * feePct;
 
-    const runningMain = runningBaseMain + payFeeMain;
-    const runningFriend = runningBaseFriend + payFeeFriend;
-
     const categories = [
-      { key: 'flights',   name: 'Internationella Open-jaw-flyg',     desc: 'ARN→BJS & KMG→ARN (huvudgrupp) resp. ARN→CKG & KMG→ARN (kompis), inkl. bagage', color: '#c44536', main: p.flightMainSek, friend: p.flightFriendSek },
-      { key: 'food',      name: 'Mat & Dryck',                       desc: `${foodDay} CNY/dag × 30 resp. 13 dgr i Kina`,                                   color: '#d97706', main: foodMain,        friend: foodFriend },
-      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',          desc: `29 nätter huvudgrupp / 12 nätter kompis (${roomMode} vid 3 pers)`,              color: '#2f5568', main: hotelMain,       friend: hotelFriend },
-      { key: 'pretravel', name: 'Före avresa & Vacciner',            desc: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring',                      color: '#6b5b95', main: preTravelMain,   friend: preTravelFriend },
-      { key: 'activities',name: 'Aktiviteter & Guidelines',          desc: 'Fullpris på alla 26 punkter inkl. valfria dagsturer (Leshan, Dazu, Sanxingdui)',color: '#246a4e', main: actMain,         friend: actFriend },
-      { key: 'domestic',  name: 'Snabbtåg i Kina (100 % tåg)',       desc: 'Samtliga 11 tågsträckor (inkl. valfria dagsturer) via Railway12306',            color: '#4c7c89', main: domMain,         friend: domFriend },
-      { key: 'local',     name: 'Lokal transport (metro/DiDi)',      desc: `${localDay} CNY/dag × 30 resp. 13 dgr`,                                         color: '#8c6d46', main: localMain,       friend: localFriend },
-      { key: 'running',   name: 'Tvätt, Diamox & Betalavgifter',     desc: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)',                                color: '#7a746c', main: runningMain,     friend: runningFriend },
+      { key: 'flights',   name: 'Internationella Open-jaw-flyg', desc: 'ARN→BJS & KMG→ARN (huvudgrupp) resp. ARN→CKG & KMG→ARN (kompis), inkl. bagage', color: '#c44536', main: p.flightMainSek,              friend: p.flightFriendSek },
+      { key: 'food',      name: 'Mat & Dryck',                   desc: `${foodDay} CNY/dag × 30 resp. 13 dgr i Kina`,                                   color: '#d97706', main: foodMain,                     friend: foodFriend },
+      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      desc: `29 nätter huvudgrupp / 12 nätter kompis (${roomMode} vid 3 pers)`,              color: '#2f5568', main: hotelMain,                    friend: hotelFriend },
+      { key: 'pretravel', name: 'Före avresa & Vacciner',        desc: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring',                      color: '#6b5b95', main: preTravelMain,                friend: preTravelFriend },
+      { key: 'activities',name: 'Aktiviteter & Guidelines',      desc: 'Fullpris på alla 26 punkter inkl. valfria dagsturer (Leshan, Dazu, Sanxingdui)',color: '#246a4e', main: actMain,                      friend: actFriend },
+      { key: 'domestic',  name: 'Snabbtåg i Kina (100 % tåg)',   desc: 'Samtliga 11 tågsträckor inkl. valfria dagsturer via Railway12306',              color: '#4c7c89', main: domMain,                      friend: domFriend },
+      { key: 'local',     name: 'Lokal transport (metro/DiDi)',  desc: `${localDay} CNY/dag × 30 resp. 13 dgr`,                                         color: '#8c6d46', main: localMain,                    friend: localFriend },
+      { key: 'running',   name: 'Tvätt, Diamox & Betalavgifter', desc: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)',                                color: '#7a746c', main: runningBaseMain + payFeeMain, friend: runningBaseFriend + payFeeFriend },
     ].map(c => ({ ...c, group: c.main * nMain + c.friend * nFriend }));
 
     const subMain = categories.reduce((s, c) => s + c.main, 0);
@@ -298,20 +239,25 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function jumpToCityInSchedule(filterKey) {
-    state.scheduleCity = filterKey;
+  function jumpToCityInSchedule(cityName) {
+    state.scheduleCity = cityName;
     state.scheduleTraveler = 'all';
     state.scheduleSearch = '';
     state.scheduleFixedOnly = false;
     document.getElementById('schedule-search').value = '';
     document.getElementById('schedule-traveler-filter').value = 'all';
     document.getElementById('schedule-fixed-only').checked = false;
+    // Open the days of that specific city when jumping directly to it!
+    DATA.days.forEach(d => {
+      if (d.hotelCity === cityName) state.expandedDays[d.day] = true;
+    });
+    saveJson(STORAGE_KEYS.expanded, state.expandedDays);
     renderSchedule();
     switchTab('schema');
   }
 
   // ==========================================================================
-  // 1. OVERVIEW & MAP
+  // 1. OVERVIEW, CITY GUIDES & MAP
   // ==========================================================================
   function renderOverviewStatic() {
     document.getElementById('brand-title').textContent = DATA.meta.title;
@@ -320,6 +266,7 @@
     document.getElementById('hero-group-summary').textContent = DATA.meta.groupSummary;
     document.getElementById('info-visa-text').textContent = DATA.meta.visaSummary;
     document.getElementById('info-baggage-text').textContent = DATA.meta.trainBaggageRule;
+    document.getElementById('info-maps-text').textContent = DATA.meta.chinaMapsTip;
     document.getElementById('pack-baggage-banner').textContent = DATA.meta.trainBaggageRule;
     document.getElementById('footer-source').textContent = DATA.meta.sourceFile;
 
@@ -335,7 +282,7 @@
 
     const pillsEl = document.getElementById('map-city-pills');
     pillsEl.innerHTML = DATA.cities.map((c, idx) => `
-      <button class="city-pill" data-city-focus="${esc(c.id)}" title="${esc(c.dates)} (${esc(c.elevation)})">
+      <button class="city-pill" data-city-focus="${esc(c.id)}" title="${esc(c.dates)} • ${esc(c.temp)}">
         <span class="num">${idx + 1}</span>
         <span>${esc(c.name)}</span>
         <span class="muted">${esc(c.cn)}</span>
@@ -351,49 +298,59 @@
         leafletMap.flyTo([city.lat, city.lng], 7, { duration: 0.6 });
         city._marker.openPopup();
       } else {
-        window.open(getMapUrl(city.mapsUrl, city.name, city.cn), '_blank', 'noopener');
+        window.open(city.mapsUrl, '_blank', 'noopener');
       }
     });
 
-    const stagesEl = document.getElementById('stages-grid');
-    stagesEl.innerHTML = DATA.stages.map(s => `
-      <article class="stage-card" data-stage-filter="${esc(s.filterKey)}">
-        <div class="stage-top">
-          <span class="stage-title">${esc(s.title)}</span>
-          <span class="badge badge-neutral mono">${s.nights} n</span>
+    // 8 Riktiga Stadskort (Vibe, Väder, Barer med 1-klicks kopiera 中文, Mat & Måsten)
+    const gridEl = document.getElementById('city-guides-grid');
+    gridEl.innerHTML = DATA.cities.map((c, idx) => `
+      <article class="city-guide-card" data-open-city="${esc(c.name)}">
+        <div class="cg-head">
+          <div class="cg-title-row">
+            <span class="cg-num">${idx + 1}</span>
+            <div>
+              <h3 class="cg-name">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h3>
+              <div class="cg-sub mono">${esc(c.dates)} • ${c.nights} n • ${esc(c.elevation)}</div>
+            </div>
+          </div>
+          <span class="badge badge-neutral">${esc(c.temp)}</span>
         </div>
-        <p class="stage-highlights">${esc(s.highlights)}</p>
-        <div class="stage-foot">
-          <span class="mono">${esc(s.dates)}</span>
-          <span class="badge ${s.travelers.includes('Hela') ? 'badge-slate' : 'badge-neutral'}">${esc(s.travelers)}</span>
+
+        <p class="cg-vibe">${esc(c.vibe)}</p>
+
+        <div class="cg-rows">
+          <div class="cg-row"><span class="cg-lbl">🔒 Måsten:</span><span>${esc(c.mustDo)}</span></div>
+          <div class="cg-row"><span class="cg-lbl">🍜 Mat:</span><span>${esc(c.mustEat)}</span></div>
+          <div class="cg-row cg-bars-row">
+            <span class="cg-lbl">🍺 Barer:</span>
+            <span class="cg-bar-chips">
+              ${(c.bars || []).map(b => `
+                <button type="button" class="copy-cn-chip" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
+                  📋 ${esc(b.name)} <span class="cn-inline">${esc(b.cn)}</span>
+                </button>
+              `).join('')}
+            </span>
+          </div>
+        </div>
+
+        <div class="cg-foot">
+          <span class="badge ${c.travelers.includes('Hela') ? 'badge-slate' : 'badge-neutral'}">${esc(c.travelers)}</span>
+          <span class="cg-cta">Visa dagar i schemat →</span>
         </div>
       </article>
     `).join('');
 
-    stagesEl.addEventListener('click', e => {
-      const card = e.target.closest('[data-stage-filter]');
-      if (card) jumpToCityInSchedule(card.dataset.stageFilter);
-    });
-  }
-
-  function buildCityPopupHtml(c, idx) {
-    const mapHref = getMapUrl(c.mapsUrl, c.name, c.cn);
-    return `
-      <div style="font-family:system-ui,sans-serif;min-width:190px;color:var(--text)">
-        <div style="font-weight:700;font-size:14px;margin-bottom:2px">${idx + 1}. ${esc(c.name)} <span style="color:var(--text-muted);font-weight:500">${esc(c.cn)}</span></div>
-        <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px">${esc(c.dates)} • ${esc(c.nights)} nätter • ${esc(c.elevation)}</div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <a href="${esc(mapHref)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--slate)">${esc(getMapAppLabel())} ↗</a>
-          <span style="color:var(--border-strong)">•</span>
-          <a href="#schema" data-popup-city="${esc(c.name)}" style="font-size:12px;font-weight:600;color:var(--terra)">Visa i schema</a>
-        </div>
-      </div>
-    `;
-  }
-
-  function refreshMapPopupLinks() {
-    DATA.cities.forEach((c, idx) => {
-      if (c._marker) c._marker.setPopupContent(buildCityPopupHtml(c, idx));
+    gridEl.addEventListener('click', e => {
+      const copyBtn = e.target.closest('[data-copy-cn]');
+      if (copyBtn) {
+        e.stopPropagation();
+        const cn = copyBtn.dataset.copyCn;
+        copyText(cn, `Kopierade ${cn} – klistra in i Amap / DiDi!`);
+        return;
+      }
+      const card = e.target.closest('[data-open-city]');
+      if (card) jumpToCityInSchedule(card.dataset.openCity);
     });
   }
 
@@ -401,8 +358,8 @@
     const mapEl = document.getElementById('trip-map');
     if (typeof window.L === 'undefined') {
       mapEl.innerHTML = `<div class="map-fallback">${DATA.cities.map((c, i) => `
-        <a class="ext-link-item" href="${esc(getMapUrl(c.mapsUrl, c.name, c.cn))}" target="_blank" rel="noopener noreferrer">
-          <div><strong>${i + 1}. ${esc(c.name)}</strong><span class="td-sub">${esc(c.dates)} • ${esc(c.elevation)}</span></div>
+        <a class="ext-link-item" href="${esc(c.mapsUrl)}" target="_blank" rel="noopener noreferrer">
+          <div><strong>${i + 1}. ${esc(c.name)}</strong><span class="td-sub">${esc(c.dates)} • ${esc(c.temp)}</span></div>
           <span>↗</span>
         </a>
       `).join('')}</div>`;
@@ -441,9 +398,8 @@
         <div style="font-family:system-ui,sans-serif;min-width:190px;color:var(--text)">
           <div style="font-weight:700;font-size:13.5px;margin-bottom:2px">◆ ${esc(wp.name)} <span style="color:var(--text-muted);font-weight:500">${esc(wp.cn)}</span></div>
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">${esc(wp.date)} • ${esc(wp.note)}</div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <a href="${esc(getMapUrl(wp.mapsUrl, wp.name, wp.cn))}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--slate)">${esc(getMapAppLabel())} ↗</a>
-            <span style="color:var(--border-strong)">•</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="${esc(wp.mapsUrl)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--slate)">Google Maps ↗</a>
             <a href="#schema" data-popup-city="${esc(wp.filterKey)}" style="font-size:12px;font-weight:600;color:var(--terra)">Visa i schema</a>
           </div>
         </div>
@@ -454,7 +410,18 @@
     DATA.cities.forEach((c, idx) => {
       allBoundsCoords.push([c.lat, c.lng]);
       const icon = L.divIcon({ className: '', html: `<div class="china-marker">${idx + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13] });
-      c._marker = L.marker([c.lat, c.lng], { icon, zIndexOffset: 500 }).addTo(leafletMap).bindPopup(buildCityPopupHtml(c, idx));
+      const popupHtml = `
+        <div style="font-family:system-ui,sans-serif;min-width:200px;color:var(--text)">
+          <div style="font-weight:700;font-size:14px;margin-bottom:2px">${idx + 1}. ${esc(c.name)} <span style="color:var(--text-muted);font-weight:500">${esc(c.cn)}</span></div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">${esc(c.dates)} • ${c.nights} n • ${esc(c.temp)}</div>
+          <div style="font-size:12px;margin-bottom:8px">${esc(c.vibe)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <a href="${esc(c.mapsUrl)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--slate)">Google Maps ↗</a>
+            <a href="#schema" data-popup-city="${esc(c.name)}" style="font-size:12px;font-weight:600;color:var(--terra)">Öppna i schema →</a>
+          </div>
+        </div>
+      `;
+      c._marker = L.marker([c.lat, c.lng], { icon, zIndexOffset: 500 }).addTo(leafletMap).bindPopup(popupHtml);
     });
 
     leafletMap.fitBounds(L.latLngBounds(allBoundsCoords), { padding: [30, 30] });
@@ -494,7 +461,7 @@
   }
 
   // ==========================================================================
-  // 2. SCHEDULE (Fasta måsten vs Fri tid / Guidelines)
+  // 2. SCHEDULE – GRUPPERAT PER STAD MED BARER, VÄDER & KOMPAKTA DAGAR
   // ==========================================================================
   function getTaxiCardsForDay(dayObj) {
     return (DATA.taxiCards || []).filter(t => t.day === dayObj.day).map(t => ({
@@ -511,8 +478,9 @@
 
   function matchesCityFilter(day, filter) {
     if (filter === 'Alla') return true;
-    if (filter === 'Yunnan') return ['Dali', 'Lijiang', 'Shangri-La'].includes(day.hotelCity);
-    return day.hotelCity === filter || day.title.includes(filter);
+    if (filter === 'Yunnan') return ['dali', 'lijiang', 'shangrila'].includes(day.cityId);
+    const cityObj = DATA.cities.find(c => c.id === day.cityId);
+    return (cityObj && cityObj.name === filter) || day.hotelCity === filter;
   }
 
   function renderSchedule() {
@@ -539,80 +507,123 @@
       return;
     }
 
-    listEl.innerHTML = filtered.map(d => {
-      const collapsed = !!state.collapsedDays[d.day];
-      const isFixed = d.dayType === 'fixed';
-      const typeBadge = isFixed
-        ? '<span class="badge badge-amber">🔒 Fast / Boka</span>'
-        : '<span class="badge badge-jade">🍺 Fri dag / Guideline</span>';
-      const friendBadge = d.friendStatus === 'Ja'
-        ? '<span class="badge badge-slate">4 pers</span>'
-        : (d.friendStatus === 'Flyg ARN' ? '<span class="badge badge-neutral">Kompis flyger ARN</span>' : '');
-      const nightsBadge = d.nightsBookedHere > 0
-        ? `<span class="badge badge-terra">Incheckning • ${d.nightsBookedHere} n</span>`
-        : '';
+    // Group days by cityId in route order
+    const groups = [];
+    const groupMap = new Map();
+    filtered.forEach(d => {
+      const key = d.cityId || 'other';
+      if (!groupMap.has(key)) {
+        const city = DATA.cities.find(c => c.id === key);
+        const grp = { city, days: [] };
+        groupMap.set(key, grp);
+        groups.push(grp);
+      }
+      groupMap.get(key).days.push(d);
+    });
 
-      const dayTaxi = getTaxiCardsForDay(d);
-      const taxiBtnHtml = dayTaxi.length > 0
-        ? `<button type="button" class="taxi-btn" data-day-taxi="${d.day}">🚕 Taxi-kort (中文)</button>`
-        : '';
+    const isSearching = q.length > 0;
 
-      const placeLinks = (d.places || []).map(p => `
-        <a class="map-chip" href="${esc(getMapUrl(p.mapsUrl, p.label))}" target="_blank" rel="noopener noreferrer">📍 ${esc(p.label)} ↗</a>
-      `).join('');
-
-      const foodHtml = (d.foodToTry && d.foodToTry !== '-')
-        ? `<span class="food-tag">🍜 ${esc(d.foodToTry)}</span>`
-        : '';
-
-      return `
-        <article class="day-card ${isFixed ? 'critical' : 'guideline'} ${collapsed ? 'collapsed' : ''}" data-day="${d.day}">
-          <button class="day-header" type="button" aria-expanded="${!collapsed}">
-            <div class="day-header-left">
-              <div class="day-badge">
-                <span class="d-num">Dag ${d.day}</span>
-                <span class="d-date">${esc(fmtDateShort(d.date))}</span>
+    listEl.innerHTML = groups.map(grp => {
+      const c = grp.city;
+      const cityIdx = c ? (DATA.cities.findIndex(x => x.id === c.id) + 1) : '';
+      const cityHeaderHtml = c ? `
+        <div class="city-section-head">
+          <div class="csh-top">
+            <div class="csh-title-wrap">
+              <span class="cg-num">${cityIdx}</span>
+              <div>
+                <h2 class="csh-title">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h2>
+                <div class="csh-meta mono">${esc(c.dates)} • ${c.nights} nätter • ${esc(c.elevation)} • ${esc(c.temp)}</div>
               </div>
-              <div class="day-title-wrap">
-                <div class="day-title">${esc(d.title)}</div>
-                <div class="day-subline">
-                  <span>${esc(d.weekday)} ${esc(d.date)}</span>
-                  <span>•</span>
-                  <span><strong>${esc(d.hotelCity)}</strong></span>
-                  <span>•</span>
-                  <span>${esc(d.transport)}</span>
+            </div>
+            <span class="badge ${c.travelers.includes('Hela') ? 'badge-slate' : 'badge-neutral'}">${esc(c.travelers)}</span>
+          </div>
+          <div class="csh-vibe-bar">
+            <span class="csh-eat">🍜 <strong>Mat:</strong> ${esc(c.mustEat)}</span>
+            <span class="csh-bars">
+              <strong>🍺 Barer:</strong>
+              ${(c.bars || []).map(b => `
+                <button type="button" class="copy-cn-chip" data-copy-cn="${esc(b.cn)}" title="Kopiera ${esc(b.cn)} för Amap/DiDi">
+                  📋 ${esc(b.name)} <span class="cn-inline">${esc(b.cn)}</span>
+                </button>
+              `).join('')}
+            </span>
+          </div>
+        </div>
+      ` : '';
+
+      const daysHtml = grp.days.map(d => {
+        const isOpen = isSearching || !!state.expandedDays[d.day];
+        const isFixed = d.dayType === 'fixed';
+        const typeBadge = isFixed
+          ? '<span class="badge badge-amber">🔒 Fast</span>'
+          : '<span class="badge badge-jade">🍺 Fri dag</span>';
+        const friendBadge = d.friendStatus === 'Ja'
+          ? '<span class="badge badge-slate">4 pers</span>'
+          : (d.friendStatus === 'Flyg ARN' ? '<span class="badge badge-neutral">Kompis flyger</span>' : '');
+
+        const dayTaxi = getTaxiCardsForDay(d);
+        const taxiBtnHtml = dayTaxi.length > 0
+          ? `<button type="button" class="taxi-btn" data-day-taxi="${d.day}">🚕 Taxi-kort (中文)</button>`
+          : '';
+
+        const placeLinks = (d.places || []).map(p => {
+          const copyPart = p.cn
+            ? `<button type="button" class="copy-cn-chip" data-copy-cn="${esc(p.cn)}" title="Kopiera ${esc(p.cn)} för Amap/DiDi">📋 ${esc(p.cn)}</button>`
+            : '';
+          return `<a class="map-chip" href="${esc(p.mapsUrl)}" target="_blank" rel="noopener noreferrer">📍 ${esc(p.label)} ↗</a>${copyPart}`;
+        }).join('');
+
+        const foodHtml = (d.foodToTry && d.foodToTry !== '-')
+          ? `<span class="food-tag">🍜 ${esc(d.foodToTry)}</span>`
+          : '';
+
+        return `
+          <article class="day-card ${isFixed ? 'critical' : 'guideline'} ${isOpen ? '' : 'collapsed'}" data-day="${d.day}">
+            <button class="day-header" type="button" aria-expanded="${isOpen}">
+              <div class="day-header-left">
+                <div class="day-badge">
+                  <span class="d-num">Dag ${d.day}</span>
+                  <span class="d-date">${esc(d.weekday)} ${esc(fmtDateShort(d.date))}</span>
+                </div>
+                <div class="day-title-wrap">
+                  <div class="day-title">${esc(d.title)}</div>
+                  <div class="day-subline">
+                    <span>${esc(d.transport)}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-            <div class="day-header-right">
-              ${typeBadge}
-              ${nightsBadge}
-              ${friendBadge}
-              <span class="chevron" aria-hidden="true">▾</span>
-            </div>
-          </button>
+              <div class="day-header-right">
+                ${typeBadge}
+                ${friendBadge}
+                <span class="chevron" aria-hidden="true">▾</span>
+              </div>
+            </button>
 
-          <div class="day-body">
-            <div class="day-detail-grid">
-              <div>
-                <div class="day-section-lbl">${isFixed ? 'Program' : 'Guidelines &amp; Förslag'}</div>
-                <p class="day-program">${esc(d.activities)}</p>
+            <div class="day-body">
+              <div class="day-detail-grid">
+                <div>
+                  <div class="day-section-lbl">${isFixed ? 'Program' : 'Guidelines &amp; Förslag'}</div>
+                  <p class="day-program">${esc(d.activities)}</p>
+                </div>
+                <div>
+                  <div class="day-section-lbl">Praktiskt</div>
+                  <div class="day-practical ${isFixed ? 'alert' : ''}">${esc(d.practical)}</div>
+                </div>
               </div>
-              <div>
-                <div class="day-section-lbl">Praktiskt</div>
-                <div class="day-practical ${isFixed ? 'alert' : ''}">${esc(d.practical)}</div>
+              <div class="day-meta-strip">
+                <div class="maps-link-row">
+                  ${taxiBtnHtml}
+                  ${placeLinks}
+                </div>
+                ${foodHtml}
               </div>
             </div>
-            <div class="day-meta-strip">
-              <div class="maps-link-row">
-                ${taxiBtnHtml}
-                ${placeLinks}
-              </div>
-              ${foodHtml}
-            </div>
-          </div>
-        </article>
-      `;
+          </article>
+        `;
+      }).join('');
+
+      return `<section class="city-schedule-group">${cityHeaderHtml}<div class="timeline-list">${daysHtml}</div></section>`;
     }).join('');
   }
 
@@ -697,7 +708,7 @@
     renderActivitiesTable(b);
 
     document.getElementById('hotels-intro').textContent =
-      `Utlänningsvänliga 3★ kedjor (Hanting, Home Inn). Rumsval vid 3 pers: ${state.sim.roomModeOdd}. Snitt/natt: Huvudgrupp ${fmtSek(b.main.avgNight)} | Kompis ${fmtSek(b.friend.avgNight)}.`;
+      `3★ hotellkedjor (Hanting, Home Inn). Rumsval vid 3 pers: ${state.sim.roomModeOdd}. Snitt/natt: Huvudgrupp ${fmtSek(b.main.avgNight)} | Kompis ${fmtSek(b.friend.avgNight)}.`;
     document.getElementById('hotels-tbody').innerHTML = b.hotelRows.map(h => `
       <tr>
         <td><strong>${esc(h.label)}</strong></td>
@@ -772,7 +783,7 @@
 
     const sumCny = rows.reduce((s, a) => s + a.totalCny, 0);
     const sumSek = rows.reduce((s, a) => s + a.totalSek, 0);
-    document.getElementById('act-sum-label').textContent = `Urval: ${rows.length} poster • ${fmtCny(sumCny)} (${fmtSek(sumSek)})`;
+    document.getElementById('act-sum-label').textContent = `${rows.length} poster • ${fmtCny(sumCny)} (${fmtSek(sumSek)})`;
 
     document.getElementById('activities-tbody').innerHTML = rows.map(a => `
       <tr>
@@ -782,24 +793,14 @@
         <td class="num">${a.entryCny > 0 ? fmtCny(a.entryCny) : 'Gratis'}</td>
         <td class="num">${a.extraCny > 0 ? fmtCny(a.extraCny) : '–'}</td>
         <td class="num"><strong>${fmtSek(a.totalSek)}</strong><span class="td-sub">${fmtCny(a.totalCny)}</span></td>
-        <td><a class="map-chip" href="${esc(getMapUrl(a.mapsUrl, a.name))}" target="_blank" rel="noopener noreferrer">${esc(getMapAppLabel())} ↗</a></td>
+        <td><a class="map-chip" href="${esc(a.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps ↗</a></td>
       </tr>
     `).join('');
   }
 
   // ==========================================================================
-  // 4. CHECKLIST
+  // 4. CHECKLIST (ENKEL!)
   // ==========================================================================
-  function populateChecklistCategoryFilter() {
-    const sel = document.getElementById('chk-cat-filter');
-    Array.from(new Set(DATA.checklist.map(c => c.category))).forEach(c => {
-      const opt = document.createElement('option');
-      opt.value = c;
-      opt.textContent = c;
-      sel.appendChild(opt);
-    });
-  }
-
   function renderChecklist() {
     const total = DATA.checklist.length;
     const doneCount = DATA.checklist.filter(c => !!state.checklistDone[c.id]).length;
@@ -809,22 +810,21 @@
     document.getElementById('kpi-check-val').textContent = `${doneCount} / ${total}`;
     document.getElementById('kpi-check-pct').textContent = `${pct}%`;
     document.getElementById('kpi-check-bar').style.width = `${pct}%`;
-    document.getElementById('chk-progress-title').textContent = `${doneCount} av ${total} uppgifter klara`;
+    document.getElementById('chk-progress-title').textContent = `${doneCount} av ${total} klara`;
     document.getElementById('chk-progress-pct').textContent = `${pct}%`;
     document.getElementById('chk-progress-bar').style.width = `${pct}%`;
 
     const filtered = DATA.checklist.filter(item => {
       const isDone = !!state.checklistDone[item.id];
-      if (state.chkStatusFilter === 'todo' && isDone) return false;
-      if (state.chkStatusFilter === 'done' && !isDone) return false;
-      if (state.chkWhoFilter !== 'all' && !item.appliesTo.includes(state.chkWhoFilter)) return false;
-      if (state.chkCatFilter !== 'all' && item.category !== state.chkCatFilter) return false;
+      if (state.chkFilter === 'todo') return !isDone;
+      if (state.chkFilter === 'done') return isDone;
+      if (state.chkFilter === 'kompis') return item.appliesTo === 'Kompis' || item.appliesTo === 'Alla';
       return true;
     });
 
     const container = document.getElementById('checklist-groups');
     if (filtered.length === 0) {
-      container.innerHTML = '<div class="empty-state">Inga punkter matchar filtret.</div>';
+      container.innerHTML = '<div class="empty-state">Allt klart här!</div>';
       return;
     }
 
@@ -845,7 +845,7 @@
           ${items.map(item => {
             const done = !!state.checklistDone[item.id];
             const dlClass = item.timezone === 'CN' ? 'badge-amber' : (item.timezone === 'CEST' ? 'badge-terra' : 'badge-neutral');
-            const whoClass = item.appliesTo === 'Kompis' ? 'badge-slate' : 'badge-neutral';
+            const whoBadge = item.appliesTo !== 'Alla' ? `<span class="badge ${item.appliesTo === 'Kompis' ? 'badge-slate' : 'badge-neutral'}">${esc(item.appliesTo)}</span>` : '';
             return `
               <div class="check-item ${done ? 'is-done' : ''}">
                 <input class="check-box" type="checkbox" id="${esc(item.id)}" data-chk-id="${esc(item.id)}" ${done ? 'checked' : ''} />
@@ -853,7 +853,7 @@
                   <div class="check-top">
                     <label class="check-title" for="${esc(item.id)}">${esc(item.task)}</label>
                     <div class="check-badges">
-                      <span class="badge ${whoClass}">${esc(item.appliesTo)}</span>
+                      ${whoBadge}
                       <span class="badge ${dlClass} mono">${esc(item.deadline)}</span>
                     </div>
                   </div>
@@ -868,35 +868,31 @@
   }
 
   // ==========================================================================
-  // 5. PACKLIST
+  // 5. PACKLIST (BARA KRYSSRUTA!)
   // ==========================================================================
   function renderPacklist() {
-    const packedCount = DATA.packlist.filter(i => state.packStatus[i.id] === 'Packad').length;
-    const buyCount = DATA.packlist.filter(i => state.packStatus[i.id] === 'Köps i Kina').length;
-    const toPackTotal = DATA.packlist.length - buyCount;
-    const pct = toPackTotal > 0 ? Math.round((packedCount / toPackTotal) * 100) : 100;
+    const total = DATA.packlist.length;
+    const doneCount = DATA.packlist.filter(i => !!state.packDone[i.id]).length;
+    const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
-    document.getElementById('nav-pack-count').textContent = `${packedCount}/${toPackTotal}`;
-    document.getElementById('kpi-pack-val').textContent = `${packedCount} / ${toPackTotal}`;
+    document.getElementById('nav-pack-count').textContent = `${doneCount}/${total}`;
+    document.getElementById('kpi-pack-val').textContent = `${doneCount} / ${total}`;
     document.getElementById('kpi-pack-pct').textContent = `${pct}%`;
     document.getElementById('kpi-pack-bar').style.width = `${pct}%`;
-    document.getElementById('pck-progress-title').textContent = `${packedCount} av ${toPackTotal} packade`;
-    document.getElementById('pck-progress-sub').textContent = `${buyCount} pryl(ar) markerade ”Köps i Kina”`;
+    document.getElementById('pck-progress-title').textContent = `${doneCount} av ${total} packade`;
     document.getElementById('pck-progress-pct').textContent = `${pct}%`;
     document.getElementById('pck-progress-bar').style.width = `${pct}%`;
 
     const filtered = DATA.packlist.filter(item => {
-      const st = state.packStatus[item.id] || 'Ej packad';
-      if (state.pckStatusFilter === 'todo' && st !== 'Ej packad') return false;
-      if (state.pckStatusFilter === 'packed' && st !== 'Packad') return false;
-      if (state.pckStatusFilter === 'buy' && st !== 'Köps i Kina') return false;
-      if (state.pckPrioFilter !== 'all' && item.priority !== state.pckPrioFilter) return false;
+      const done = !!state.packDone[item.id];
+      if (state.pckFilter === 'todo') return !done;
+      if (state.pckFilter === 'done') return done;
       return true;
     });
 
     const container = document.getElementById('packlist-groups');
     if (filtered.length === 0) {
-      container.innerHTML = '<div class="empty-state">Inga prylar matchar filtret.</div>';
+      container.innerHTML = '<div class="empty-state">Allt packat!</div>';
       return;
     }
 
@@ -910,26 +906,18 @@
       <div class="group-card">
         <div class="group-header">
           <h3>${esc(cat)}</h3>
-          <span class="mono small muted">${items.length} st</span>
+          <span class="mono small muted">${items.filter(i => !!state.packDone[i.id]).length} / ${items.length}</span>
         </div>
         ${items.map(item => {
-          const st = state.packStatus[item.id] || 'Ej packad';
-          const isPacked = st === 'Packad';
-          const prioBadge = item.priority === 'KRITISKT' ? 'badge-terra' : (item.priority === 'Måste' ? 'badge-amber' : 'badge-neutral');
+          const done = !!state.packDone[item.id];
+          const buyTag = item.buyInChina ? '<span class="badge badge-terra">🛒 Köps i Kina</span>' : '';
           return `
-            <div class="check-item ${isPacked ? 'is-done' : ''}">
-              <input class="check-box" type="checkbox" id="${esc(item.id)}" data-pck-chk="${esc(item.id)}" ${isPacked ? 'checked' : ''} />
+            <div class="check-item ${done ? 'is-done' : ''}">
+              <input class="check-box" type="checkbox" id="${esc(item.id)}" data-pck-chk="${esc(item.id)}" ${done ? 'checked' : ''} />
               <div class="check-body">
                 <div class="check-top">
                   <label class="check-title" for="${esc(item.id)}">${esc(item.item)}</label>
-                  <div class="check-badges">
-                    <span class="badge ${prioBadge}">${esc(item.priority)}</span>
-                    <select class="status-select" data-pck-sel="${esc(item.id)}" aria-label="Packstatus">
-                      <option value="Ej packad" ${st === 'Ej packad' ? 'selected' : ''}>Ej packad</option>
-                      <option value="Packad" ${st === 'Packad' ? 'selected' : ''}>Packad</option>
-                      <option value="Köps i Kina" ${st === 'Köps i Kina' ? 'selected' : ''}>Köps i Kina</option>
-                    </select>
-                  </div>
+                  <div class="check-badges">${buyTag}</div>
                 </div>
                 <p class="check-desc">${esc(item.tips)}</p>
               </div>
@@ -941,7 +929,7 @@
   }
 
   // ==========================================================================
-  // 6. MODALS (Taxi-kort, Valutaomvandlare & Nödguide)
+  // 6. MODALS
   // ==========================================================================
   function closeAllModals() {
     document.querySelectorAll('.modal-backdrop').forEach(m => { m.hidden = true; });
@@ -1038,7 +1026,7 @@
   }
 
   // ==========================================================================
-  // EVENTS & SERVICE WORKER
+  // EVENTS
   // ==========================================================================
   function bindEvents() {
     document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
@@ -1049,7 +1037,6 @@
       if (VALID_TABS.includes(h)) switchTab(h, false);
     });
 
-    // Dark / Light mode
     function applyTheme(theme) {
       const isDark = theme === 'dark';
       if (isDark) document.documentElement.dataset.theme = 'dark';
@@ -1065,7 +1052,6 @@
       applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
     });
 
-    // Topbar modals
     document.getElementById('btn-open-fx').addEventListener('click', () => {
       openModal('modal-fx');
       const inp = document.getElementById('fx-cny-input');
@@ -1077,7 +1063,6 @@
     document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) closeAllModals(); }));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
 
-    // Taxi modal
     document.getElementById('taxi-card-switcher').addEventListener('click', e => {
       const btn = e.target.closest('[data-taxi-idx]');
       if (!btn) return;
@@ -1086,7 +1071,7 @@
     });
     document.getElementById('btn-copy-taxi-cn').addEventListener('click', () => {
       const cur = state.taxiModalItems[state.taxiModalIndex];
-      if (cur) copyText(cur.cn, `Kopierade: ${cur.cn}`);
+      if (cur) copyText(cur.cn, `Kopierade ${cur.cn} – klistra in i Amap / DiDi!`);
     });
     document.getElementById('guide-phrases-list').addEventListener('click', e => {
       const btn = e.target.closest('[data-phrase-idx]');
@@ -1095,7 +1080,6 @@
       if (p) openTaxiModal([{ label: p.sv, cn: p.cn, pinyin: p.pinyin }], `PEKA & VISA • ${p.category.toUpperCase()}`);
     });
 
-    // FX converter
     document.getElementById('fx-cny-input').addEventListener('input', e => updateFxFromCny(parseFloat(e.target.value)));
     document.getElementById('fx-sek-input').addEventListener('input', e => updateFxFromSek(parseFloat(e.target.value)));
     document.getElementById('fx-quick-chips').addEventListener('click', e => {
@@ -1106,13 +1090,7 @@
       updateFxFromCny(v);
     });
 
-    // Map provider
-    document.getElementById('map-provider-toggle').addEventListener('click', e => {
-      const btn = e.target.closest('[data-mapapp]');
-      if (btn) setMapApp(btn.dataset.mapapp);
-    });
-
-    // Schedule controls
+    // Schedule
     document.getElementById('schedule-search').addEventListener('input', e => { state.scheduleSearch = e.target.value; renderSchedule(); });
     document.getElementById('schedule-traveler-filter').addEventListener('change', e => { state.scheduleTraveler = e.target.value; renderSchedule(); });
     document.getElementById('schedule-fixed-only').addEventListener('change', e => { state.scheduleFixedOnly = e.target.checked; renderSchedule(); });
@@ -1121,6 +1099,11 @@
       if (btn) { state.scheduleCity = btn.dataset.scity; renderSchedule(); }
     });
     document.getElementById('timeline-list').addEventListener('click', e => {
+      const copyBtn = e.target.closest('[data-copy-cn]');
+      if (copyBtn) {
+        copyText(copyBtn.dataset.copyCn, `Kopierade ${copyBtn.dataset.copyCn} – klistra in i Amap / DiDi!`);
+        return;
+      }
       const taxiBtn = e.target.closest('[data-day-taxi]');
       if (taxiBtn) {
         const dayObj = DATA.days.find(d => d.day === parseInt(taxiBtn.dataset.dayTaxi, 10));
@@ -1130,20 +1113,20 @@
       const hdr = e.target.closest('.day-header');
       if (!hdr) return;
       const card = hdr.closest('.day-card');
-      const nowCollapsed = !card.classList.contains('collapsed');
-      card.classList.toggle('collapsed', nowCollapsed);
-      hdr.setAttribute('aria-expanded', String(!nowCollapsed));
-      state.collapsedDays[card.dataset.day] = nowCollapsed;
-      saveJson(STORAGE_KEYS.collapsed, state.collapsedDays);
+      const willOpen = card.classList.contains('collapsed');
+      card.classList.toggle('collapsed', !willOpen);
+      hdr.setAttribute('aria-expanded', String(willOpen));
+      state.expandedDays[card.dataset.day] = willOpen;
+      saveJson(STORAGE_KEYS.expanded, state.expandedDays);
     });
     document.getElementById('btn-expand-all').addEventListener('click', () => {
-      state.collapsedDays = {};
-      saveJson(STORAGE_KEYS.collapsed, state.collapsedDays);
+      DATA.days.forEach(d => { state.expandedDays[d.day] = true; });
+      saveJson(STORAGE_KEYS.expanded, state.expandedDays);
       renderSchedule();
     });
     document.getElementById('btn-collapse-all').addEventListener('click', () => {
-      DATA.days.forEach(d => { state.collapsedDays[d.day] = true; });
-      saveJson(STORAGE_KEYS.collapsed, state.collapsedDays);
+      state.expandedDays = {};
+      saveJson(STORAGE_KEYS.expanded, state.expandedDays);
       renderSchedule();
     });
 
@@ -1197,19 +1180,16 @@
       saveJson(STORAGE_KEYS.checklist, state.checklistDone);
       renderChecklist();
     });
-    document.getElementById('chk-status-filter').addEventListener('click', e => {
-      const btn = e.target.closest('[data-cstatus]');
+    document.getElementById('chk-filter-bar').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cfilter]');
       if (!btn) return;
-      state.chkStatusFilter = btn.dataset.cstatus;
-      document.querySelectorAll('#chk-status-filter .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      state.chkFilter = btn.dataset.cfilter;
+      document.querySelectorAll('#chk-filter-bar .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
       renderChecklist();
     });
-    document.getElementById('chk-who-filter').addEventListener('change', e => { state.chkWhoFilter = e.target.value; renderChecklist(); });
-    document.getElementById('chk-cat-filter').addEventListener('change', e => { state.chkCatFilter = e.target.value; renderChecklist(); });
     document.getElementById('btn-reset-checklist').addEventListener('click', () => {
       if (!confirm('Nollställa alla avbockningar i checklistan?')) return;
       state.checklistDone = {};
-      DATA.checklist.forEach(i => { state.checklistDone[i.id] = !!i.defaultDone; });
       saveJson(STORAGE_KEYS.checklist, state.checklistDone);
       renderChecklist();
     });
@@ -1217,32 +1197,22 @@
     // Packlist
     document.getElementById('packlist-groups').addEventListener('change', e => {
       const cb = e.target.closest('[data-pck-chk]');
-      if (cb) {
-        state.packStatus[cb.dataset.pckChk] = cb.checked ? 'Packad' : 'Ej packad';
-        saveJson(STORAGE_KEYS.packlist, state.packStatus);
-        renderPacklist();
-        return;
-      }
-      const sel = e.target.closest('[data-pck-sel]');
-      if (sel) {
-        state.packStatus[sel.dataset.pckSel] = sel.value;
-        saveJson(STORAGE_KEYS.packlist, state.packStatus);
-        renderPacklist();
-      }
-    });
-    document.getElementById('pck-status-filter').addEventListener('click', e => {
-      const btn = e.target.closest('[data-pstatus]');
-      if (!btn) return;
-      state.pckStatusFilter = btn.dataset.pstatus;
-      document.querySelectorAll('#pck-status-filter .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      if (!cb) return;
+      state.packDone[cb.dataset.pckChk] = cb.checked;
+      saveJson(STORAGE_KEYS.packlist, state.packDone);
       renderPacklist();
     });
-    document.getElementById('pck-prio-filter').addEventListener('change', e => { state.pckPrioFilter = e.target.value; renderPacklist(); });
+    document.getElementById('pck-filter-bar').addEventListener('click', e => {
+      const btn = e.target.closest('[data-pfilter]');
+      if (!btn) return;
+      state.pckFilter = btn.dataset.pfilter;
+      document.querySelectorAll('#pck-filter-bar .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      renderPacklist();
+    });
     document.getElementById('btn-reset-packlist').addEventListener('click', () => {
-      if (!confirm('Återställa packlistan till standardläget?')) return;
-      state.packStatus = {};
-      DATA.packlist.forEach(i => { state.packStatus[i.id] = i.defaultStatus || 'Ej packad'; });
-      saveJson(STORAGE_KEYS.packlist, state.packStatus);
+      if (!confirm('Nollställa packlistan?')) return;
+      state.packDone = {};
+      saveJson(STORAGE_KEYS.packlist, state.packDone);
       renderPacklist();
     });
   }
@@ -1256,10 +1226,10 @@
   // BOOT
   renderOverviewStatic();
   renderOfflineGuide();
-  populateChecklistCategoryFilter();
   bindEvents();
   initMap();
-  setMapApp(state.mapApp);
+  renderSchedule();
+  renderBudget();
   renderChecklist();
   renderPacklist();
   updateCountdown();
