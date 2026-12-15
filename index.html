@@ -4,11 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kina 2027 – Reseplan</title>
-  <meta name="description" content="Komplett reseplanering, tidslinje, budget, karta, taxi-kort, checklista och packlista för Kina 2027 (11 jun – 11 jul)." />
-  <!-- Håll sidan borta från sökmotorer (endast för er med länken) -->
+  <meta name="description" content="Reseplan, karta, budget, taxi-kort, checklista och packlista för Kina 2027 (11 jun – 11 jul)." />
   <meta name="robots" content="noindex, nofollow" />
 
-  <!-- PWA / Hemskärmsapp (fungerar offline i Kina!) -->
+  <!-- Hemskärmsapp / Offline-stöd (körs tyst i bakgrunden) -->
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="icon.svg" />
@@ -17,7 +16,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kina 2027" />
 
-  <!-- Sätt tema före första målning så sidan aldrig blixtrar vitt -->
+  <!-- Sätt mörkt/ljust tema före första målning -->
   <script>
     (function(){
       try {
@@ -28,8 +27,6 @@
     })();
   </script>
 
-  <!-- OBS: Inga Google Fonts (blockerat på kinesiskt WiFi) – använder rena snabba systemfonter! -->
-  <!-- Interaktiv ruttkarta (Leaflet, cachas offline via sw.js & degraderar snyggt utan nät) -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -48,19 +45,19 @@
       <nav class="desktop-nav" aria-label="Huvudmeny">
         <button class="nav-pill active" data-tab="oversikt">Översikt</button>
         <button class="nav-pill" data-tab="schema">Schema <span class="nav-count" id="nav-days-count">31</span></button>
-        <button class="nav-pill" data-tab="budget">Budget &amp; Priser</button>
-        <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/30</span></button>
-        <button class="nav-pill" data-tab="packlista">Packlista <span class="nav-count" id="nav-pack-count">0/24</span></button>
+        <button class="nav-pill" data-tab="budget">Budget</button>
+        <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/23</span></button>
+        <button class="nav-pill" data-tab="packlista">Packlista <span class="nav-count" id="nav-pack-count">0/23</span></button>
       </nav>
 
       <div class="topbar-tools">
         <button class="tool-btn" id="btn-toggle-theme" title="Växla mörkt / ljust läge" aria-label="Växla mörkt eller ljust läge">
           <span id="theme-ico" aria-hidden="true">🌙</span>
         </button>
-        <button class="tool-btn" id="btn-open-fx" title="Snabb valutaomvandlare CNY ⇄ SEK + 200 CNY-varnare">
+        <button class="tool-btn" id="btn-open-fx" title="Valutaomvandlare CNY ⇄ SEK">
           <span class="mono">¥⇄kr</span>
         </button>
-        <button class="tool-btn tool-btn-sos" id="btn-open-guide" title="Offline nödnummer &amp; kinesiska fraskort">
+        <button class="tool-btn tool-btn-sos" id="btn-open-guide" title="Nödnummer &amp; kinesiska fraskort">
           <span>🆘 Guide</span>
         </button>
       </div>
@@ -75,12 +72,11 @@
       <div class="hero-card">
         <div class="hero-top">
           <div class="hero-badges">
-            <span class="badge badge-jade" id="hero-visa-pill">Visumfritt ≤ 30 dgr • 1 dag marginal</span>
-            <span class="badge badge-neutral" id="hero-dates-pill">11 jun – 11 jul 2027</span>
-            <span class="badge badge-slate" id="pwa-status-badge" style="display:none">✓ Offline-redo</span>
+            <span class="badge badge-jade">Visumfritt ≤ 30 dgr • 1 dag marginal</span>
+            <span class="badge badge-neutral">11 jun – 11 jul 2027</span>
           </div>
           <h1 class="hero-title" id="hero-title">Kina 2027</h1>
-          <p class="hero-route" id="hero-subtitle">Beijing → Xi'an → Sichuan → Chongqing → Yunnan → Beijing</p>
+          <p class="hero-route" id="hero-subtitle">Beijing → Xi'an → Chengdu → Chongqing → Yunnan → Kunming</p>
           <p class="hero-meta" id="hero-group-summary"></p>
         </div>
 
@@ -93,19 +89,6 @@
             <div class="cd-sep">:</div>
             <div class="cd-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl">min</span></div>
           </div>
-        </div>
-      </div>
-
-      <!-- Smart kort: Nästa kritiska biljettsläpp / Idag på resan + .ics-export -->
-      <div class="smart-banner" id="smart-next-banner">
-        <div class="smart-banner-left">
-          <span class="badge badge-amber" id="smart-next-badge">NÄSTA BILJETTSLÄPP</span>
-          <div class="smart-next-title" id="smart-next-title">Laddar...</div>
-          <div class="smart-next-sub" id="smart-next-sub"></div>
-        </div>
-        <div class="smart-banner-actions">
-          <button class="btn btn-secondary btn-sm" id="btn-export-ics-overview">📅 Exportera biljettsläpp (.ics)</button>
-          <button class="btn btn-ghost btn-sm" id="btn-smart-jump">Visa i checklista →</button>
         </div>
       </div>
 
@@ -131,10 +114,10 @@
 
         <article class="kpi-card clickable" data-jump="checklista">
           <div class="kpi-head">
-            <span class="kpi-label">Checklista &amp; Bokningar</span>
+            <span class="kpi-label">Checklista</span>
             <span class="kpi-pct mono" id="kpi-check-pct">0%</span>
           </div>
-          <div class="kpi-value mono" id="kpi-check-val">0 / 30</div>
+          <div class="kpi-value mono" id="kpi-check-val">0 / 23</div>
           <div class="progress-track"><div class="progress-fill jade" id="kpi-check-bar" style="width:0%"></div></div>
         </article>
 
@@ -143,7 +126,7 @@
             <span class="kpi-label">Packlista</span>
             <span class="kpi-pct mono" id="kpi-pack-pct">0%</span>
           </div>
-          <div class="kpi-value mono" id="kpi-pack-val">0 / 24</div>
+          <div class="kpi-value mono" id="kpi-pack-val">0 / 23</div>
           <div class="progress-track"><div class="progress-fill terra" id="kpi-pack-bar" style="width:0%"></div></div>
         </article>
       </div>
@@ -153,14 +136,14 @@
         <div class="card map-card">
           <div class="card-header">
             <div>
-              <h2>Ruttkarta – Verkliga tågrutter (Beijing → Kunming)</h2>
-              <p class="muted">Följer verkliga snabbtågskorridorer genom hela resan (Open-jaw: in Beijing, hem direkt från Kunming). Håll över linjerna för detaljer.</p>
+              <h2>Ruttkarta – 100 % snabbtåg</h2>
+              <p class="muted">Open-jaw: in Beijing, hem direkt från Kunming. Håll över linjerna för restider.</p>
             </div>
-            <a id="open-full-route-maps" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer">Öppna rutt i Google Maps ↗</a>
+            <a id="open-full-route-maps" class="btn btn-ghost btn-sm" href="#" target="_blank" rel="noopener noreferrer">Google Maps ↗</a>
           </div>
           <div class="map-legend" aria-label="Kartförklaring">
-            <span class="legend-item"><span class="legend-line train"></span>Snabbtåg (alla 8 sträckor)</span>
-            <span class="legend-item"><span class="legend-dot stop"></span>Delstopp (Leshan)</span>
+            <span class="legend-item"><span class="legend-line train"></span>Snabbtåg (7 sträckor)</span>
+            <span class="legend-item"><span class="legend-dot stop"></span>Valfri dagstur (Leshan &amp; Dazu)</span>
           </div>
           <div id="trip-map" class="trip-map" role="region" aria-label="Ruttkarta Kina 2027"></div>
           <div id="map-city-pills" class="city-pill-row"></div>
@@ -168,23 +151,22 @@
 
         <div class="card info-card">
           <div class="card-header compact">
-            <h2>Kartapp, regler &amp; länkar</h2>
+            <h2>Viktigt &amp; länkar</h2>
           </div>
           <div class="info-block">
-            <div class="info-block-title">Föredragen kartapp för alla platslänkar</div>
+            <div class="info-block-title">Kartapp för platslänkar</div>
             <div class="segmented sm full-width" id="map-provider-toggle" role="tablist" aria-label="Välj kartapp">
               <button class="seg-btn active" data-mapapp="google">Google Maps</button>
               <button class="seg-btn" data-mapapp="apple">Apple Maps</button>
               <button class="seg-btn" data-mapapp="amap">Amap (Kina)</button>
             </div>
-            <p class="muted small" style="margin-top:6px" id="map-provider-hint">Tips: På plats i Kina är <strong>Apple Maps</strong> (iPhone) och <strong>Amap</strong> mer exakta än Google Maps (som har 300–500 m GCJ-02-förskjutning).</p>
           </div>
           <div class="info-block">
             <div class="info-block-title">Visum &amp; marginal</div>
             <p id="info-visa-text"></p>
           </div>
           <div class="info-block">
-            <div class="info-block-title">Tåg, flyg &amp; bagage</div>
+            <div class="info-block-title">Tåg &amp; bagage</div>
             <p id="info-baggage-text"></p>
           </div>
           <div class="info-block">
@@ -194,41 +176,15 @@
         </div>
       </div>
 
-      <!-- Visuell höjdprofil (30 dagar) -->
-      <div class="card section-block elevation-card">
-        <div class="card-header compact">
-          <div>
-            <h2>Höjdprofil &amp; Acklimatisering (30 dagar)</h2>
-            <p class="muted small">Visar sovhöjd (heldragen) och högsta dagstopp (streckad/punkter). Skuggat fält = rekommenderat ev. Diamox-fönster (4–8 jul).</p>
-          </div>
-          <div class="elevation-badges">
-            <span class="badge badge-terra">Max topp: 4 680 möh (Jade Dragon)</span>
-            <span class="badge badge-amber">Högsta natt: 3 280 möh (Shangri-La)</span>
-          </div>
-        </div>
-        <div id="elevation-chart-wrap" class="elevation-chart-wrap"></div>
-      </div>
-
       <!-- Etappöversikt -->
       <div class="section-block">
         <div class="section-header">
           <div>
-            <h2>7 Etapper</h2>
+            <h2>6 Etapper (29 nätter)</h2>
             <p class="muted">Klicka på en etapp för att hoppa direkt till dess dagar i schemat.</p>
           </div>
         </div>
         <div id="stages-grid" class="stages-grid"></div>
-      </div>
-
-      <!-- Bokningsplatshållare för hotell & Taxi-adresser -->
-      <div class="card section-block">
-        <div class="card-header compact">
-          <div>
-            <h2>Hotellbokningar &amp; Taxi-adresser</h2>
-            <p class="muted small" id="bookings-note"></p>
-          </div>
-        </div>
-        <div id="bookings-grid" class="bookings-grid"></div>
       </div>
     </section>
 
@@ -236,8 +192,8 @@
     <section id="tab-schema" class="tab-panel" aria-label="Dag-för-dag-schema">
       <div class="section-header">
         <div>
-          <h1>Dag-för-dag-schema</h1>
-          <p class="muted">Alla 31 dagar (Dag 0 – Dag 30). Klicka på en dag för att fälla ihop/ut, eller tryck <strong>🚕 Taxi-kort</strong> för kinesiska tecken i fullskärm.</p>
+          <h1>Schema &amp; Guidelines</h1>
+          <p class="muted"><strong>🔒 Fast / Boka</strong> = tåg &amp; få riktiga måsten. <strong>🍺 Fri dag / Guideline</strong> = bara förslag – sov ut eller ta en öl om ni hellre vill.</p>
         </div>
         <div class="toolbar-actions">
           <button class="btn btn-secondary btn-sm" id="btn-expand-all">Expandera alla</button>
@@ -249,21 +205,16 @@
       <div class="card filter-card">
         <div class="filter-row">
           <div class="search-wrap">
-            <input type="search" id="schedule-search" class="input" placeholder="Sök i schemat (t.ex. panda, 3C, hotpot, KRITISKT, Leshan)..." aria-label="Sök i schemat" />
+            <input type="search" id="schedule-search" class="input" placeholder="Sök i schemat (t.ex. panda, Dazu, Jiu Jie, hotpot)..." aria-label="Sök i schemat" />
           </div>
           <select id="schedule-traveler-filter" class="select" aria-label="Filtrera på resenärer">
             <option value="all">Alla dagar (0–30)</option>
             <option value="main-only">Endast huvudgrupp (Dag 0–17)</option>
             <option value="with-friend">Hela gänget inkl. kompis (Dag 18–30)</option>
           </select>
-          <select id="schedule-mapapp-select" class="select" aria-label="Kartapp för platslänkar">
-            <option value="google">Karta: Google Maps</option>
-            <option value="apple">Karta: Apple Maps</option>
-            <option value="amap">Karta: Amap (Kina)</option>
-          </select>
           <label class="toggle-chip">
-            <input type="checkbox" id="schedule-critical-only" />
-            <span>Endast KRITISKT / OBS</span>
+            <input type="checkbox" id="schedule-fixed-only" />
+            <span>🔒 Bara fasta måsten</span>
           </label>
         </div>
         <div id="schedule-city-chips" class="chip-row" role="group" aria-label="Filtrera på stad"></div>
@@ -278,8 +229,8 @@
     <section id="tab-budget" class="tab-panel" aria-label="Budget och priser">
       <div class="section-header">
         <div>
-          <h1>Budget &amp; Aktiviteter</h1>
-          <p class="muted">Exakta siffror från din Excel-kalkyl. Testa olika scenarier nedan utan att ändra originalfilen.</p>
+          <h1>Budget &amp; Priser</h1>
+          <p class="muted">Värsta-fall-kalkyl ALL-IN (kurs 1,60 + 10 % buffert + fullpris på alla guidelines). Allt ni skippar blir extra ölpengar!</p>
         </div>
         <div class="segmented" id="budget-view-toggle" role="tablist" aria-label="Välj vems budget som visas">
           <button class="seg-btn active" data-bview="main">Huvudgrupp (30 dgr)</button>
@@ -289,66 +240,53 @@
       </div>
 
       <!-- Budget-översiktskort -->
-      <div class="budget-hero-grid">
-        <div class="card budget-total-card">
-          <div class="kpi-head">
-            <span class="kpi-label" id="b-hero-label">Huvudgrupp – Totalt ALL-IN</span>
-            <span class="badge badge-jade" id="b-hero-status">INOM TAK</span>
+      <div class="card budget-total-card" style="margin-bottom:16px">
+        <div class="kpi-head">
+          <span class="kpi-label" id="b-hero-label">Huvudgrupp – Totalt ALL-IN</span>
+          <span class="badge badge-jade" id="b-hero-status">INOM TAK</span>
+        </div>
+        <div class="budget-big-num mono" id="b-hero-total">–</div>
+        <div class="budget-breakdown-line">
+          <span>Delsumma: <strong class="mono" id="b-hero-sub">–</strong></span>
+          <span>•</span>
+          <span>Buffert (<span id="b-hero-bufpct">10</span>%): <strong class="mono" id="b-hero-buf">–</strong></span>
+        </div>
+        <div class="budget-cap-bar-wrap" id="b-cap-wrap">
+          <div class="budget-cap-meta">
+            <span id="b-cap-text">Marginal till maxtak (45 000 kr): –</span>
+            <span class="mono" id="b-cap-pct">–</span>
           </div>
-          <div class="budget-big-num mono" id="b-hero-total">–</div>
-          <div class="budget-breakdown-line">
-            <span>Delsumma: <strong class="mono" id="b-hero-sub">–</strong></span>
-            <span>•</span>
-            <span>Buffert (<span id="b-hero-bufpct">10</span>%): <strong class="mono" id="b-hero-buf">–</strong></span>
-          </div>
-          <div class="budget-cap-bar-wrap" id="b-cap-wrap">
-            <div class="budget-cap-meta">
-              <span id="b-cap-text">Marginal till maxtak (45 000 kr): –</span>
-              <span class="mono" id="b-cap-pct">–</span>
-            </div>
-            <div class="progress-track lg"><div class="progress-fill jade" id="b-cap-bar" style="width:0%"></div></div>
-          </div>
+          <div class="progress-track lg"><div class="progress-fill jade" id="b-cap-bar" style="width:0%"></div></div>
         </div>
 
-        <!-- Interaktiv parameterpanel -->
-        <div class="card simulator-card">
-          <div class="card-header compact">
-            <div>
-              <h3>Testa scenarier (live)</h3>
-              <p class="muted small">Samma logik som de blå cellerna på fliken Översikt.</p>
+        <!-- Hopfällbar scenariotestare -->
+        <details class="sim-details">
+          <summary>Testa annan växelkurs, rumstyp eller matbudget ▾</summary>
+          <div class="sim-details-body">
+            <div class="sim-grid sim-grid-4">
+              <label class="sim-field">
+                <span>Rumstyp (3 pers)</span>
+                <select id="sim-room" class="select sm">
+                  <option value="3-bäddsrum">3-bäddsrum (1,3× twin)</option>
+                  <option value="Twin-rum">Twin-rum (2 rum / 3 pers)</option>
+                </select>
+              </label>
+              <label class="sim-field">
+                <span>Växelkurs (SEK/CNY)</span>
+                <input id="sim-fx" type="number" step="0.05" min="1.00" max="2.50" class="input sm mono" />
+              </label>
+              <label class="sim-field">
+                <span>Mat &amp; dryck (CNY/dag)</span>
+                <input id="sim-food" type="number" step="10" min="80" max="400" class="input sm mono" />
+              </label>
+              <label class="sim-field">
+                <span>Buffert (%)</span>
+                <input id="sim-buffer" type="number" step="1" min="0" max="30" class="input sm mono" />
+              </label>
             </div>
-            <button class="btn btn-ghost btn-sm" id="btn-reset-sim">Återställ</button>
+            <button class="btn btn-ghost btn-sm" id="btn-reset-sim" style="margin-top:10px">Återställ standardvärden</button>
           </div>
-          <div class="sim-grid">
-            <label class="sim-field">
-              <span>Rumstyp (vid udda antal)</span>
-              <select id="sim-room" class="select sm">
-                <option value="3-bäddsrum">3-bäddsrum (1,3× twin)</option>
-                <option value="Twin-rum">Twin-rum (2 rum / 3 pers)</option>
-              </select>
-            </label>
-            <label class="sim-field">
-              <span>Växelkurs (SEK/CNY)</span>
-              <input id="sim-fx" type="number" step="0.01" min="1.00" max="2.50" class="input sm mono" />
-            </label>
-            <label class="sim-field">
-              <span>Mat &amp; dryck (CNY/dag)</span>
-              <input id="sim-food" type="number" step="5" min="80" max="400" class="input sm mono" />
-            </label>
-            <label class="sim-field">
-              <span>Lokal logistik (CNY/dag)</span>
-              <input id="sim-local" type="number" step="5" min="20" max="150" class="input sm mono" />
-            </label>
-            <label class="sim-field">
-              <span>Buffert (%)</span>
-              <input id="sim-buffer" type="number" step="1" min="0" max="30" class="input sm mono" />
-            </label>
-            <label class="sim-field">
-              <span>Anslutning till ARN (SEK)</span>
-              <input id="sim-arn" type="number" step="100" min="0" max="10000" class="input sm mono" />
-            </label>
-          </div>
-        </div>
+        </details>
       </div>
 
       <!-- Kategorifördelning -->
@@ -356,7 +294,7 @@
         <div class="card-header">
           <div>
             <h2>Kostnader per kategori</h2>
-            <p class="muted" id="b-cat-sub">Andel av totalbudget (inkl. buffert)</p>
+            <p class="muted">Andel av totalbudget (inkl. buffert)</p>
           </div>
         </div>
         <div id="budget-category-bars" class="cat-bars"></div>
@@ -365,10 +303,10 @@
       <!-- Detaljflikar för tabellerna -->
       <div class="card detail-tabs-card">
         <div class="detail-tab-bar" role="tablist">
-          <button class="dtab active" data-dtab="activities">Aktiviteter &amp; Priser (26)</button>
-          <button class="dtab" data-dtab="hotels">Boendekalkyl (10)</button>
-          <button class="dtab" data-dtab="transport">Inrikesresor (11)</button>
-          <button class="dtab" data-dtab="pretravel">Pre-travel &amp; Löpande (10)</button>
+          <button class="dtab active" data-dtab="activities">Aktiviteter (26)</button>
+          <button class="dtab" data-dtab="hotels">Boende (9)</button>
+          <button class="dtab" data-dtab="transport">Snabbtåg (11)</button>
+          <button class="dtab" data-dtab="pretravel">Före avresa &amp; Övrigt</button>
         </div>
 
         <div id="dtab-activities" class="dtab-panel active">
@@ -380,11 +318,11 @@
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Region</th>
-                  <th>Aktivitet / Sevärdhet</th>
+                  <th>Stad</th>
+                  <th>Aktivitet / Guideline</th>
                   <th>Kompis</th>
                   <th class="num">Entré</th>
-                  <th class="num">Linbana/Övr.</th>
+                  <th class="num">Övrigt</th>
                   <th class="num">Totalt</th>
                   <th>Karta</th>
                 </tr>
@@ -414,13 +352,13 @@
         </div>
 
         <div id="dtab-transport" class="dtab-panel">
-          <p class="muted small table-intro">100 % snabbtåg i 2:a klass via Railway12306 (0 % bokningsavgift) – inget separat inrikesflyg KMG→PEK tack vare Open-jaw hem från Kunming!</p>
+          <p class="muted small table-intro">100 % snabbtåg i 2:a klass via Railway12306 (0 % bokningsavgift) – inget inrikesflyg tack vare Open-jaw hem från Kunming!</p>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
                 <tr>
                   <th>Sträcka</th>
-                  <th>Färdsätt &amp; Restid</th>
+                  <th>Tåg &amp; Restid</th>
                   <th>Kompis</th>
                   <th class="num">CNY</th>
                   <th class="num">Huvudgrupp</th>
@@ -440,7 +378,7 @@
                 <tr>
                   <th>Post</th>
                   <th>Typ</th>
-                  <th>Innehåll &amp; Praktiskt</th>
+                  <th>Innehåll</th>
                   <th class="num">Huvudgrupp</th>
                   <th class="num">Kompis</th>
                 </tr>
@@ -452,26 +390,21 @@
       </div>
     </section>
 
-    <!-- ==================== 4. CHECKLISTA & BOKNINGAR ==================== -->
+    <!-- ==================== 4. CHECKLISTA ==================== -->
     <section id="tab-checklista" class="tab-panel" aria-label="Checklista och bokningar">
       <div class="section-header">
         <div>
-          <h1>Checklista &amp; Bokningar</h1>
-          <p class="muted">Tider före 12 jun = svensk sommartid (CEST). Tider fr.o.m. 12 jun = lokal kinesisk tid (CN). Kryssrutor sparas automatiskt i webbläsaren.</p>
+          <h1>Checklista &amp; Biljettsläpp</h1>
+          <p class="muted">Kryssrutorna sparas lokalt i din webbläsare. Tider före 12 jun = svensk tid (CEST), från 12 jun = kinesisk tid (CN).</p>
         </div>
-        <div class="toolbar-actions flex-wrap">
-          <button class="btn btn-secondary btn-sm" id="btn-export-ics-chk">📅 Biljettsläpp (.ics)</button>
-          <button class="btn btn-ghost btn-sm" id="btn-copy-chk-code" title="Kopiera en kort kod med dina avbockningar för att skicka till kompisarna">📋 Dela bockar</button>
-          <button class="btn btn-ghost btn-sm" id="btn-import-chk-code" title="Klistra in en kod från en kompis">📥 Importera</button>
-          <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
-        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
       </div>
 
       <div class="card progress-card">
         <div class="progress-card-top">
           <div>
-            <strong id="chk-progress-title">0 av 30 uppgifter klara</strong>
-            <span class="muted small" id="chk-progress-sub">Sparat lokalt i din webbläsare</span>
+            <strong id="chk-progress-title">0 av 23 uppgifter klara</strong>
+            <span class="muted small">Sparat lokalt i din webbläsare</span>
           </div>
           <span class="mono big-pct" id="chk-progress-pct">0%</span>
         </div>
@@ -502,7 +435,7 @@
       <div class="section-header">
         <div>
           <h1>Packlista</h1>
-          <p class="muted">Anpassad för 35 °C värme, juli-monsun i söder, nollgradigt på 4 500 möh och kinesiska tåg-/flygregler.</p>
+          <p class="muted">Anpassad för 35 °C värme, sommarregn, svala 3 280–4 680 möh i Yunnan och kinesiska tåg-/flygregler.</p>
         </div>
         <button class="btn btn-ghost btn-sm" id="btn-reset-packlist">Återställ packning</button>
       </div>
@@ -515,7 +448,7 @@
       <div class="card progress-card">
         <div class="progress-card-top">
           <div>
-            <strong id="pck-progress-title">0 av 24 packade</strong>
+            <strong id="pck-progress-title">0 av 23 packade</strong>
             <span class="muted small" id="pck-progress-sub">1 pryl markerad ”Köps i Kina”</span>
           </div>
           <span class="mono big-pct" id="pck-progress-pct">0%</span>
@@ -544,8 +477,8 @@
   </main>
 
   <footer class="footer container">
-    <span id="footer-source">Källa: Kina - Reseplan 2027 (Uppdaterad 2026-12-14).xlsx</span>
-    <span>Kina-säkrad Offline-PWA • All resedata i <code>data.js</code></span>
+    <span id="footer-source">Kina 2027 – Reseplan</span>
+    <span>11 jun – 11 jul 2027</span>
   </footer>
 
   <!-- Mobil bottennavigering -->
@@ -584,7 +517,6 @@
         <div class="taxi-sv" id="taxi-modal-title"></div>
         <div class="taxi-cn" id="taxi-modal-cn"></div>
         <div class="taxi-pinyin" id="taxi-modal-pinyin"></div>
-        <div class="taxi-addr" id="taxi-modal-addr"></div>
       </div>
       <div class="modal-foot">
         <button class="btn btn-secondary" id="btn-copy-taxi-cn">📋 Kopiera kinesisk text (DiDi/Amap)</button>
@@ -597,10 +529,10 @@
   <div id="modal-fx" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="fx-modal-title" hidden>
     <div class="modal-sheet">
       <div class="modal-head">
-        <h2 id="fx-modal-title">Snabbvaluta (CNY ⇄ SEK)</h2>
+        <h2 id="fx-modal-title">Valutaomvandlare (CNY ⇄ SEK)</h2>
         <button class="modal-close" data-close-modal aria-label="Stäng">✕</button>
       </div>
-      <p class="muted small" style="margin-bottom:14px">Fungerar 100 % offline. Använder växelkurs <strong class="mono" id="fx-rate-display">1,60</strong> SEK/CNY (justerbar i Budget).</p>
+      <p class="muted small" style="margin-bottom:14px">Fungerar offline. Växelkurs <strong class="mono" id="fx-rate-display">1,60</strong> SEK/CNY.</p>
       <div class="fx-inputs">
         <label class="fx-box">
           <span>Kinesiska Yuan (CNY / ¥)</span>
@@ -618,14 +550,13 @@
         <button class="chip" data-fxcny="180">180 ¥</button>
         <button class="chip" data-fxcny="200">200 ¥</button>
         <button class="chip" data-fxcny="350">350 ¥</button>
-        <button class="chip" data-fxcny="500">500 ¥</button>
       </div>
       <div id="fx-200-warning" class="fx-warning" hidden>
         <strong>⚠️ Över 200 CNY!</strong>
         <p id="fx-200-text"></p>
       </div>
       <div class="fx-tip">
-        💡 <strong>Tips:</strong> Betalningar ≤ 200 CNY i Alipay/WeChat har <strong>0 % avgift</strong>. Växla till CNY i Revolut på <strong>vardagar</strong> (1 % helgpåslag lör–sön).
+        💡 Betalningar ≤ 200 CNY i Alipay/WeChat har <strong>0 % avgift</strong>. Växla till CNY i Revolut på <strong>vardagar</strong>.
       </div>
     </div>
   </div>
@@ -634,27 +565,26 @@
   <div id="modal-guide" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title" hidden>
     <div class="modal-sheet guide-sheet">
       <div class="modal-head">
-        <h2 id="guide-modal-title">Offline Nöd- &amp; Kina-guide</h2>
+        <h2 id="guide-modal-title">Nödnummer &amp; Kina-guide</h2>
         <button class="modal-close" data-close-modal aria-label="Stäng">✕</button>
       </div>
 
       <div class="guide-section">
-        <h3>Nödnummer i Kina</h3>
+        <h3>Nödnummer</h3>
         <div id="guide-emergency-list" class="emergency-grid"></div>
       </div>
 
       <div class="guide-section">
-        <h3>Peka-och-visa på kinesiska <span class="muted small">(klicka för fullskärm!)</span></h3>
+        <h3>Peka-och-visa på kinesiska <span class="muted small">(klicka för stor text)</span></h3>
         <div id="guide-phrases-list" class="phrases-grid"></div>
       </div>
 
       <div class="guide-section">
-        <h3>Viktiga säkerhetsregler på plats</h3>
+        <h3>Bra att komma ihåg</h3>
         <ul class="safety-list">
-          <li><strong>Mount Emei – Makaker:</strong> Bär aldrig synlig mat, flaskor eller plastpåsar. Vid minsta bett/rivsår → tvätta 15 min med tvål &amp; åk direkt till sjukhus för rabies-PEP.</li>
-          <li><strong>Yunnan svamp-hotpot:</strong> Låt alltid personalen klocka koktiden (15–20 min) – halvkokt vild svamp ger matförgiftning.</li>
-          <li><strong>Höjdsjuka (3 280–4 680 möh):</strong> Ev. Diamox startas 24h före (4 jul). Syrgasburkar hjälper ej medicinskt mot AMS &amp; är <strong>totalförbjudna på kinesiska tåg</strong>.</li>
-          <li><strong>Erhai-sjön (Dali):</strong> Hyr ej extern el-moped (förbjudet i korridoren + täcks ej av svensk försäkring) – kör vanlig cykel eller korridorens elcyklar (≤25 km/h).</li>
+          <li><strong>Yunnan svamp-hotpot:</strong> Låt personalen klocka koktiden (15–20 min) – halvkokt vild svamp ger matförgiftning.</li>
+          <li><strong>Hög höjd (3 280–4 680 möh):</strong> Ta första kvällen i Shangri-La lugnt med vatten &amp; måttligt med alkohol. Syrgasburkar är <strong>förbjudna på kinesiska tåg</strong>.</li>
+          <li><strong>Erhai-sjön (Dali):</strong> Hyr ej extern el-moped (förbjudet i korridoren &amp; oförsäkrat) – kör vanlig cykel eller korridorens elcyklar.</li>
         </ul>
       </div>
     </div>
@@ -663,7 +593,6 @@
   <!-- Toast-notis -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <!-- Data laddas FÖRE app-logiken (fungerar direkt via dubbelklick lokalt utan CORS) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="data.js"></script>
   <script src="app.js"></script>

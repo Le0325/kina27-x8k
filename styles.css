@@ -660,6 +660,7 @@ code {
   transition: border-color 0.15s;
 }
 .day-card.critical { border-left: 4px solid var(--amber); }
+.day-card.guideline { border-left: 4px solid var(--jade); }
 
 .day-header {
   width: 100%;
@@ -881,6 +882,27 @@ code {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
+}
+.sim-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sim-details {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+.sim-details summary {
+  cursor: pointer;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  list-style: none;
+  user-select: none;
+}
+.sim-details summary::-webkit-details-marker { display: none; }
+.sim-details summary:hover { color: var(--text); }
+.sim-details-body {
+  margin-top: 12px;
 }
 .sim-field {
   display: flex;

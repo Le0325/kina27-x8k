@@ -1,10 +1,8 @@
 // ============================================================================
-// KINA 2027 – OFFLINE-PWA SERVICE WORKER
-// Cachar hela reseappen lokalt så den laddar på 0,1 sek utan nät i Kina.
-// Ändra CACHE_NAME (t.ex. v2 -> v3) när du pushar större uppdateringar.
+// KINA 2027 – OFFLINE SERVICE WORKER (tyst bakgrundscache för Kina)
 // ============================================================================
 
-const CACHE_NAME = 'kina2027-pwa-v5';
+const CACHE_NAME = 'kina2027-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -37,13 +35,10 @@ self.addEventListener('fetch', event => {
 
   const url = new URL(req.url);
 
-  // Skip caching heavy Esri map tiles (let browser/network handle them when online)
   if (url.hostname.includes('arcgisonline.com')) {
     return;
   }
 
-  // Network-first for data.js & HTML so updates from GitHub Pages arrive immediately when online,
-  // with instant offline fallback from cache!
   if (url.origin === self.location.origin) {
     event.respondWith(
       fetch(req)
@@ -59,7 +54,6 @@ self.addEventListener('fetch', event => {
     return;
   }
 
-  // Cache-first for static CDN libraries (Leaflet CSS/JS) so they survive offline in China
   if (url.hostname.includes('unpkg.com')) {
     event.respondWith(
       caches.match(req).then(hit => {
