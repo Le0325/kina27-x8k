@@ -13,7 +13,6 @@
 
   const STORAGE_KEYS = {
     checklist: 'kina2027_checklist_v3',
-    packlist:  'kina2027_packlist_v3',
     expanded:  'kina2027_expanded_days_v3',
     theme:     'kina2027_theme_v1',
   };
@@ -37,8 +36,6 @@
     },
     checklistDone: loadJson(STORAGE_KEYS.checklist, {}),
     chkFilter: 'all',
-    packDone: loadJson(STORAGE_KEYS.packlist, {}),
-    pckFilter: 'all',
     taxiModalItems: [],
     taxiModalIndex: 0,
   };
@@ -219,7 +216,7 @@
   // ==========================================================================
   // NAVIGATION
   // ==========================================================================
-  const VALID_TABS = ['oversikt', 'schema', 'budget', 'checklista', 'packlista'];
+  const VALID_TABS = ['oversikt', 'schema', 'budget', 'checklista'];
 
   function switchTab(tab, updateHash = true) {
     if (!VALID_TABS.includes(tab)) tab = 'oversikt';
@@ -269,7 +266,6 @@
     document.getElementById('info-visa-text').textContent = DATA.meta.visaSummary;
     document.getElementById('info-baggage-text').textContent = DATA.meta.trainBaggageRule;
     document.getElementById('info-maps-text').textContent = DATA.meta.chinaMapsTip;
-    document.getElementById('pack-baggage-banner').textContent = DATA.meta.trainBaggageRule;
     document.getElementById('footer-source').textContent = DATA.meta.sourceFile;
 
     const routeLink = DATA.usefulLinks.find(l => l.tag === 'Karta');
@@ -651,16 +647,10 @@
     const fxRateEl = document.getElementById('fx-rate-display');
     if (fxRateEl) fxRateEl.textContent = fx.toFixed(2).replace('.', ',');
 
-    const inCap = b.main.margin >= 0;
-    const heroCapBadge = document.getElementById('hero-cap-badge');
-    if (heroCapBadge) {
-      heroCapBadge.textContent = inCap ? 'INOM TAK' : 'ÖVER TAK';
-      heroCapBadge.className = `hero-stat-tag ${inCap ? 'jade' : 'terra'}`;
-    }
     const heroMainTotal = document.getElementById('hero-main-total');
     if (heroMainTotal) heroMainTotal.textContent = fmtSek(b.main.total);
     const heroMainSub = document.getElementById('hero-main-sub');
-    if (heroMainSub) heroMainSub.textContent = `Delsumma ${fmtSek(b.main.sub)} • ${inCap ? '+' : ''}${fmtSek(b.main.margin)} till taket`;
+    if (heroMainSub) heroMainSub.textContent = `Delsumma ${fmtSek(b.main.sub)} + ${state.sim.bufferPct} % buffert`;
     const heroFriendTotal = document.getElementById('hero-friend-total');
     if (heroFriendTotal) heroFriendTotal.textContent = fmtSek(b.friend.total);
     const heroFriendSub = document.getElementById('hero-friend-sub');
@@ -677,26 +667,6 @@
     document.getElementById('b-hero-sub').textContent = fmtSek(activeObj.sub);
     document.getElementById('b-hero-buf').textContent = fmtSek(activeObj.buf);
     document.getElementById('b-hero-bufpct').textContent = state.sim.bufferPct;
-
-    const statusBadge = document.getElementById('b-hero-status');
-    const capWrap = document.getElementById('b-cap-wrap');
-    if (view === 'main') {
-      capWrap.style.display = 'block';
-      statusBadge.style.display = 'inline-flex';
-      statusBadge.textContent = inCap ? 'INOM TAK' : 'ÖVER TAK';
-      statusBadge.className = `badge ${inCap ? 'badge-jade' : 'badge-terra'}`;
-      const pct = Math.min(100, (b.main.total / b.cap) * 100);
-      document.getElementById('b-cap-text').textContent = inCap
-        ? `Marginal kvar till maxtak (${fmtSek(b.cap)}): ${fmtSek(b.main.margin)}`
-        : `Över maxtak (${fmtSek(b.cap)}) med ${fmtSek(Math.abs(b.main.margin))}`;
-      document.getElementById('b-cap-pct').textContent = `${pct.toFixed(1)} %`;
-      const capBar = document.getElementById('b-cap-bar');
-      capBar.style.width = `${pct}%`;
-      capBar.className = `progress-fill ${inCap ? 'jade' : 'terra'}`;
-    } else {
-      capWrap.style.display = 'none';
-      statusBadge.style.display = 'none';
-    }
 
     const sortedCats = [...b.categories].sort((a, c) => c[view] - a[view]);
     const totalDenom = activeObj.total || 1;
@@ -719,7 +689,7 @@
           <span class="cat-name">Säkerhetsbuffert (${state.sim.bufferPct} %)</span>
           <span><span class="cat-amount">${fmtSek(activeObj.buf)}</span><span class="cat-pct">${((activeObj.buf / totalDenom) * 100).toFixed(1)} %</span></span>
         </div>
-        <div class="cat-desc">Uteliv, SJ-tåg Östersund↔ARN &amp; oförutsett</div>
+        <div class="cat-desc">Uteliv, lokala inköp &amp; oförutsett</div>
         <div class="cat-track"><div class="cat-fill" style="width:${(activeObj.buf / totalDenom) * 100}%;background:#a8a29e"></div></div>
       </div>
     `;
@@ -884,65 +854,7 @@
   }
 
   // ==========================================================================
-  // 5. PACKLIST (BARA KRYSSRUTA!)
-  // ==========================================================================
-  function renderPacklist() {
-    const total = DATA.packlist.length;
-    const doneCount = DATA.packlist.filter(i => !!state.packDone[i.id]).length;
-    const pct = total ? Math.round((doneCount / total) * 100) : 0;
-
-    document.getElementById('nav-pack-count').textContent = `${doneCount}/${total}`;
-    document.getElementById('pck-progress-title').textContent = `${doneCount} av ${total} packade`;
-    document.getElementById('pck-progress-pct').textContent = `${pct}%`;
-    document.getElementById('pck-progress-bar').style.width = `${pct}%`;
-
-    const filtered = DATA.packlist.filter(item => {
-      const done = !!state.packDone[item.id];
-      if (state.pckFilter === 'todo') return !done;
-      if (state.pckFilter === 'done') return done;
-      return true;
-    });
-
-    const container = document.getElementById('packlist-groups');
-    if (filtered.length === 0) {
-      container.innerHTML = '<div class="empty-state">Allt packat!</div>';
-      return;
-    }
-
-    const groups = new Map();
-    filtered.forEach(item => {
-      if (!groups.has(item.category)) groups.set(item.category, []);
-      groups.get(item.category).push(item);
-    });
-
-    container.innerHTML = Array.from(groups.entries()).map(([cat, items]) => `
-      <div class="group-card">
-        <div class="group-header">
-          <h3>${esc(cat)}</h3>
-          <span class="mono small muted">${items.filter(i => !!state.packDone[i.id]).length} / ${items.length}</span>
-        </div>
-        ${items.map(item => {
-          const done = !!state.packDone[item.id];
-          const buyTag = item.buyInChina ? '<span class="badge badge-terra">🛒 Köps i Kina</span>' : '';
-          return `
-            <div class="check-item ${done ? 'is-done' : ''}">
-              <input class="check-box" type="checkbox" id="${esc(item.id)}" data-pck-chk="${esc(item.id)}" ${done ? 'checked' : ''} />
-              <div class="check-body">
-                <div class="check-top">
-                  <label class="check-title" for="${esc(item.id)}">${esc(item.item)}</label>
-                  <div class="check-badges">${buyTag}</div>
-                </div>
-                <p class="check-desc">${esc(item.tips)}</p>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `).join('');
-  }
-
-  // ==========================================================================
-  // 6. MODALS
+  // 5. MODALS
   // ==========================================================================
   function closeAllModals() {
     document.querySelectorAll('.modal-backdrop').forEach(m => { m.hidden = true; });
@@ -1213,28 +1125,6 @@
       saveJson(STORAGE_KEYS.checklist, state.checklistDone);
       renderChecklist();
     });
-
-    // Packlist
-    document.getElementById('packlist-groups').addEventListener('change', e => {
-      const cb = e.target.closest('[data-pck-chk]');
-      if (!cb) return;
-      state.packDone[cb.dataset.pckChk] = cb.checked;
-      saveJson(STORAGE_KEYS.packlist, state.packDone);
-      renderPacklist();
-    });
-    document.getElementById('pck-filter-bar').addEventListener('click', e => {
-      const btn = e.target.closest('[data-pfilter]');
-      if (!btn) return;
-      state.pckFilter = btn.dataset.pfilter;
-      document.querySelectorAll('#pck-filter-bar .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
-      renderPacklist();
-    });
-    document.getElementById('btn-reset-packlist').addEventListener('click', () => {
-      if (!confirm('Nollställa packlistan?')) return;
-      state.packDone = {};
-      saveJson(STORAGE_KEYS.packlist, state.packDone);
-      renderPacklist();
-    });
   }
 
   function registerServiceWorker() {
@@ -1251,7 +1141,6 @@
   renderSchedule();
   renderBudget();
   renderChecklist();
-  renderPacklist();
   updateCountdown();
   setInterval(updateCountdown, 30000);
   registerServiceWorker();

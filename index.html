@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Kina 2027 – Reseplan</title>
-  <meta name="description" content="Reseplan, stadsguider, karta, budget, taxi-kort, checklista och packlista för Kina 2027." />
+  <meta name="description" content="Reseplan, stadsguider, karta, budget, taxi-kort och checklista för Kina 2027." />
   <meta name="robots" content="noindex, nofollow" />
 
   <link rel="manifest" href="manifest.json" />
@@ -43,8 +43,7 @@
         <button class="nav-pill active" data-tab="oversikt">Översikt</button>
         <button class="nav-pill" data-tab="schema">Schema <span class="nav-count">31</span></button>
         <button class="nav-pill" data-tab="budget">Budget</button>
-        <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/23</span></button>
-        <button class="nav-pill" data-tab="packlista">Packlista <span class="nav-count" id="nav-pack-count">0/19</span></button>
+        <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/22</span></button>
       </nav>
 
       <div class="topbar-tools">
@@ -94,7 +93,6 @@
             <span class="hero-stat-lbl">Huvudgrupp • ALL-IN</span>
             <span class="hero-stat-row">
               <strong class="hero-stat-val mono" id="hero-main-total">–</strong>
-              <span class="hero-stat-tag jade" id="hero-cap-badge">INOM TAK</span>
             </span>
             <span class="hero-stat-sub" id="hero-main-sub">inkl. 10 % buffert</span>
           </button>
@@ -226,20 +224,12 @@
       <div class="card budget-total-card" style="margin-bottom:16px">
         <div class="kpi-head">
           <span class="kpi-label" id="b-hero-label">Huvudgrupp – Totalt ALL-IN</span>
-          <span class="badge badge-jade" id="b-hero-status">INOM TAK</span>
         </div>
         <div class="budget-big-num mono" id="b-hero-total">–</div>
         <div class="budget-breakdown-line">
           <span>Delsumma: <strong class="mono" id="b-hero-sub">–</strong></span>
           <span>•</span>
           <span>Buffert (<span id="b-hero-bufpct">10</span>%): <strong class="mono" id="b-hero-buf">–</strong></span>
-        </div>
-        <div class="budget-cap-bar-wrap" id="b-cap-wrap">
-          <div class="budget-cap-meta">
-            <span id="b-cap-text">Marginal till maxtak (45 000 kr): –</span>
-            <span class="mono" id="b-cap-pct">–</span>
-          </div>
-          <div class="progress-track lg"><div class="progress-fill jade" id="b-cap-bar" style="width:0%"></div></div>
         </div>
 
         <details class="sim-details">
@@ -390,7 +380,7 @@
       <div class="card progress-card">
         <div class="progress-card-top">
           <div>
-            <strong id="chk-progress-title">0 av 23 klara</strong>
+            <strong id="chk-progress-title">0 av 22 klara</strong>
           </div>
           <span class="mono big-pct" id="chk-progress-pct">0%</span>
         </div>
@@ -408,41 +398,6 @@
       <div id="checklist-groups" class="checklist-groups"></div>
     </section>
 
-    <!-- ==================== 5. PACKLISTA (ENKEL!) ==================== -->
-    <section id="tab-packlista" class="tab-panel" aria-label="Packlista">
-      <div class="section-header">
-        <div>
-          <h1>Packlista</h1>
-          <p class="muted">35 °C värme, sommarregn, 0 °C på Jade Dragon och kinesiska tåg-/flygregler.</p>
-        </div>
-        <button class="btn btn-ghost btn-sm" id="btn-reset-packlist">Återställ</button>
-      </div>
-
-      <div class="callout-banner">
-        <span class="callout-icon" aria-hidden="true">🧳</span>
-        <div id="pack-baggage-banner"></div>
-      </div>
-
-      <div class="card progress-card">
-        <div class="progress-card-top">
-          <div>
-            <strong id="pck-progress-title">0 av 19 packade</strong>
-          </div>
-          <span class="mono big-pct" id="pck-progress-pct">0%</span>
-        </div>
-        <div class="progress-track lg"><div class="progress-fill terra" id="pck-progress-bar" style="width:0%"></div></div>
-        <div class="filter-row compact-top">
-          <div class="segmented sm" id="pck-filter-bar">
-            <button class="seg-btn active" data-pfilter="all">Alla</button>
-            <button class="seg-btn" data-pfilter="todo">Kvar</button>
-            <button class="seg-btn" data-pfilter="done">Packade</button>
-          </div>
-        </div>
-      </div>
-
-      <div id="packlist-groups" class="checklist-groups"></div>
-    </section>
-
   </main>
 
   <footer class="footer container">
@@ -455,7 +410,6 @@
     <button class="mnav-btn" data-tab="schema"><span class="mnav-ico" aria-hidden="true">📅</span><span>Schema</span></button>
     <button class="mnav-btn" data-tab="budget"><span class="mnav-ico" aria-hidden="true">💰</span><span>Budget</span></button>
     <button class="mnav-btn" data-tab="checklista"><span class="mnav-ico" aria-hidden="true">☑️</span><span>Att göra</span></button>
-    <button class="mnav-btn" data-tab="packlista"><span class="mnav-ico" aria-hidden="true">🎒</span><span>Packa</span></button>
   </nav>
 
   <!-- MODAL 1: TAXI- & FRASKORT -->
