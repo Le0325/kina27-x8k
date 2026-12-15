@@ -759,6 +759,9 @@ code {
   gap: 14px;
   padding-top: 14px;
 }
+.day-detail-grid.single-col {
+  grid-template-columns: 1fr;
+}
 
 .day-section-lbl {
   font-size: 0.72rem;

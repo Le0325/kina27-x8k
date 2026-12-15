@@ -578,6 +578,8 @@
           ? `<span class="food-tag">🍜 ${esc(d.foodToTry)}</span>`
           : '';
 
+        const hasPractical = !!(d.practical && d.practical.trim());
+
         return `
           <article class="day-card ${isFixed ? 'critical' : 'guideline'} ${isOpen ? '' : 'collapsed'}" data-day="${d.day}">
             <button class="day-header" type="button" aria-expanded="${isOpen}">
@@ -601,15 +603,16 @@
             </button>
 
             <div class="day-body">
-              <div class="day-detail-grid">
+              <div class="day-detail-grid ${hasPractical ? '' : 'single-col'}">
                 <div>
-                  <div class="day-section-lbl">${isFixed ? 'Program' : 'Guidelines &amp; Förslag'}</div>
+                  <div class="day-section-lbl">${isFixed ? 'Program' : 'Förslag'}</div>
                   <p class="day-program">${esc(d.activities)}</p>
                 </div>
+                ${hasPractical ? `
                 <div>
-                  <div class="day-section-lbl">Praktiskt</div>
+                  <div class="day-section-lbl">Bokning &amp; Praktiskt</div>
                   <div class="day-practical ${isFixed ? 'alert' : ''}">${esc(d.practical)}</div>
-                </div>
+                </div>` : ''}
               </div>
               <div class="day-meta-strip">
                 <div class="maps-link-row">
@@ -697,7 +700,7 @@
     }).join('') + `
       <div class="cat-row">
         <div class="cat-row-top">
-          <span class="cat-name">Säkerhetsbuffert / Ölkassa (${state.sim.bufferPct} %)</span>
+          <span class="cat-name">Säkerhetsbuffert (${state.sim.bufferPct} %)</span>
           <span><span class="cat-amount">${fmtSek(activeObj.buf)}</span><span class="cat-pct">${((activeObj.buf / totalDenom) * 100).toFixed(1)} %</span></span>
         </div>
         <div class="cat-desc">Uteliv, SJ-tåg Östersund↔ARN &amp; oförutsett</div>
