@@ -780,7 +780,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   padding: 14px 16px;
   cursor: pointer;
 }
-.cg-media-top-r { display: flex; align-items: center; gap: 6px; }
+.cg-media-top-l, .cg-media-top-r { display: flex; align-items: center; gap: 6px; }
 .cg-expand-btn {
   width: 26px;
   height: 26px;
@@ -821,16 +821,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .city-guide-card:focus-within .cg-gal-nav { opacity: 1; }
 .cg-gal-nav:hover { background: var(--terra); border-color: var(--terra); }
 .cg-gal-dots {
-  position: absolute;
-  top: 16px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 3;
-  display: flex;
+  display: inline-flex;
+  align-items: center;
   gap: 5px;
-  padding: 4px 7px;
+  padding: 5px 7px;
   border-radius: 2px;
-  background: rgba(14, 13, 12, 0.48);
+  background: rgba(14, 13, 12, 0.56);
   backdrop-filter: blur(4px);
 }
 .cg-gal-dot {
@@ -914,15 +910,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .tab-hero-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.5); }
 .tab-hero-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
-/* ==================== SCHEMA DAG-FOTON ==================== */
+/* ==================== SCHEMA DAG-FOTON (2-KOLUMNS REDAKTIONELL LAYOUT) ==================== */
+.day-body-main.has-photo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 18px;
+  align-items: stretch;
+  margin-bottom: 12px;
+}
+.day-body-main.has-photo .day-detail-grid {
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 0;
+}
 .day-photo-card {
   position: relative;
   display: block;
   width: 100%;
-  max-width: 560px;
-  height: 200px;
+  height: 100%;
+  min-height: 175px;
+  max-height: 235px;
   padding: 0;
-  margin-bottom: 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
@@ -2365,6 +2373,8 @@ details[open] > summary .details-chevron { transform: rotate(180deg); color: var
   :root[data-theme="dark"] .hero-stat:nth-child(1),
   :root[data-theme="dark"] .hero-stat:nth-child(2) { border-bottom-color: rgba(255, 255, 255, 0.12); }
   .day-detail-grid { grid-template-columns: 1fr; }
+  .day-body-main.has-photo { grid-template-columns: 1fr; gap: 12px; }
+  .day-body-main.has-photo .day-photo-card { order: -1; height: 195px; max-height: 195px; }
   .sim-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -2415,6 +2425,8 @@ details[open] > summary .details-chevron { transform: rotate(180deg); color: var
   .day-photo-card { height: 175px; }
   .tab-hero-banner { min-height: 132px; }
   .tab-hero-inner { padding: 16px; }
+  .tab-hero-banner .segmented { width: 100%; display: flex; }
+  .tab-hero-banner .seg-btn { flex: 1 1 auto; white-space: nowrap; font-size: 0.72rem; padding: 6px 6px; text-align: center; }
 
   /* Kompakt mobil-tidslinje */
   .timeline-list { margin-left: 6px; }

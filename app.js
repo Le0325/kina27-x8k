@@ -592,7 +592,14 @@
           ${first.src ? `<img class="cg-img" src="${esc(first.src)}" alt="${esc(first.caption || c.name)}" loading="lazy" style="object-position:${esc(first.pos || 'center')}" />` : ''}
           <div class="cg-media-scrim" aria-hidden="true"></div>
           <div class="cg-media-top">
-            <span class="cg-num">${String(idx + 1).padStart(2, '0')}</span>
+            <div class="cg-media-top-l">
+              <span class="cg-num">${String(idx + 1).padStart(2, '0')}</span>
+              ${hasMulti ? `
+                <div class="cg-gal-dots" role="tablist" aria-label="Bilder för ${esc(c.name)}">
+                  ${gal.map((g, gi) => `<button type="button" class="cg-gal-dot ${gi === 0 ? 'active' : ''}" data-gal-idx="${gi}" data-gal-city="${esc(c.id)}" aria-label="Bild ${gi + 1}: ${esc(g.caption || c.name)}"></button>`).join('')}
+                </div>
+              ` : ''}
+            </div>
             <div class="cg-media-top-r">
               <span class="cg-media-tag mono">${esc(c.dates)} • ${c.nights} N</span>
               <button type="button" class="cg-expand-btn" data-open-city-gallery="${esc(c.id)}" title="Visa bilder i helskärm" aria-label="Visa bilder för ${esc(c.name)} i helskärm">${SVG.expand}</button>
@@ -601,9 +608,6 @@
           ${hasMulti ? `
             <button type="button" class="cg-gal-nav prev" data-gal-dir="-1" data-gal-city="${esc(c.id)}" aria-label="Föregående bild för ${esc(c.name)}">‹</button>
             <button type="button" class="cg-gal-nav next" data-gal-dir="1" data-gal-city="${esc(c.id)}" aria-label="Nästa bild för ${esc(c.name)}">›</button>
-            <div class="cg-gal-dots" role="tablist" aria-label="Bilder för ${esc(c.name)}">
-              ${gal.map((g, gi) => `<button type="button" class="cg-gal-dot ${gi === 0 ? 'active' : ''}" data-gal-idx="${gi}" data-gal-city="${esc(c.id)}" aria-label="Bild ${gi + 1}: ${esc(g.caption || c.name)}"></button>`).join('')}
-            </div>
           ` : ''}
           <div class="cg-media-bottom">
             <h3 class="cg-name">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h3>
@@ -1054,27 +1058,29 @@
             ${isTransit ? renderTransitStrip(d.transit) : ''}
 
             <div class="day-body">
-              ${d.photo ? `
-                <button type="button" class="day-photo-card" data-open-day-photo="${d.day}" aria-label="Visa bild: ${esc(d.photo.caption)}">
-                  <img class="day-photo-img" src="${esc(d.photo.src)}" alt="${esc(d.photo.caption)}" loading="lazy" style="object-position:${esc(d.photo.pos || 'center')}" />
-                  <span class="day-photo-scrim" aria-hidden="true"></span>
-                  <span class="day-photo-cap">
-                    <span>${esc(d.photo.caption)}</span>
-                    <span class="day-photo-ico" aria-hidden="true">${SVG.expand}</span>
-                  </span>
-                </button>
-              ` : ''}
-              <div class="day-detail-grid ${(hasPractical || bookingActionsHtml) ? '' : 'single-col'}">
-                <div>
-                  <div class="day-section-lbl">${isFixed ? 'Program' : 'Förslag'}</div>
-                  <p class="day-program">${esc(d.activities)}</p>
+              <div class="day-body-main ${d.photo ? 'has-photo' : ''}">
+                <div class="day-detail-grid ${(hasPractical || bookingActionsHtml) ? '' : 'single-col'}">
+                  <div>
+                    <div class="day-section-lbl">${isFixed ? 'Program' : 'Förslag'}</div>
+                    <p class="day-program">${esc(d.activities)}</p>
+                  </div>
+                  ${(hasPractical || bookingActionsHtml) ? `
+                  <div>
+                    <div class="day-section-lbl">Bokning &amp; Praktiskt</div>
+                    ${hasPractical ? `<div class="day-practical ${(isFixed || hasAlert) ? 'alert' : ''}">${esc(d.practical)}</div>` : ''}
+                    ${bookingActionsHtml}
+                  </div>` : ''}
                 </div>
-                ${(hasPractical || bookingActionsHtml) ? `
-                <div>
-                  <div class="day-section-lbl">Bokning &amp; Praktiskt</div>
-                  ${hasPractical ? `<div class="day-practical ${(isFixed || hasAlert) ? 'alert' : ''}">${esc(d.practical)}</div>` : ''}
-                  ${bookingActionsHtml}
-                </div>` : ''}
+                ${d.photo ? `
+                  <button type="button" class="day-photo-card" data-open-day-photo="${d.day}" aria-label="Visa bild: ${esc(d.photo.caption)}">
+                    <img class="day-photo-img" src="${esc(d.photo.src)}" alt="${esc(d.photo.caption)}" loading="lazy" style="object-position:${esc(d.photo.pos || 'center')}" />
+                    <span class="day-photo-scrim" aria-hidden="true"></span>
+                    <span class="day-photo-cap">
+                      <span>${esc(d.photo.caption)}</span>
+                      <span class="day-photo-ico" aria-hidden="true">${SVG.expand}</span>
+                    </span>
+                  </button>
+                ` : ''}
               </div>
               <div class="day-meta-strip">
                 <div class="maps-link-row">
