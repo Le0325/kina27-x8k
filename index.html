@@ -165,14 +165,21 @@
         </aside>
       </div>
 
-      <!-- Höjdprofil 43 m → 3 280 möh (8 städer) -->
-      <section class="card elev-card" aria-label="Höjdprofil för resans 8 städer">
+      <!-- Höjdprofil 43 m → 4 680 möh (sammankopplad med Ruttkartan: 8 städer + 6 utflykter) -->
+      <section class="card elev-card" aria-label="Höjdprofil för städer och stora utflykter">
         <div class="elev-head">
           <div>
-            <h2>Höjdprofil • 43 m → 3 280 möh</h2>
-            <p class="muted">Resans 8 övernattningsstäder – från låglandet i öster upp till tibetanska högplatån. Klicka på en stad för att öppna schemat.</p>
+            <h2>Höjdprofil • 8 städer &amp; 6 utflykter</h2>
+            <p class="muted">Klicka på en stad eller utflykt för att markera den på kartan ovan — och vice versa.</p>
           </div>
-          <div class="elev-readout mono" id="elev-readout">Högst stad: Shangri-La 3 280 möh</div>
+          <div class="elev-readout-wrap">
+            <div class="elev-readout mono" id="elev-readout">8 städer (43–3 280 m) • 6 utflykter (upp till 4 680 m)</div>
+            <button type="button" class="btn btn-ghost btn-sm elev-schema-btn" id="elev-open-schema" hidden>Öppna i schema →</button>
+          </div>
+        </div>
+        <div class="map-legend elev-legend" aria-label="Förklaring höjdprofil">
+          <span class="legend-item"><span class="legend-line train"></span>8 övernattningsstäder</span>
+          <span class="legend-item"><span class="legend-dot stop"></span>6 stora utflykter (samma som på kartan)</span>
         </div>
         <div id="elevation-chart" class="elevation-chart"></div>
       </section>

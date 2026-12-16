@@ -1,5 +1,5 @@
 // ============================================================================
-// KINA 2027 – APP-LOGIK v15 (8-stads klickbar hero & höjdprofil, Förboka/Bokat + 2-vägs synk)
+// KINA 2027 – APP-LOGIK v16 (Sammankopplad Ruttkarta ↔ Höjdprofil med 8 städer + 6 utflyktsdiamanter)
 // ============================================================================
 
 (function () {
@@ -332,87 +332,192 @@
     `;
   }
 
+  let activeElevSchemaAction = null;
+
+  function setActiveMapPill(cityId) {
+    const pillsEl = document.getElementById('map-city-pills');
+    if (!pillsEl) return;
+    pillsEl.querySelectorAll('.city-pill').forEach(b => {
+      const match = cityId ? b.dataset.cityFocus === cityId : b.hasAttribute('data-city-reset');
+      b.classList.toggle('active', match);
+    });
+  }
+
+  function selectRouteFocus(kind, id, opts = {}) {
+    const chartEl = document.getElementById('elevation-chart');
+    const readout = document.getElementById('elev-readout');
+    const schemaBtn = document.getElementById('elev-open-schema');
+
+    if (chartEl) {
+      chartEl.querySelectorAll('.elev-node, .elev-wp').forEach(n => n.classList.remove('is-active'));
+    }
+
+    if (!kind || !id) {
+      setActiveMapPill(null);
+      if (readout) {
+        readout.textContent = '8 städer (43–3 280 m) • 6 utflykter (upp till 4 680 m)';
+        readout.classList.remove('is-wp');
+      }
+      activeElevSchemaAction = null;
+      if (schemaBtn) schemaBtn.hidden = true;
+      return;
+    }
+
+    if (kind === 'city') {
+      const idx = DATA.cities.findIndex(c => c.id === id);
+      const city = DATA.cities[idx];
+      if (!city) return;
+      setActiveMapPill(city.id);
+      if (chartEl) {
+        const node = chartEl.querySelector(`.elev-node[data-elev-city="${city.id}"]`);
+        if (node) node.classList.add('is-active');
+      }
+      if (readout) {
+        readout.textContent = `${String(idx + 1).padStart(2, '0')} ${city.name} · ${city.elevation} · ${city.temp}`;
+        readout.classList.remove('is-wp');
+      }
+      activeElevSchemaAction = () => jumpToCityInSchedule(city.name);
+      if (schemaBtn) {
+        schemaBtn.textContent = `Öppna ${city.name} i schema →`;
+        schemaBtn.hidden = false;
+      }
+      if (opts.flyMap && leafletMap && city._marker) {
+        leafletMap.flyTo([city.lat, city.lng], 7, { duration: prefersReducedMotion() ? 0 : 0.6 });
+        city._marker.openPopup();
+      }
+      return;
+    }
+
+    if (kind === 'waypoint') {
+      const wp = (DATA.waypoints || []).find(w => w.id === id);
+      if (!wp) return;
+      setActiveMapPill(wp.cityId || null);
+      if (chartEl) {
+        const node = chartEl.querySelector(`.elev-wp[data-elev-wp="${wp.id}"]`);
+        if (node) node.classList.add('is-active');
+      }
+      if (readout) {
+        const elevStr = wp.elevationM ? `${wp.elevationM.toLocaleString('sv-SE')} möh` : '';
+        readout.textContent = `◆ ${wp.name} · ${elevStr} · ${wp.date}`;
+        readout.classList.add('is-wp');
+      }
+      activeElevSchemaAction = () => (wp.day !== undefined ? jumpToDayInSchedule(wp.day) : jumpToCityInSchedule(wp.filterKey));
+      if (schemaBtn) {
+        schemaBtn.textContent = wp.day !== undefined ? `Öppna Dag ${wp.day} i schema →` : 'Öppna i schema →';
+        schemaBtn.hidden = false;
+      }
+      if (opts.flyMap && leafletMap && wp._marker) {
+        leafletMap.flyTo([wp.lat, wp.lng], 8, { duration: prefersReducedMotion() ? 0 : 0.6 });
+        wp._marker.openPopup();
+      }
+    }
+  }
+
   function renderElevationProfile() {
     const el = document.getElementById('elevation-chart');
-    const readout = document.getElementById('elev-readout');
     if (!el) return;
 
-    const points = DATA.cities.map(c => ({
+    const cities = DATA.cities.map(c => ({
+      id: c.id,
       label: c.name,
       elev: parseInt(String(c.elevation || '0').replace(/\s+/g, ''), 10) || 0,
       temp: c.temp,
-      city: c.name,
     }));
-    const maxCityElev = Math.max(...points.map(p => p.elev));
-    points.forEach(p => { if (p.elev === maxCityElev) p.peak = true; });
 
-    const W = 920, H = 196, padL = 50, padR = 50, padT = 26, baseY = 148, maxElev = 3800;
-    const coords = points.map((p, i) => ({
-      ...p,
-      x: +(padL + (i / (points.length - 1)) * (W - padL - padR)).toFixed(1),
-      y: +(baseY - (p.elev / maxElev) * (baseY - padT)).toFixed(1),
+    const W = 920, H = 212, padL = 52, padR = 52, padT = 30, baseY = 162, maxElev = 5000;
+    const toY = m => +(baseY - (m / maxElev) * (baseY - padT)).toFixed(1);
+
+    const coords = cities.map((c, i) => ({
+      ...c,
+      x: +(padL + (i / (cities.length - 1)) * (W - padL - padR)).toFixed(1),
+      y: toY(c.elev),
     }));
-    const y3000 = +(baseY - (3000 / maxElev) * (baseY - padT)).toFixed(1);
+    const cityById = new Map(coords.map(c => [c.id, c]));
+
+    const waypoints = (DATA.waypoints || []).map(wp => {
+      const host = cityById.get(wp.cityId);
+      if (!host || !wp.elevationM) return null;
+      const dx = 28;
+      return {
+        ...wp,
+        hostX: host.x,
+        hostY: host.y,
+        x: +(host.x + dx).toFixed(1),
+        y: toY(wp.elevationM),
+        showPeakLabel: wp.elevationM >= 3500,
+      };
+    }).filter(Boolean);
+
+    const y3000 = toY(3000);
     const linePts = coords.map(c => `${c.x},${c.y}`).join(' ');
     const areaPts = `${coords[0].x},${baseY} ${linePts} ${coords[coords.length - 1].x},${baseY}`;
 
     el.innerHTML = `
-      <svg class="elev-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Höjdprofil för resans 8 städer från Beijing 43 m till Shangri-La 3 280 m och Kunming 1 890 m">
+      <svg class="elev-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Höjdprofil för 8 övernattningsstäder och 6 utflykter från Beijing 43 m upp till Jade Dragon 4 680 m">
         <defs>
           <linearGradient id="elevFillGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--terra)" stop-opacity="0.28"/>
+            <stop offset="0%" stop-color="var(--terra)" stop-opacity="0.24"/>
             <stop offset="100%" stop-color="var(--terra)" stop-opacity="0.02"/>
           </linearGradient>
         </defs>
-        <rect x="${padL - 10}" y="${padT - 8}" width="${W - padL - padR + 20}" height="${y3000 - (padT - 8)}" class="elev-high-zone" pointer-events="none" />
-        <line x1="${padL - 10}" y1="${y3000}" x2="${W - padR + 10}" y2="${y3000}" class="elev-threshold" pointer-events="none" />
-        <text x="${padL - 6}" y="${y3000 - 5}" class="elev-thresh-lbl" pointer-events="none">3 000 m · HÖGHÖJDSZON</text>
-        <line x1="${padL - 10}" y1="${baseY}" x2="${W - padR + 10}" y2="${baseY}" class="elev-baseline" pointer-events="none" />
+        <rect x="${padL - 12}" y="${padT - 12}" width="${W - padL - padR + 24}" height="${y3000 - (padT - 12)}" class="elev-high-zone" pointer-events="none" />
+        <line x1="${padL - 12}" y1="${y3000}" x2="${W - padR + 12}" y2="${y3000}" class="elev-threshold" pointer-events="none" />
+        <text x="${padL - 8}" y="${y3000 - 5}" class="elev-thresh-lbl" pointer-events="none">3 000 m · HÖGHÖJDSZON</text>
+        <line x1="${padL - 12}" y1="${baseY}" x2="${W - padR + 12}" y2="${baseY}" class="elev-baseline" pointer-events="none" />
         <polygon points="${areaPts}" fill="url(#elevFillGrad)" pointer-events="none" />
         <polyline points="${linePts}" class="elev-line" fill="none" pointer-events="none" />
+
         ${coords.map((c, idx) => `
-          <g class="elev-node ${c.peak ? 'is-peak' : ''}" data-elev-idx="${idx}" tabindex="0" role="button" aria-label="${esc(c.label)}, ${c.elev.toLocaleString('sv-SE')} meter över havet, ${esc(c.temp)}">
-            <rect x="${(c.x - 42).toFixed(1)}" y="${padT - 8}" width="84" height="${H - padT}" fill="transparent" />
+          <g class="elev-node" data-elev-city="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(c.label)}, ${c.elev.toLocaleString('sv-SE')} meter över havet, ${esc(c.temp)}">
+            <rect x="${(c.x - 30).toFixed(1)}" y="${baseY - 40}" width="60" height="86" fill="transparent" />
             <line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${baseY}" class="elev-drop" />
-            <circle cx="${c.x}" cy="${c.y}" r="${c.peak ? 6 : 4.8}" class="elev-dot" />
-            <text x="${c.x}" y="${c.y - (c.peak ? 11 : 10)}" text-anchor="middle" class="elev-val">${c.elev.toLocaleString('sv-SE')} m</text>
+            <circle cx="${c.x}" cy="${c.y}" r="14" fill="transparent" />
+            <circle cx="${c.x}" cy="${c.y}" r="5" class="elev-dot" />
+            <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" class="elev-val">${c.elev.toLocaleString('sv-SE')} m</text>
             <text x="${c.x}" y="${baseY + 18}" text-anchor="middle" class="elev-city">${esc(c.label)}</text>
             <text x="${c.x}" y="${baseY + 32}" text-anchor="middle" class="elev-temp">${esc(c.temp)}</text>
+          </g>
+        `).join('')}
+
+        ${waypoints.map(wp => `
+          <g class="elev-wp" data-elev-wp="${esc(wp.id)}" tabindex="0" role="button" aria-label="Utflykt: ${esc(wp.name)}, ${wp.elevationM.toLocaleString('sv-SE')} meter över havet, ${esc(wp.date)}">
+            <line x1="${wp.hostX}" y1="${wp.hostY}" x2="${wp.x}" y2="${wp.y}" class="elev-wp-link" />
+            <circle cx="${wp.x}" cy="${wp.y}" r="16" fill="transparent" />
+            <polygon points="${wp.x},${(wp.y - 5.8).toFixed(1)} ${(wp.x + 5.8).toFixed(1)},${wp.y} ${wp.x},${(wp.y + 5.8).toFixed(1)} ${(wp.x - 5.8).toFixed(1)},${wp.y}" class="elev-diamond" />
+            ${wp.showPeakLabel ? `<text x="${wp.x}" y="${wp.y - 10}" text-anchor="middle" class="elev-wp-lbl">${esc(wp.id === 'jadedragon' ? 'Jade Dragon 4 680 m' : 'Pudacuo 3 800 m')}</text>` : ''}
           </g>
         `).join('')}
       </svg>
     `;
 
-    const setReadout = idx => {
-      const p = points[idx];
-      if (!p || !readout) return;
-      readout.textContent = `${p.label} · ${p.elev.toLocaleString('sv-SE')} möh · ${p.temp}`;
+    const schemaBtn = document.getElementById('elev-open-schema');
+    if (schemaBtn) {
+      schemaBtn.addEventListener('click', () => {
+        if (typeof activeElevSchemaAction === 'function') activeElevSchemaAction();
+      });
+    }
+
+    const handlePreview = target => {
+      const wpEl = target.closest('[data-elev-wp]');
+      if (wpEl) { selectRouteFocus('waypoint', wpEl.dataset.elevWp, { flyMap: false }); return; }
+      const cEl = target.closest('[data-elev-city]');
+      if (cEl) selectRouteFocus('city', cEl.dataset.elevCity, { flyMap: false });
     };
-    const activateNode = idx => {
-      const p = points[idx];
-      if (!p) return;
-      if (p.day !== undefined) jumpToDayInSchedule(p.day);
-      else if (p.city) jumpToCityInSchedule(p.city);
+    const handleSelect = target => {
+      const wpEl = target.closest('[data-elev-wp]');
+      if (wpEl) { selectRouteFocus('waypoint', wpEl.dataset.elevWp, { flyMap: true }); return; }
+      const cEl = target.closest('[data-elev-city]');
+      if (cEl) selectRouteFocus('city', cEl.dataset.elevCity, { flyMap: true });
     };
 
-    el.addEventListener('mouseover', e => {
-      const node = e.target.closest('[data-elev-idx]');
-      if (node) setReadout(parseInt(node.dataset.elevIdx, 10));
-    });
-    el.addEventListener('focusin', e => {
-      const node = e.target.closest('[data-elev-idx]');
-      if (node) setReadout(parseInt(node.dataset.elevIdx, 10));
-    });
-    el.addEventListener('click', e => {
-      const node = e.target.closest('[data-elev-idx]');
-      if (node) activateNode(parseInt(node.dataset.elevIdx, 10));
-    });
+    el.addEventListener('mouseover', e => handlePreview(e.target));
+    el.addEventListener('focusin', e => handlePreview(e.target));
+    el.addEventListener('click', e => handleSelect(e.target));
     el.addEventListener('keydown', e => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
-      const node = e.target.closest('[data-elev-idx]');
-      if (!node) return;
+      if (!e.target.closest('[data-elev-wp], [data-elev-city]')) return;
       e.preventDefault();
-      activateNode(parseInt(node.dataset.elevIdx, 10));
+      handleSelect(e.target);
     });
   }
 
@@ -454,17 +559,10 @@
       </button>
     `).join('');
 
-    function setActiveMapPill(cityId) {
-      pillsEl.querySelectorAll('.city-pill').forEach(b => {
-        const match = cityId ? b.dataset.cityFocus === cityId : b.hasAttribute('data-city-reset');
-        b.classList.toggle('active', match);
-      });
-    }
-
     pillsEl.addEventListener('click', e => {
       const resetBtn = e.target.closest('[data-city-reset]');
       if (resetBtn) {
-        setActiveMapPill(null);
+        selectRouteFocus(null, null);
         if (leafletMap && allMapBounds) {
           leafletMap.closePopup();
           leafletMap.fitBounds(allMapBounds, { padding: [30, 30], animate: !prefersReducedMotion() });
@@ -475,11 +573,10 @@
       if (!btn) return;
       const city = DATA.cities.find(c => c.id === btn.dataset.cityFocus);
       if (!city) return;
-      setActiveMapPill(city.id);
       if (leafletMap && city._marker) {
-        leafletMap.flyTo([city.lat, city.lng], 7, { duration: prefersReducedMotion() ? 0 : 0.6 });
-        city._marker.openPopup();
+        selectRouteFocus('city', city.id, { flyMap: true });
       } else {
+        selectRouteFocus('city', city.id, { flyMap: false });
         window.open(city.mapsUrl, '_blank', 'noopener');
       }
     });
@@ -595,17 +692,19 @@
 
     (DATA.waypoints || []).forEach(wp => {
       const wpIcon = L.divIcon({ className: '', html: '<div class="waypoint-marker"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+      const elevBit = wp.elevationM ? ` • ${wp.elevationM.toLocaleString('sv-SE')} möh` : '';
       const wpPopup = `
         <div style="font-family:system-ui,sans-serif;min-width:190px;color:var(--text)">
           <div style="font-weight:700;font-size:13.5px;margin-bottom:2px">◆ ${esc(wp.name)} <span style="color:var(--text-muted);font-weight:500">${esc(wp.cn)}</span></div>
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">${esc(wp.date)} • ${esc(wp.note)}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">${esc(wp.date)}${elevBit} • ${esc(wp.note)}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <a href="${esc(wp.mapsUrl)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--slate)">Google Maps ↗</a>
-            <a href="#schema" data-popup-city="${esc(wp.filterKey)}" style="font-size:12px;font-weight:600;color:var(--terra)">Visa i schema →</a>
+            <a href="#schema" ${wp.day !== undefined ? `data-popup-day="${wp.day}"` : `data-popup-city="${esc(wp.filterKey)}"`} style="font-size:12px;font-weight:600;color:var(--terra)">Visa i schema →</a>
           </div>
         </div>
       `;
-      L.marker([wp.lat, wp.lng], { icon: wpIcon, zIndexOffset: 300 }).addTo(leafletMap).bindPopup(wpPopup);
+      wp._marker = L.marker([wp.lat, wp.lng], { icon: wpIcon, zIndexOffset: 300 }).addTo(leafletMap).bindPopup(wpPopup);
+      wp._marker.on('click', () => selectRouteFocus('waypoint', wp.id, { flyMap: false }));
     });
 
     DATA.cities.forEach((c, idx) => {
@@ -614,7 +713,7 @@
       const popupHtml = `
         <div style="font-family:system-ui,sans-serif;min-width:200px;color:var(--text)">
           <div style="font-weight:700;font-size:14px;margin-bottom:2px">${String(idx + 1).padStart(2, '0')} ${esc(c.name)} <span style="color:var(--text-muted);font-weight:500">${esc(c.cn)}</span></div>
-          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">${esc(c.dates)} • ${c.nights} n • ${esc(c.temp)}</div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">${esc(c.dates)} • ${c.nights} n • ${esc(c.elevation)} • ${esc(c.temp)}</div>
           <div style="font-size:12px;margin-bottom:8px">${esc(c.vibe)}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <a href="${esc(c.mapsUrl)}" target="_blank" rel="noopener" style="font-size:12px;font-weight:600;color:var(--slate)">Google Maps ↗</a>
@@ -623,17 +722,19 @@
         </div>
       `;
       c._marker = L.marker([c.lat, c.lng], { icon, zIndexOffset: 500 }).addTo(leafletMap).bindPopup(popupHtml);
-      c._marker.on('click', () => {
-        document.querySelectorAll('#map-city-pills .city-pill').forEach(b => {
-          b.classList.toggle('active', b.dataset.cityFocus === c.id);
-        });
-      });
+      c._marker.on('click', () => selectRouteFocus('city', c.id, { flyMap: false }));
     });
 
     allMapBounds = L.latLngBounds(allBoundsCoords);
     leafletMap.fitBounds(allMapBounds, { padding: [30, 30] });
 
     mapEl.addEventListener('click', e => {
+      const dayLink = e.target.closest('[data-popup-day]');
+      if (dayLink) {
+        e.preventDefault();
+        jumpToDayInSchedule(parseInt(dayLink.dataset.popupDay, 10));
+        return;
+      }
       const link = e.target.closest('[data-popup-city]');
       if (!link) return;
       e.preventDefault();
