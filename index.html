@@ -75,7 +75,7 @@
           <div class="hero-top">
             <div class="hero-eyebrow mono">11 JUN – 11 JUL 2027 &nbsp;/&nbsp; VISUMFRITT ≤ 30 DGR (1 DAG MARGINAL)</div>
             <h1 class="hero-title" id="hero-title">Kina 2027</h1>
-            <p class="hero-route" id="hero-subtitle">Beijing → Xi'an → Chengdu → Chongqing → Yunnan → Kunming</p>
+            <p class="hero-route" id="hero-subtitle">Beijing → Xi'an → Chengdu → Chongqing → Dali → Lijiang → Shangri-La → Kunming</p>
             <p class="hero-meta" id="hero-group-summary"></p>
           </div>
 
@@ -88,6 +88,7 @@
               <div class="cd-sep" id="cd-sep-2">:</div>
               <div class="cd-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl" id="cd-mins-lbl">min</span></div>
             </div>
+            <div class="china-clock mono" id="china-clock" aria-live="off">KINA NU · --:--</div>
             <button type="button" class="btn btn-sm hero-today-btn" id="btn-jump-today" hidden>Hoppa till idag →</button>
           </div>
         </div>
@@ -164,6 +165,18 @@
           </div>
         </aside>
       </div>
+
+      <!-- Höjdprofil 43 m → 4 680 möh -->
+      <section class="card elev-card" aria-label="Höjdprofil för resan">
+        <div class="elev-head">
+          <div>
+            <h2>Höjdprofil • 43 m → 4 680 möh</h2>
+            <p class="muted">Lågland i öster upp till tibetanska högplatån. Klicka på en punkt för att öppna platsen i schemat.</p>
+          </div>
+          <div class="elev-readout mono" id="elev-readout">Topp: Jade Dragon 4 680 möh</div>
+        </div>
+        <div id="elevation-chart" class="elevation-chart"></div>
+      </section>
 
       <!-- 8 Stadsguider med riktiga foton -->
       <div class="section-block">
@@ -389,8 +402,13 @@
           <h1>Checklista &amp; Biljettsläpp</h1>
           <p class="muted">Sparas lokalt i din webbläsare. Tider före 12 jun = svensk tid (CEST), från 12 jun = kinesisk tid (CN).</p>
         </div>
-        <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
+        <div class="toolbar-actions">
+          <button class="btn btn-ghost btn-sm" id="btn-share-checklist" title="Kopiera en länk med din nuvarande checklista till gänget">Dela status</button>
+          <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
+        </div>
       </div>
+
+      <div id="chk-import-banner" class="chk-import-banner" hidden></div>
 
       <div class="progress-strip">
         <div class="progress-card-top">

@@ -1,5 +1,5 @@
 // ============================================================================
-// KINA 2027 – APP-LOGIK v13 (1:1 Checklista↔Schema, lokal Leaflet, WCAG & mobil-UI)
+// KINA 2027 – APP-LOGIK v14 (8-stads hero, SVG-höjdprofil, Kina-klocka, 2-vägs synk & Dela status)
 // ============================================================================
 
 (function () {
@@ -72,6 +72,39 @@
   let toastTimer = null;
   let toastUndoFn = null;
   let lastFocusedBeforeModal = null;
+  let pendingSharedChecklist = null;
+
+  function encodeChecklistMask(doneMap) {
+    let bits = DATA.checklist.map(c => doneMap[c.id] ? '1' : '0').join('');
+    while (bits.length % 4 !== 0) bits += '0';
+    let hex = '';
+    for (let i = 0; i < bits.length; i += 4) {
+      hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+    }
+    return hex;
+  }
+
+  function decodeChecklistMask(hex) {
+    if (!hex || !/^[0-9a-fA-F]+$/.test(hex)) return null;
+    let bits = '';
+    for (const ch of hex) bits += parseInt(ch, 16).toString(2).padStart(4, '0');
+    const map = {};
+    DATA.checklist.forEach((c, idx) => {
+      if (bits[idx] === '1') map[c.id] = true;
+    });
+    return map;
+  }
+
+  function parseRouteHash(rawHash) {
+    const clean = (rawHash || '').replace(/^#/, '');
+    const [tabPart, queryPart] = clean.split('?');
+    let shareHex = null;
+    if (queryPart) {
+      const params = new URLSearchParams(queryPart);
+      shareHex = params.get('c');
+    }
+    return { tab: tabPart || '', shareHex };
+  }
 
   const prefersReducedMotion = () =>
     !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -332,10 +365,104 @@
     `;
   }
 
+  function renderElevationProfile() {
+    const el = document.getElementById('elevation-chart');
+    const readout = document.getElementById('elev-readout');
+    if (!el) return;
+
+    const points = [
+      { label: 'Beijing',     elev: 43,   temp: '28–34 °C', city: 'Beijing' },
+      { label: "Xi'an",       elev: 405,  temp: '29–35 °C', city: "Xi'an" },
+      { label: 'Chengdu',     elev: 500,  temp: '26–32 °C', city: 'Chengdu' },
+      { label: 'Chongqing',   elev: 260,  temp: '28–35 °C', city: 'Chongqing' },
+      { label: 'Dali',        elev: 2000, temp: '19–25 °C', city: 'Dali' },
+      { label: 'Lijiang',     elev: 2400, temp: '16–23 °C', city: 'Lijiang' },
+      { label: 'Jade Dragon', elev: 4680, temp: '~0–8 °C',  day: 24, peak: true },
+      { label: 'Shangri-La',  elev: 3280, temp: '9–20 °C',  city: 'Shangri-La' },
+      { label: 'Kunming',     elev: 1890, temp: '18–24 °C', city: 'Kunming' },
+    ];
+
+    const W = 920, H = 196, padL = 46, padR = 46, padT = 26, baseY = 148, maxElev = 5000;
+    const coords = points.map((p, i) => ({
+      ...p,
+      x: +(padL + (i / (points.length - 1)) * (W - padL - padR)).toFixed(1),
+      y: +(baseY - (p.elev / maxElev) * (baseY - padT)).toFixed(1),
+    }));
+    const y3000 = +(baseY - (3000 / maxElev) * (baseY - padT)).toFixed(1);
+    const linePts = coords.map(c => `${c.x},${c.y}`).join(' ');
+    const areaPts = `${coords[0].x},${baseY} ${linePts} ${coords[coords.length - 1].x},${baseY}`;
+
+    el.innerHTML = `
+      <svg class="elev-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Höjdprofil från Beijing 43 m upp till Jade Dragon 4 680 m och Kunming 1 890 m">
+        <defs>
+          <linearGradient id="elevFillGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--terra)" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="var(--terra)" stop-opacity="0.02"/>
+          </linearGradient>
+        </defs>
+        <rect x="${padL - 10}" y="${padT - 8}" width="${W - padL - padR + 20}" height="${y3000 - (padT - 8)}" class="elev-high-zone" />
+        <line x1="${padL - 10}" y1="${y3000}" x2="${W - padR + 10}" y2="${y3000}" class="elev-threshold" />
+        <text x="${padL - 6}" y="${y3000 - 5}" class="elev-thresh-lbl">3 000 m · HÖGHÖJDSZON</text>
+        <line x1="${padL - 10}" y1="${baseY}" x2="${W - padR + 10}" y2="${baseY}" class="elev-baseline" />
+        <polygon points="${areaPts}" fill="url(#elevFillGrad)" />
+        <polyline points="${linePts}" class="elev-line" fill="none" />
+        ${coords.map((c, idx) => `
+          <g class="elev-node ${c.peak ? 'is-peak' : ''}" data-elev-idx="${idx}" tabindex="0" role="button" aria-label="${esc(c.label)}, ${c.elev.toLocaleString('sv-SE')} meter över havet, ${esc(c.temp)}">
+            <line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${baseY}" class="elev-drop" />
+            <circle cx="${c.x}" cy="${c.y}" r="20" fill="transparent" />
+            <circle cx="${c.x}" cy="${c.y}" r="${c.peak ? 6 : 4.8}" class="elev-dot" />
+            <text x="${c.x}" y="${c.y - (c.peak ? 11 : 9)}" text-anchor="middle" class="elev-val">${c.elev.toLocaleString('sv-SE')} m</text>
+            <text x="${c.x}" y="${baseY + 18}" text-anchor="middle" class="elev-city">${esc(c.label)}</text>
+            <text x="${c.x}" y="${baseY + 32}" text-anchor="middle" class="elev-temp">${esc(c.temp)}</text>
+          </g>
+        `).join('')}
+      </svg>
+    `;
+
+    const setReadout = idx => {
+      const p = points[idx];
+      if (!p || !readout) return;
+      readout.textContent = `${p.label} · ${p.elev.toLocaleString('sv-SE')} möh · ${p.temp}`;
+    };
+    const activateNode = idx => {
+      const p = points[idx];
+      if (!p) return;
+      if (p.day !== undefined) jumpToDayInSchedule(p.day);
+      else if (p.city) jumpToCityInSchedule(p.city);
+    };
+
+    el.addEventListener('mouseover', e => {
+      const node = e.target.closest('[data-elev-idx]');
+      if (node) setReadout(parseInt(node.dataset.elevIdx, 10));
+    });
+    el.addEventListener('focusin', e => {
+      const node = e.target.closest('[data-elev-idx]');
+      if (node) setReadout(parseInt(node.dataset.elevIdx, 10));
+    });
+    el.addEventListener('click', e => {
+      const node = e.target.closest('[data-elev-idx]');
+      if (node) activateNode(parseInt(node.dataset.elevIdx, 10));
+    });
+    el.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const node = e.target.closest('[data-elev-idx]');
+      if (!node) return;
+      e.preventDefault();
+      activateNode(parseInt(node.dataset.elevIdx, 10));
+    });
+  }
+
   function renderOverviewStatic() {
     document.getElementById('brand-title').textContent = DATA.meta.title;
     document.getElementById('hero-title').textContent = DATA.meta.title;
-    document.getElementById('hero-subtitle').textContent = DATA.meta.subtitle;
+    const subEl = document.getElementById('hero-subtitle');
+    subEl.innerHTML = DATA.cities.map((c, idx) =>
+      `${idx > 0 ? '<span class="hero-route-sep" aria-hidden="true">→</span>' : ''}<button type="button" class="hero-route-btn" data-open-city="${esc(c.name)}">${esc(c.name)}</button>`
+    ).join('');
+    subEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-open-city]');
+      if (btn) jumpToCityInSchedule(btn.dataset.openCity);
+    });
     document.getElementById('hero-group-summary').textContent = DATA.meta.groupSummary;
     const heroImg = document.getElementById('hero-bg-img');
     if (heroImg && DATA.meta.heroImage) heroImg.src = DATA.meta.heroImage;
@@ -432,6 +559,19 @@
     `).join('');
 
     gridEl.addEventListener('click', e => {
+      const toggleChk = e.target.closest('[data-toggle-chk]');
+      if (toggleChk) {
+        e.stopPropagation();
+        const id = toggleChk.dataset.toggleChk;
+        const nextVal = !state.checklistDone[id];
+        state.checklistDone[id] = nextVal;
+        saveJson(STORAGE_KEYS.checklist, state.checklistDone);
+        renderChecklist();
+        renderSchedule();
+        const item = DATA.checklist.find(c => c.id === id);
+        if (item) showToast(nextVal ? `Bokat: ${item.task}` : `Avbockad: ${item.task}`);
+        return;
+      }
       const copyBtn = e.target.closest('[data-copy-cn]');
       if (copyBtn) {
         e.stopPropagation();
@@ -547,6 +687,21 @@
     const now     = Date.now();
     const lbl     = document.getElementById('countdown-label');
     const todayBtn = document.getElementById('btn-jump-today');
+
+    const clockEl = document.getElementById('china-clock');
+    if (clockEl) {
+      try {
+        const cnTime = new Intl.DateTimeFormat('sv-SE', {
+          timeZone: 'Asia/Shanghai', hour: '2-digit', minute: '2-digit', hour12: false,
+        }).format(new Date(now));
+        const localOffsetMin = -new Date(now).getTimezoneOffset();
+        const diffH = Math.round((480 - localOffsetMin) / 60);
+        const diffTxt = diffH === 0 ? 'lokal tid' : `${diffH > 0 ? '+' : ''}${diffH} h`;
+        clockEl.textContent = `KINA NU · ${cnTime} (${diffTxt})`;
+      } catch {
+        clockEl.hidden = true;
+      }
+    }
 
     if (now >= startCn && now <= endCn) {
       const dayIdx = Math.min(30, Math.max(0, Math.floor((now - startCn) / 86400000)));
@@ -761,6 +916,21 @@
           : '';
 
         const hasPractical = !!(d.practical && d.practical.trim());
+        const bookingActionsHtml = (hasAlert && linkedIds.length > 0) ? `
+          <div class="day-book-actions">
+            ${linkedIds.map(id => {
+              const item = DATA.checklist.find(c => c.id === id);
+              if (!item) return '';
+              const isDone = !!state.checklistDone[id];
+              return `
+                <button type="button" class="day-book-toggle ${isDone ? 'is-booked' : ''}" data-toggle-chk="${esc(id)}" aria-pressed="${isDone}">
+                  <span class="day-book-box" aria-hidden="true">${isDone ? SVG.check : ''}</span>
+                  <span>${isDone ? 'Bokat' : 'Markera bokat'}: ${esc(item.task)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : '';
 
         return `
           <article class="day-row ${isFixed ? 'is-fixed' : ''} ${isTransit ? 'is-transit' : ''} ${isOpen ? 'is-open' : 'collapsed'}" data-day="${d.day}">
@@ -786,15 +956,16 @@
             ${isTransit ? renderTransitStrip(d.transit) : ''}
 
             <div class="day-body">
-              <div class="day-detail-grid ${hasPractical ? '' : 'single-col'}">
+              <div class="day-detail-grid ${(hasPractical || bookingActionsHtml) ? '' : 'single-col'}">
                 <div>
                   <div class="day-section-lbl">${isFixed ? 'Program' : 'Förslag'}</div>
                   <p class="day-program">${esc(d.activities)}</p>
                 </div>
-                ${hasPractical ? `
+                ${(hasPractical || bookingActionsHtml) ? `
                 <div>
                   <div class="day-section-lbl">Bokning &amp; Praktiskt</div>
-                  <div class="day-practical ${(isFixed || hasAlert) ? 'alert' : ''}">${esc(d.practical)}</div>
+                  ${hasPractical ? `<div class="day-practical ${(isFixed || hasAlert) ? 'alert' : ''}">${esc(d.practical)}</div>` : ''}
+                  ${bookingActionsHtml}
                 </div>` : ''}
               </div>
               <div class="day-meta-strip">
@@ -1042,6 +1213,28 @@
     const resetBtn = document.getElementById('btn-reset-checklist');
     if (resetBtn) resetBtn.disabled = doneCount === 0;
 
+    const importBanner = document.getElementById('chk-import-banner');
+    if (importBanner) {
+      if (pendingSharedChecklist) {
+        const sharedCount = DATA.checklist.filter(c => !!pendingSharedChecklist[c.id]).length;
+        importBanner.hidden = false;
+        importBanner.innerHTML = `
+          <div class="chk-import-text">
+            <strong>Delad checklista (${sharedCount} av ${total} klara)</strong>
+            <span class="muted small">Vill du använda den här statusen eller slå ihop den med dina egna avbockningar?</span>
+          </div>
+          <div class="chk-import-actions">
+            <button type="button" class="btn btn-sm" data-import-action="merge">Slå ihop</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-import-action="replace">Ersätt min</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-import-action="dismiss">Stäng</button>
+          </div>
+        `;
+      } else {
+        importBanner.hidden = true;
+        importBanner.innerHTML = '';
+      }
+    }
+
     // Proactive "Next action" highlight (first chronologically unchecked item)
     const nextBox = document.getElementById('chk-next-box');
     const nextItem = DATA.checklist.find(c => !state.checklistDone[c.id]);
@@ -1283,8 +1476,15 @@
       });
     }
     window.addEventListener('hashchange', () => {
-      const h = window.location.hash.replace('#', '');
-      if (VALID_TABS.includes(h)) switchTab(h, false);
+      const { tab, shareHex } = parseRouteHash(window.location.hash);
+      if (shareHex) {
+        const decoded = decodeChecklistMask(shareHex);
+        if (decoded) {
+          pendingSharedChecklist = decoded;
+          renderChecklist();
+        }
+      }
+      if (VALID_TABS.includes(tab)) switchTab(tab, false);
     });
 
     function applyTheme(theme) {
@@ -1412,6 +1612,19 @@
         renderSchedule();
         return;
       }
+      const toggleChk = e.target.closest('[data-toggle-chk]');
+      if (toggleChk) {
+        e.stopPropagation();
+        const id = toggleChk.dataset.toggleChk;
+        const nextVal = !state.checklistDone[id];
+        state.checklistDone[id] = nextVal;
+        saveJson(STORAGE_KEYS.checklist, state.checklistDone);
+        renderChecklist();
+        renderSchedule();
+        const item = DATA.checklist.find(c => c.id === id);
+        if (item) showToast(nextVal ? `Bokat: ${item.task}` : `Avbockad: ${item.task}`);
+        return;
+      }
       const copyBtn = e.target.closest('[data-copy-cn]');
       if (copyBtn) {
         e.stopPropagation();
@@ -1520,6 +1733,46 @@
       document.querySelectorAll('#chk-filter-bar .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
       renderChecklist();
     });
+    const shareBtn = document.getElementById('btn-share-checklist');
+    if (shareBtn) {
+      shareBtn.addEventListener('click', () => {
+        const hex = encodeChecklistMask(state.checklistDone);
+        const base = `${window.location.origin}${window.location.pathname}`;
+        const url = `${base}#checklista?c=${hex}`;
+        const doneCount = DATA.checklist.filter(c => !!state.checklistDone[c.id]).length;
+        copyText(url, `Delningslänk (${doneCount}/${DATA.checklist.length} klara) kopierad – skicka i gruppchatten!`, shareBtn);
+      });
+    }
+    const importBanner = document.getElementById('chk-import-banner');
+    if (importBanner) {
+      importBanner.addEventListener('click', e => {
+        const btn = e.target.closest('[data-import-action]');
+        if (!btn || !pendingSharedChecklist) return;
+        const action = btn.dataset.importAction;
+        const incoming = pendingSharedChecklist;
+        pendingSharedChecklist = null;
+        history.replaceState(null, '', '#checklista');
+        if (action === 'dismiss') {
+          renderChecklist();
+          return;
+        }
+        const prev = { ...state.checklistDone };
+        if (action === 'replace') {
+          state.checklistDone = { ...incoming };
+        } else if (action === 'merge') {
+          state.checklistDone = { ...state.checklistDone, ...incoming };
+        }
+        saveJson(STORAGE_KEYS.checklist, state.checklistDone);
+        renderChecklist();
+        renderSchedule();
+        showToast(action === 'merge' ? 'Checklista sammanslagen' : 'Delad checklista inläst', () => {
+          state.checklistDone = prev;
+          saveJson(STORAGE_KEYS.checklist, state.checklistDone);
+          renderChecklist();
+          renderSchedule();
+        });
+      });
+    }
     document.getElementById('btn-reset-checklist').addEventListener('click', () => {
       const prev = { ...state.checklistDone };
       if (Object.values(prev).filter(Boolean).length === 0) return;
@@ -1543,7 +1796,15 @@
   }
 
   // BOOT
+  const initialRoute = parseRouteHash(window.location.hash);
+  if (initialRoute.shareHex) {
+    const decoded = decodeChecklistMask(initialRoute.shareHex);
+    if (decoded && encodeChecklistMask(decoded) !== encodeChecklistMask(state.checklistDone)) {
+      pendingSharedChecklist = decoded;
+    }
+  }
   renderOverviewStatic();
+  renderElevationProfile();
   renderOfflineGuide();
   bindEvents();
   initMap();
@@ -1554,6 +1815,5 @@
   setInterval(updateCountdown, 30000);
   registerServiceWorker();
 
-  const initialHash = window.location.hash.replace('#', '');
-  if (VALID_TABS.includes(initialHash)) switchTab(initialHash, false);
+  if (VALID_TABS.includes(initialRoute.tab)) switchTab(initialRoute.tab, false);
 })();

@@ -5,7 +5,7 @@
 window.TRIP_DATA = {
   "meta": {
     "title": "Kina 2027",
-    "subtitle": "Beijing → Xi'an → Chengdu → Chongqing → Yunnan → Kunming",
+    "subtitle": "Beijing → Xi'an → Chengdu → Chongqing → Dali → Lijiang → Shangri-La → Kunming",
     "startDate": "2027-06-11",
     "endDate": "2027-07-11",
     "departureIso": "2027-06-11T00:00:00+02:00",
