@@ -224,8 +224,8 @@
       { key: 'food',      name: 'Mat & Dryck',                   descMain: `${foodDay} CNY/dag × ${p.mainDaysInChina} dgr i Kina`, descFriend: `${foodDay} CNY/dag × ${p.friendDaysInChina} dgr i Kina`, descGroup: `${foodDay} CNY/dag × 30 resp. 13 dgr`, color: '#e59a3a', main: foodMain, friend: foodFriend },
       { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      descMain: `${p.mainNights} nätter (${roomMode} vid 3 pers)`, descFriend: `${p.friendNights} nätter (delat 2 twin-rum)`, descGroup: `${p.mainNights} n huvudgrupp / ${p.friendNights} n kompis`, color: '#5b95ae', main: hotelMain, friend: hotelFriend },
       { key: 'pretravel', name: 'Före avresa & Vacciner',        descMain: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring', descFriend: 'Twinrix + Tyfoid, 15-dgr eSIM, apotek, 3C-powerbank, försäkring', descGroup: 'Vaccinationer, eSIM, apotek, 3C-powerbank & försäkring', color: '#8f7ec4', main: preTravelMain, friend: preTravelFriend },
-      { key: 'activities',name: 'Aktiviteter & Guidelines',      descMain: 'Fullpris på alla 26 poster inkl. valfria dagsturer', descFriend: 'Fullpris på kompisens 11 poster (Chongqing–Kunming)', descGroup: 'Fullpris på samtliga aktiviteter inkl. valfria dagsturer', color: '#46b583', main: actMain, friend: actFriend },
-      { key: 'domestic',  name: 'Snabbtåg i Kina (100 % tåg)',   descMain: 'Samtliga 11 tågsträckor inkl. valfria dagsturer (12306)', descFriend: '4 snabbtågssträckor i Yunnan (Chongqing → Kunming)', descGroup: 'Samtliga tågsträckor via Railway12306 (0 % avgift)', color: '#5ca3b0', main: domMain, friend: domFriend },
+      { key: 'activities',name: 'Aktiviteter & utflykter',       descMain: 'Alla 26 aktiviteter inkl. valfria dagsturer', descFriend: 'Kompisens 11 aktiviteter (Chongqing–Kunming)', descGroup: 'Alla aktiviteter inkl. valfria dagsturer', color: '#46b583', main: actMain, friend: actFriend },
+      { key: 'domestic',  name: 'Snabbtåg i Kina',               descMain: 'Alla 11 tågsträckor inkl. dagsturer (12306)', descFriend: '4 tågsträckor i Yunnan (Chongqing → Kunming)', descGroup: 'Alla tågsträckor via Railway12306 (0 % avgift)', color: '#5ca3b0', main: domMain, friend: domFriend },
       { key: 'local',     name: 'Lokal transport (metro/DiDi)',  descMain: `${localDay} CNY/dag × ${p.mainDaysInChina} dgr`, descFriend: `${localDay} CNY/dag × ${p.friendDaysInChina} dgr`, descGroup: `${localDay} CNY/dag × 30 resp. 13 dgr`, color: '#b48d5c', main: localMain, friend: localFriend },
       { key: 'running',   name: 'Tvätt, Diamox & Betalavgifter', descMain: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', descFriend: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', descGroup: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', color: '#8f887d', main: runningBaseMain + payFeeMain, friend: runningBaseFriend + payFeeFriend },
     ].map(c => ({ ...c, group: c.main * nMain + c.friend * nFriend }));
@@ -637,7 +637,7 @@
       if (copyBtn) {
         e.stopPropagation();
         const cn = copyBtn.dataset.copyCn;
-        copyText(cn, `Kopierade ${cn} – klistra in i Amap / DiDi`, copyBtn);
+        copyText(cn, `Kopierade ${cn}`, copyBtn);
         return;
       }
       const card = e.target.closest('[data-open-city]');
@@ -757,7 +757,7 @@
       const dayIdx = Math.min(30, Math.max(0, Math.floor((now - startCn) / 86400000)));
       currentTripDay = dayIdx;
       const dayObj = DATA.days.find(d => d.day === dayIdx);
-      lbl.textContent = 'PÅGÅR NU (KINA-TID)';
+      lbl.textContent = 'PÅGÅR NU';
       document.getElementById('cd-days').textContent = `DAG ${String(dayIdx).padStart(2, '0')}`;
       document.getElementById('cd-days-lbl').textContent = dayObj ? dayObj.hotelCity : 'Kina';
       document.getElementById('cd-hours').textContent = '';
@@ -782,7 +782,7 @@
     document.getElementById('cd-mins-lbl').textContent = 'min';
 
     if (now > endCn) {
-      lbl.textContent = 'RESAN GENOMFÖRD';
+      lbl.textContent = 'RESAN KLAR';
       document.getElementById('cd-days').textContent = '0';
       document.getElementById('cd-hours').textContent = '00';
       document.getElementById('cd-mins').textContent = '00';
@@ -1055,9 +1055,9 @@
 
     const activeObj = view === 'main' ? b.main : (view === 'friend' ? b.friend : b.group);
     const labelMap = {
-      main:   'Huvudgrupp (30 dgr i Kina) – Totalt ALL-IN',
-      friend: 'Kompis (13 dgr i Kina) – Totalt ALL-IN',
-      group:  `Hela gänget (${DATA.params.mainGroupCount} + ${DATA.params.friendCount} pers) – Total budget`,
+      main:   'Huvudgrupp (30 dgr) – Totalt',
+      friend: 'Kompis (13 dgr) – Totalt',
+      group:  `Hela gänget (${DATA.params.mainGroupCount} + ${DATA.params.friendCount} pers) – Totalt`,
     };
     document.getElementById('b-hero-label').textContent = labelMap[view];
     document.getElementById('b-hero-total').textContent = fmtSek(activeObj.total);
@@ -1572,7 +1572,7 @@
     });
     document.getElementById('btn-copy-taxi-cn').addEventListener('click', () => {
       const cur = state.taxiModalItems[state.taxiModalIndex];
-      if (cur) copyText(cur.cn, state.taxiIsPhrase ? `Kopierade: ${cur.cn}` : `Kopierade ${cur.cn} – klistra in i Amap / DiDi`);
+      if (cur) copyText(cur.cn, `Kopierade ${cur.cn}`);
     });
     document.getElementById('guide-phrases-list').addEventListener('click', e => {
       const btn = e.target.closest('[data-phrase-idx]');
@@ -1648,7 +1648,7 @@
       const copyBtn = e.target.closest('[data-copy-cn]');
       if (copyBtn) {
         e.stopPropagation();
-        copyText(copyBtn.dataset.copyCn, `Kopierade ${copyBtn.dataset.copyCn} – klistra in i Amap / DiDi`, copyBtn);
+        copyText(copyBtn.dataset.copyCn, `Kopierade ${copyBtn.dataset.copyCn}`, copyBtn);
         return;
       }
       const taxiBtn = e.target.closest('[data-day-taxi]');

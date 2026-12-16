@@ -9,12 +9,12 @@ window.TRIP_DATA = {
     "startDate": "2027-06-11",
     "endDate": "2027-07-11",
     "departureIso": "2027-06-11T00:00:00+02:00",
-    "sourceFile": "Kina 2027 – Reseplan (Open-jaw)",
+    "sourceFile": "Kina 2027",
     "lastSynced": "2026-12-16",
-    "visaSummary": "Visumfritt upp till 30 dagar för svenska medborgare t.o.m. 31 dec 2028. Ankomst 12 jun ger vistelse 13 jun–11 jul (1 dags marginal).",
-    "groupSummary": "Huvudgrupp: 3 pers, 11 jun–11 jul (30 dgr / 29 nätter). Kompis: 1 pers, ansluter i Chongqing 29 jun (alt. 28 jun) till 11 jul (13 dgr / 12 nätter).",
-    "trainBaggageRule": "Snabbtåg: kom 45–60 min före avgång, fysiskt pass är biljetten, använd manuella pass-spärren (人工通道). Max 20 kg / L+B+H ≤ 130 cm, aerosol/spray ≤ 150 ml, inga syrgasburkar, 3C-powerbank på inrikesflyg.",
-    "chinaMapsTip": "Google Maps funkar för bilder och betyg hemifrån. På plats i Kina: kopiera kinesiska namn direkt in i Amap/DiDi, eller använd Apple Maps på iPhone.",
+    "visaSummary": "Svenskar reser visumfritt i max 30 dagar (t.o.m. 31 dec 2028). Vi landar 12 jun och flyger hem 11 jul – 1 dags marginal.",
+    "groupSummary": "3 pers åker 11 jun–11 jul (29 nätter). 1 kompis hakar på i Chongqing 29 jun–11 jul (12 nätter).",
+    "trainBaggageRule": "Snabbtåg: kom 45–60 min innan, fysiskt pass gäller som biljett via manuella spärren (人工通道). Max 20 kg / L+B+H ≤ 130 cm, spray ≤ 150 ml, inga syrgasburkar, 3C-powerbank på inrikesflyg.",
+    "chinaMapsTip": "Google Maps funkar dåligt på plats. Kör Amap eller Apple Maps i Kina, och klistra in de kinesiska namnen i DiDi.",
     "heroImage": "images/hero.jpg"
   },
   "params": {
@@ -45,7 +45,7 @@ window.TRIP_DATA = {
       "elevation": "43 möh",
       "temp": "28–34 °C",
       "travelers": "Huvudgrupp",
-      "vibe": "Historiska sevärdheter på dagen, hutong-barer och uteliv kring Gulou och Sanlitun på kvällen.",
+      "vibe": "Muren, Förbjudna staden och hutongerna på dagen – barer i Gulou och Sanlitun på kvällen.",
       "mustDo": "Kinesiska muren (Jinshanling) & Förbjudna staden",
       "mustEat": "Pekinganka, dumplings, Jianbing, lamm-hotpot",
       "bars": [
@@ -68,7 +68,7 @@ window.TRIP_DATA = {
       "elevation": "405 möh",
       "temp": "29–35 °C",
       "travelers": "Huvudgrupp",
-      "vibe": "Äldre kejsarstad innanför en 14 km lång stadsmur med streetfood i de muslimska kvarteren.",
+      "vibe": "Gammal kejsarstad innanför stadsmuren, Terrakottaarmén och streetfood i muslimska kvarteren.",
       "mustDo": "Terrakottaarmén",
       "mustEat": "Roujiamo, lammspett, Biang Biang-nudlar",
       "bars": [
@@ -90,7 +90,7 @@ window.TRIP_DATA = {
       "elevation": "500 möh",
       "temp": "26–32 °C",
       "travelers": "Huvudgrupp",
-      "vibe": "Avslappnad storstad med pandor, bra Sichuan-mat, barstråk kring Jiuyanqiao och nära till dagsturer.",
+      "vibe": "Lugnare storstad med pandor, bra Sichuan-mat, barer vid Jiuyanqiao och enkla dagsturer.",
       "mustDo": "Giant Panda Base",
       "mustEat": "Sichuan hotpot, Mapo Tofu, Dan Dan-nudlar",
       "bars": [
@@ -113,7 +113,7 @@ window.TRIP_DATA = {
       "elevation": "250 möh",
       "temp": "29–35 °C",
       "travelers": "Kompis ansluter 29 jun",
-      "vibe": "Kuperad storstad byggd på flera nivåer med neon, hotpot och stort nattliv i Jiu Jie.",
+      "vibe": "Brant storstad i flera nivåer med neon, hotpot och nattliv i Jiu Jie.",
       "mustDo": "Hongyadong & kompisens ankomst",
       "mustEat": "Chongqing hotpot, Xiaomian, Kao Yu (grillad fisk)",
       "bars": [
@@ -135,7 +135,7 @@ window.TRIP_DATA = {
       "elevation": "2 000 möh",
       "temp": "19–25 °C",
       "travelers": "Hela gänget (4 pers)",
-      "vibe": "Lugnare stad vid Erhai-sjön med cykelstråk, svalt klimat och barer längs Renmin Lu.",
+      "vibe": "Skönt tempo vid Erhai-sjön med cykling, svalare luft och barer längs Renmin Lu.",
       "mustDo": "Inga bokningsmåsten",
       "mustEat": "Grillad getost (Rushan), Bai-fiskgryta, Xizhou Baba",
       "bars": [
@@ -156,7 +156,7 @@ window.TRIP_DATA = {
       "elevation": "2 400 möh",
       "temp": "16–23 °C",
       "travelers": "Hela gänget (4 pers)",
-      "vibe": "Gamla stadskvarter vid foten av Jade Dragon Snow Mountain, med lugnare Shuhe precis utanför.",
+      "vibe": "Gamla stan vid foten av Jade Dragon, med lugnare Shuhe precis utanför.",
       "mustDo": "Jade Dragon Snow Mountain (4 680 möh)",
       "mustEat": "Naxi revbensgryta, grillat fläsk (Kao Rou)",
       "bars": [
@@ -177,7 +177,7 @@ window.TRIP_DATA = {
       "elevation": "3 280 möh",
       "temp": "9–20 °C",
       "travelers": "Hela gänget (4 pers)",
-      "vibe": "Tibetansk högplatå med kloster, bergssjöar och svala kvällar.",
+      "vibe": "Tibetansk högplatå på 3 280 m med kloster, bergssjöar och svala kvällar.",
       "mustDo": "Songzanlin-klostret & Pudacuo",
       "mustEat": "Yak-hotpot, tibetansk Momo, smörte",
       "bars": [
@@ -198,7 +198,7 @@ window.TRIP_DATA = {
       "elevation": "1 890 möh",
       "temp": "18–24 °C",
       "travelers": "Hela gänget (4 pers)",
-      "vibe": "Sista natten före hemflyget – park, studentkvarter kring Wenlin Street och Yunnan-mat.",
+      "vibe": "Sista natten före hemflyget – park, pubar på Wenlin Street och Yunnan-mat.",
       "mustDo": "Open-jaw hemflyg KMG → ARN (11 jul)",
       "mustEat": "Yunnan svamp-hotpot, Cross-bridge noodles",
       "bars": [
