@@ -401,14 +401,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .hero-route-btn:hover { color: #ffffff; border-bottom-color: rgba(255, 255, 255, 0.7); }
 .hero-route-sep { opacity: 0.55; font-size: 0.85em; }
-.china-clock {
-  margin-top: 8px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: rgba(244, 242, 236, 0.76);
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
-}
 .hero-meta { color: rgba(244, 242, 236, 0.78); font-size: 0.86rem; max-width: 62ch; }
 
 .countdown-box { text-align: right; padding-bottom: 2px; flex-shrink: 0; }
@@ -1633,21 +1625,6 @@ details[open] > summary .details-chevron { transform: rotate(180deg); color: var
   margin-bottom: 24px;
   border-bottom: 1px solid var(--border);
 }
-.chk-import-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 12px 14px;
-  margin-bottom: 18px;
-  border: 1px solid var(--slate);
-  border-left: 3px solid var(--slate);
-  border-radius: var(--radius-xs);
-  background: var(--slate-soft);
-}
-.chk-import-text { display: flex; flex-direction: column; gap: 2px; font-size: 0.86rem; }
-.chk-import-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 .chk-next-box {
   display: flex;
   align-items: center;

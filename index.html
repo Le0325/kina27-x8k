@@ -88,7 +88,6 @@
               <div class="cd-sep" id="cd-sep-2">:</div>
               <div class="cd-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl" id="cd-mins-lbl">min</span></div>
             </div>
-            <div class="china-clock mono" id="china-clock" aria-live="off">KINA NU · --:--</div>
             <button type="button" class="btn btn-sm hero-today-btn" id="btn-jump-today" hidden>Hoppa till idag →</button>
           </div>
         </div>
@@ -166,14 +165,14 @@
         </aside>
       </div>
 
-      <!-- Höjdprofil 43 m → 4 680 möh -->
-      <section class="card elev-card" aria-label="Höjdprofil för resan">
+      <!-- Höjdprofil 43 m → 3 280 möh (8 städer) -->
+      <section class="card elev-card" aria-label="Höjdprofil för resans 8 städer">
         <div class="elev-head">
           <div>
-            <h2>Höjdprofil • 43 m → 4 680 möh</h2>
-            <p class="muted">Lågland i öster upp till tibetanska högplatån. Klicka på en punkt för att öppna platsen i schemat.</p>
+            <h2>Höjdprofil • 43 m → 3 280 möh</h2>
+            <p class="muted">Resans 8 övernattningsstäder – från låglandet i öster upp till tibetanska högplatån. Klicka på en stad för att öppna schemat.</p>
           </div>
-          <div class="elev-readout mono" id="elev-readout">Topp: Jade Dragon 4 680 möh</div>
+          <div class="elev-readout mono" id="elev-readout">Högst stad: Shangri-La 3 280 möh</div>
         </div>
         <div id="elevation-chart" class="elevation-chart"></div>
       </section>
@@ -195,7 +194,7 @@
       <div class="section-header">
         <div>
           <h1>Schema &amp; Guidelines</h1>
-          <p class="muted"><span class="inline-dot amber"></span><strong>Fast</strong> = tåg &amp; bokade måsten. <span class="inline-dot terra"></span><strong>Släpp</strong> = kräver förbokning (blir grön <strong>Bokat</strong> via Checklista). Övriga dagar är fria förslag.</p>
+          <p class="muted"><span class="inline-dot terra"></span><strong>Förboka</strong> = kräver förbokning (växlar till grön <strong>Bokat</strong>). Övriga dagar är fria förslag eller fasta resdagar.</p>
         </div>
         <div class="toolbar-actions">
           <button class="btn btn-ghost btn-sm" id="btn-expand-all">Öppna alla</button>
@@ -213,7 +212,7 @@
           </div>
           <label class="toggle-chip">
             <input type="checkbox" id="schedule-fixed-only" />
-            <span>Fasta &amp; släpp</span>
+            <span>Förboka &amp; tåg</span>
           </label>
           <select id="schedule-traveler-filter" class="select sm" aria-label="Filtrera på resenärer">
             <option value="all">Alla dagar (0–30)</option>
@@ -402,13 +401,8 @@
           <h1>Checklista &amp; Biljettsläpp</h1>
           <p class="muted">Sparas lokalt i din webbläsare. Tider före 12 jun = svensk tid (CEST), från 12 jun = kinesisk tid (CN).</p>
         </div>
-        <div class="toolbar-actions">
-          <button class="btn btn-ghost btn-sm" id="btn-share-checklist" title="Kopiera en länk med din nuvarande checklista till gänget">Dela status</button>
-          <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
-        </div>
+        <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
       </div>
-
-      <div id="chk-import-banner" class="chk-import-banner" hidden></div>
 
       <div class="progress-strip">
         <div class="progress-card-top">
