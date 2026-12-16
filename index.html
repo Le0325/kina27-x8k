@@ -235,15 +235,19 @@
 
     <!-- ==================== 3. BUDGET ==================== -->
     <section id="tab-budget" class="tab-panel" aria-label="Budget och priser">
-      <div class="section-header">
-        <div>
-          <h1>Budget</h1>
-          <p class="muted">Räknat på kurs 1,60, 10 % buffert och fullpris på alla aktiviteter och dagsturer.</p>
-        </div>
-        <div class="segmented" id="budget-view-toggle" role="tablist" aria-label="Välj vems budget">
-          <button class="seg-btn active" data-bview="main">Huvudgrupp (30 dgr)</button>
-          <button class="seg-btn" data-bview="friend">Kompis (13 dgr)</button>
-          <button class="seg-btn" data-bview="group">Hela gänget</button>
+      <div class="tab-hero-banner">
+        <img class="tab-hero-img" src="images/chongqing.jpg" alt="Chongqing på kvällen" loading="lazy" style="object-position:center 55%" />
+        <div class="tab-hero-scrim" aria-hidden="true"></div>
+        <div class="tab-hero-inner">
+          <div>
+            <h1>Budget</h1>
+            <p class="tab-hero-sub">Räknat på kurs 1,60, 10 % buffert och fullpris på alla aktiviteter och dagsturer.</p>
+          </div>
+          <div class="segmented" id="budget-view-toggle" role="tablist" aria-label="Välj vems budget">
+            <button class="seg-btn active" data-bview="main">Huvudgrupp (30 dgr)</button>
+            <button class="seg-btn" data-bview="friend">Kompis (13 dgr)</button>
+            <button class="seg-btn" data-bview="group">Hela gänget</button>
+          </div>
         </div>
       </div>
 
@@ -396,12 +400,16 @@
 
     <!-- ==================== 4. CHECKLISTA (ÖPPEN REDAKTIONELL LISTA) ==================== -->
     <section id="tab-checklista" class="tab-panel" aria-label="Checklista och bokningar">
-      <div class="section-header">
-        <div>
-          <h1>Checklista</h1>
-          <p class="muted">Sparas lokalt på din enhet. Tider före 12 jun är svensk tid, från 12 jun kinesisk tid.</p>
+      <div class="tab-hero-banner">
+        <img class="tab-hero-img" src="images/banner-train.jpg" alt="Kinesiskt snabbtåg (Fuxing)" loading="lazy" style="object-position:center 52%" />
+        <div class="tab-hero-scrim" aria-hidden="true"></div>
+        <div class="tab-hero-inner">
+          <div>
+            <h1>Checklista</h1>
+            <p class="tab-hero-sub">Sparas lokalt på din enhet. Tider före 12 jun är svensk tid, från 12 jun kinesisk tid.</p>
+          </div>
+          <button class="btn btn-sm tab-hero-btn" id="btn-reset-checklist">Återställ</button>
         </div>
-        <button class="btn btn-ghost btn-sm" id="btn-reset-checklist">Återställ</button>
       </div>
 
       <div class="progress-strip">
@@ -533,6 +541,22 @@
         <h3>Fraser på kinesiska <span class="muted small">(tryck för stor text)</span></h3>
         <div id="guide-phrases-list" class="phrases-grid"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: FULLSKÄRMS-LIGHTBOX FÖR FOTON -->
+  <div id="modal-lightbox" class="modal-backdrop lightbox-backdrop" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <div class="lightbox-frame">
+      <div class="lightbox-top">
+        <span class="lightbox-counter mono" id="lightbox-counter">1 / 1</span>
+        <button class="modal-close lightbox-close" data-close-modal aria-label="Stäng bild">✕</button>
+      </div>
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-nav prev" id="lightbox-prev" aria-label="Föregående bild">‹</button>
+        <img id="lightbox-img" class="lightbox-img" src="" alt="" />
+        <button type="button" class="lightbox-nav next" id="lightbox-next" aria-label="Nästa bild">›</button>
+      </div>
+      <div class="lightbox-caption" id="lightbox-caption"></div>
     </div>
   </div>
 

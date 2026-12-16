@@ -54,7 +54,12 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Beijing%2C+China",
       "image": "images/beijing.jpg",
-      "imagePos": "center 36%"
+      "imagePos": "center 36%",
+      "gallery": [
+        { "src": "images/beijing.jpg",   "caption": "Förbjudna staden i solnedgång", "pos": "center 36%" },
+        { "src": "images/beijing-2.jpg", "caption": "Himmelens tempel", "pos": "center 35%" },
+        { "src": "images/beijing-3.jpg", "caption": "Shichahai & hutongerna", "pos": "center 50%" }
+      ]
     },
     {
       "id": "xian",
@@ -76,7 +81,12 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Xi%27an%2C+Shaanxi%2C+China",
       "image": "images/xian.jpg",
-      "imagePos": "center 24%"
+      "imagePos": "center 24%",
+      "gallery": [
+        { "src": "images/xian.jpg",            "caption": "Klocktornet i Xi'an", "pos": "center 24%" },
+        { "src": "images/xian-terracotta.jpg", "caption": "Terrakottaarmén", "pos": "center 45%" },
+        { "src": "images/xian-wall.jpg",       "caption": "Big Wild Goose Pagoda på kvällen", "pos": "center 55%" }
+      ]
     },
     {
       "id": "chengdu",
@@ -99,7 +109,12 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chengdu%2C+Sichuan%2C+China",
       "image": "images/chengdu.jpg",
-      "imagePos": "center 52%"
+      "imagePos": "center 52%",
+      "gallery": [
+        { "src": "images/chengdu.jpg",        "caption": "Anshun-bron & Jiuyanqiao", "pos": "center 52%" },
+        { "src": "images/chengdu-panda.jpg",  "caption": "Giant Panda Base", "pos": "center 48%" },
+        { "src": "images/chengdu-leshan.jpg", "caption": "Leshan Giant Buddha", "pos": "center 35%" }
+      ]
     },
     {
       "id": "chongqing",
@@ -120,8 +135,13 @@ window.TRIP_DATA = {
         { "name": "Hongyadong", "cn": "洪崖洞" }
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chongqing%2C+China",
-      "image": "images/chongqing.jpg",
-      "imagePos": "center 58%"
+      "image": "images/chongqing-hongyadong.jpg",
+      "imagePos": "center 45%",
+      "gallery": [
+        { "src": "images/chongqing-hongyadong.jpg", "caption": "Hongyadong på kvällen", "pos": "center 45%" },
+        { "src": "images/chongqing.jpg",            "caption": "Chongqing skyline", "pos": "center 58%" },
+        { "src": "images/chongqing-liziba.jpg",     "caption": "Liziba – tåget genom huset", "pos": "center 55%" }
+      ]
     },
     {
       "id": "dali",
@@ -142,7 +162,12 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dali+Old+Town%2C+Yunnan%2C+China",
       "image": "images/dali.jpg",
-      "imagePos": "center 18%"
+      "imagePos": "center 18%",
+      "gallery": [
+        { "src": "images/dali.jpg",         "caption": "De Tre Pagoderna", "pos": "center 18%" },
+        { "src": "images/dali-erhai.jpg",   "caption": "Erhai-sjön", "pos": "center 55%" },
+        { "src": "images/dali-oldtown.jpg", "caption": "Dali Old Town – Södra porten", "pos": "center 42%" }
+      ]
     },
     {
       "id": "lijiang",
@@ -163,7 +188,12 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lijiang+Old+Town%2C+Yunnan%2C+China",
       "image": "images/lijiang.jpg",
-      "imagePos": "center 68%"
+      "imagePos": "center 68%",
+      "gallery": [
+        { "src": "images/lijiang.jpg",             "caption": "Blue Moon Valley & Jade Dragon", "pos": "center 68%" },
+        { "src": "images/lijiang-blackdragon.jpg", "caption": "Black Dragon Pool", "pos": "center 42%" },
+        { "src": "images/lijiang-oldtown.jpg",     "caption": "Lijiang Old Town", "pos": "center 50%" }
+      ]
     },
     {
       "id": "shangrila",
@@ -184,7 +214,12 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Shangri-La%2C+Yunnan%2C+China",
       "image": "images/shangrila.jpg",
-      "imagePos": "center 55%"
+      "imagePos": "center 55%",
+      "gallery": [
+        { "src": "images/shangrila.jpg",          "caption": "Songzanlin-klostret", "pos": "center 55%" },
+        { "src": "images/shangrila-dukezong.jpg", "caption": "Dukezong Old Town & Guishan", "pos": "center 48%" },
+        { "src": "images/shangrila-pudacuo.jpg",  "caption": "Pudacuo National Park", "pos": "center 60%" }
+      ]
     },
     {
       "id": "kunming",
@@ -205,12 +240,18 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kunming%2C+Yunnan%2C+China",
       "image": "images/kunming.jpg",
-      "imagePos": "center 62%"
+      "imagePos": "center 58%",
+      "gallery": [
+        { "src": "images/kunming.jpg",       "caption": "Green Lake Park (Cuihu)", "pos": "center 58%" },
+        { "src": "images/kunming-night.jpg", "caption": "Kunming skyline", "pos": "center 45%" },
+        { "src": "images/kunming-2.jpg",     "caption": "Dianchi-sjön & Western Hills", "pos": "center 55%" }
+      ]
     }
   ],
   "waypoints": [
     {
       "id": "jinshanling",
+      "photo": "images/hero.jpg",
       "name": "Kinesiska muren (Jinshanling)",
       "cn": "金山岭长城",
       "cityId": "beijing",
@@ -225,6 +266,7 @@ window.TRIP_DATA = {
     },
     {
       "id": "terracotta",
+      "photo": "images/xian-terracotta.jpg",
       "name": "Terrakottaarmén",
       "cn": "秦始皇帝陵博物院",
       "cityId": "xian",
@@ -239,6 +281,7 @@ window.TRIP_DATA = {
     },
     {
       "id": "leshan",
+      "photo": "images/chengdu-leshan.jpg",
       "name": "Leshan Giant Buddha",
       "cn": "乐山大佛",
       "cityId": "chengdu",
@@ -253,6 +296,7 @@ window.TRIP_DATA = {
     },
     {
       "id": "dazu",
+      "photo": "images/dazu.jpg",
       "name": "Dazu Rock Carvings",
       "cn": "大足石刻",
       "cityId": "chongqing",
@@ -267,6 +311,7 @@ window.TRIP_DATA = {
     },
     {
       "id": "jadedragon",
+      "photo": "images/lijiang.jpg",
       "name": "Jade Dragon Snow Mountain",
       "cn": "玉龙雪山",
       "cityId": "lijiang",
@@ -281,6 +326,7 @@ window.TRIP_DATA = {
     },
     {
       "id": "pudacuo",
+      "photo": "images/shangrila-pudacuo.jpg",
       "name": "Pudacuo National Park",
       "cn": "普达措国家公园",
       "cityId": "shangrila",
@@ -450,6 +496,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 2,
+      "photo": {"src":"images/beijing-3.jpg","caption":"Shichahai & hutongerna i Beijing","pos":"center 50%"},
       "date": "2027-06-13",
       "weekday": "Sön",
       "title": "Hutonger, Lamatemplet & barer",
@@ -471,6 +518,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 3,
+      "photo": {"src":"images/hero.jpg","caption":"Kinesiska muren vid Jinshanling","pos":"center 45%"},
       "date": "2027-06-14",
       "weekday": "Mån",
       "title": "Kinesiska muren (Jinshanling)",
@@ -491,6 +539,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 4,
+      "photo": {"src":"images/beijing.jpg","caption":"Förbjudna staden i solnedgång","pos":"center 36%"},
       "date": "2027-06-15",
       "weekday": "Tis",
       "title": "Förbjudna staden & Jingshan",
@@ -512,6 +561,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 5,
+      "photo": {"src":"images/beijing-2.jpg","caption":"Himmelens tempel, Beijing","pos":"center 32%"},
       "date": "2027-06-16",
       "weekday": "Ons",
       "title": "Fri dag / Tempel & parker",
@@ -555,6 +605,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 7,
+      "photo": {"src":"images/xian-terracotta.jpg","caption":"Terrakottaarmén, Xi'an","pos":"center 45%"},
       "date": "2027-06-18",
       "weekday": "Fre",
       "title": "Terrakottaarmén",
@@ -576,6 +627,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 8,
+      "photo": {"src":"images/xian-wall.jpg","caption":"Big Wild Goose Pagoda på kvällen","pos":"center 52%"},
       "date": "2027-06-19",
       "weekday": "Lör",
       "title": "Stadsmuren & fri lördag",
@@ -618,6 +670,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 10,
+      "photo": {"src":"images/chengdu-panda.jpg","caption":"Giant Panda Base, Chengdu","pos":"center 48%"},
       "date": "2027-06-21",
       "weekday": "Mån",
       "title": "Giant Panda Base",
@@ -640,6 +693,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 11,
+      "photo": {"src":"images/sanxingdui.jpg","caption":"Bronsmask på Sanxingdui Museum","pos":"center 45%"},
       "date": "2027-06-22",
       "weekday": "Tis",
       "title": "Valfri: Sanxingdui Museum",
@@ -679,6 +733,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 13,
+      "photo": {"src":"images/chengdu-leshan.jpg","caption":"Leshan Giant Buddha (71 m)","pos":"center 32%"},
       "date": "2027-06-24",
       "weekday": "Tor",
       "title": "Valfri: Leshan Giant Buddha",
@@ -697,6 +752,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 14,
+      "photo": {"src":"images/dujiangyan.jpg","caption":"Dujiangyan bevattningssystem","pos":"center 48%"},
       "date": "2027-06-25",
       "weekday": "Fre",
       "title": "Valfri: Dujiangyan",
@@ -715,6 +771,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 15,
+      "photo": {"src":"images/chongqing-hongyadong.jpg","caption":"Hongyadong på kvällen, Chongqing","pos":"center 45%"},
       "date": "2027-06-26",
       "weekday": "Lör",
       "title": "Chengdu → Chongqing",
@@ -739,6 +796,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 16,
+      "photo": {"src":"images/chongqing-liziba.jpg","caption":"Liziba Monorail – tåget genom huset","pos":"center 55%"},
       "date": "2027-06-27",
       "weekday": "Sön",
       "title": "Chongqing – stadsklassiker",
@@ -759,6 +817,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 17,
+      "photo": {"src":"images/dazu.jpg","caption":"Dazu Rock Carvings (UNESCO)","pos":"center 48%"},
       "date": "2027-06-28",
       "weekday": "Mån",
       "title": "Valfri: Dazu Rock Carvings",
@@ -797,6 +856,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 19,
+      "photo": {"src":"images/dali-oldtown.jpg","caption":"Dali Old Town – Södra porten","pos":"center 42%"},
       "date": "2027-06-30",
       "weekday": "Ons",
       "title": "Chongqing → Dali",
@@ -821,6 +881,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 20,
+      "photo": {"src":"images/dali-erhai.jpg","caption":"Cykelstråket längs Erhai-sjön","pos":"center 55%"},
       "date": "2027-07-01",
       "weekday": "Tor",
       "title": "Erhai-sjön med cykel",
@@ -840,6 +901,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 21,
+      "photo": {"src":"images/dali.jpg","caption":"De Tre Pagoderna i Dali","pos":"center 22%"},
       "date": "2027-07-02",
       "weekday": "Fre",
       "title": "Tre Pagoderna & Cangshan",
@@ -877,6 +939,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 23,
+      "photo": {"src":"images/lijiang-blackdragon.jpg","caption":"Black Dragon Pool & Jade Dragon","pos":"center 42%"},
       "date": "2027-07-04",
       "weekday": "Sön",
       "title": "Dali → Lijiang",
@@ -901,6 +964,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 24,
+      "photo": {"src":"images/lijiang.jpg","caption":"Blue Moon Valley & Jade Dragon (4 680 möh)","pos":"center 65%"},
       "date": "2027-07-05",
       "weekday": "Mån",
       "title": "Jade Dragon Snow Mountain",
@@ -922,6 +986,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 25,
+      "photo": {"src":"images/lijiang-oldtown.jpg","caption":"Lijiang Old Town","pos":"center 50%"},
       "date": "2027-07-06",
       "weekday": "Tis",
       "title": "Fri dag, Shuhe & väder-backup",
@@ -940,6 +1005,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 26,
+      "photo": {"src":"images/shangrila-dukezong.jpg","caption":"Dukezong Old Town & Guishan-templet","pos":"center 48%"},
       "date": "2027-07-07",
       "weekday": "Ons",
       "title": "Lijiang → Shangri-La",
@@ -964,6 +1030,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 27,
+      "photo": {"src":"images/shangrila.jpg","caption":"Songzanlin-klostret, Shangri-La","pos":"center 52%"},
       "date": "2027-07-08",
       "weekday": "Tor",
       "title": "Songzanlin & Napa Lake",
@@ -983,6 +1050,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 28,
+      "photo": {"src":"images/shangrila-pudacuo.jpg","caption":"Pudacuo National Park (3 800 möh)","pos":"center 58%"},
       "date": "2027-07-09",
       "weekday": "Fre",
       "title": "Valfri: Pudacuo National Park",
@@ -1003,6 +1071,7 @@ window.TRIP_DATA = {
     },
     {
       "day": 29,
+      "photo": {"src":"images/kunming.jpg","caption":"Green Lake Park (Cuihu), Kunming","pos":"center 58%"},
       "date": "2027-07-10",
       "weekday": "Lör",
       "title": "Shangri-La → Kunming",

@@ -1,8 +1,8 @@
 // ============================================================================
-// KINA 2027 – OFFLINE SERVICE WORKER (v18)
+// KINA 2027 – OFFLINE SERVICE WORKER (v19)
 // ============================================================================
 
-const CACHE_NAME = 'kina2027-pwa-v18b';
+const CACHE_NAME = 'kina2027-pwa-v19';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -20,13 +20,33 @@ const CORE_ASSETS = [
   './vendor/leaflet/images/layers-2x.png',
   './images/hero.jpg',
   './images/beijing.jpg',
+  './images/beijing-2.jpg',
+  './images/beijing-3.jpg',
   './images/xian.jpg',
+  './images/xian-terracotta.jpg',
+  './images/xian-wall.jpg',
   './images/chengdu.jpg',
+  './images/chengdu-panda.jpg',
+  './images/chengdu-leshan.jpg',
+  './images/sanxingdui.jpg',
+  './images/dujiangyan.jpg',
   './images/chongqing.jpg',
+  './images/chongqing-hongyadong.jpg',
+  './images/chongqing-liziba.jpg',
+  './images/dazu.jpg',
   './images/dali.jpg',
+  './images/dali-erhai.jpg',
+  './images/dali-oldtown.jpg',
   './images/lijiang.jpg',
+  './images/lijiang-blackdragon.jpg',
+  './images/lijiang-oldtown.jpg',
   './images/shangrila.jpg',
+  './images/shangrila-dukezong.jpg',
+  './images/shangrila-pudacuo.jpg',
   './images/kunming.jpg',
+  './images/kunming-2.jpg',
+  './images/kunming-night.jpg',
+  './images/banner-train.jpg',
 ];
 
 self.addEventListener('install', event => {

@@ -19,6 +19,7 @@
     car: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>',
     train: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2"/><path d="M4 11h16"/><path d="M12 3v8"/><path d="m8 19-2 3"/><path d="m18 22-2-3"/><path d="M8 15h.01"/><path d="M16 15h.01"/></svg>',
     chevronDown: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
+    expand: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
   };
 
   const STORAGE_KEYS = {
@@ -64,6 +65,9 @@
     taxiIsPhrase: false,
     taxiFromGuide: false,
     cityViewClosed: {},
+    cityPhotoIdx: {},
+    lightboxItems: [],
+    lightboxIdx: 0,
   };
 
   let leafletMap = null;
@@ -578,15 +582,29 @@
     });
 
     const gridEl = document.getElementById('city-guides-grid');
-    gridEl.innerHTML = DATA.cities.map((c, idx) => `
-      <article class="city-guide-card" data-open-city="${esc(c.name)}">
-        <div class="cg-media">
-          ${c.image ? `<img class="cg-img" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" style="object-position:${esc(c.imagePos || 'center')}" />` : ''}
+    gridEl.innerHTML = DATA.cities.map((c, idx) => {
+      const gal = (c.gallery && c.gallery.length) ? c.gallery : [{ src: c.image, caption: c.name, pos: c.imagePos || 'center' }];
+      const first = gal[0];
+      const hasMulti = gal.length > 1;
+      return `
+      <article class="city-guide-card" data-open-city="${esc(c.name)}" data-city-id="${esc(c.id)}">
+        <div class="cg-media" data-open-city-gallery="${esc(c.id)}">
+          ${first.src ? `<img class="cg-img" src="${esc(first.src)}" alt="${esc(first.caption || c.name)}" loading="lazy" style="object-position:${esc(first.pos || 'center')}" />` : ''}
           <div class="cg-media-scrim" aria-hidden="true"></div>
           <div class="cg-media-top">
             <span class="cg-num">${String(idx + 1).padStart(2, '0')}</span>
-            <span class="cg-media-tag mono">${esc(c.dates)} • ${c.nights} N</span>
+            <div class="cg-media-top-r">
+              <span class="cg-media-tag mono">${esc(c.dates)} • ${c.nights} N</span>
+              <button type="button" class="cg-expand-btn" data-open-city-gallery="${esc(c.id)}" title="Visa bilder i helskärm" aria-label="Visa bilder för ${esc(c.name)} i helskärm">${SVG.expand}</button>
+            </div>
           </div>
+          ${hasMulti ? `
+            <button type="button" class="cg-gal-nav prev" data-gal-dir="-1" data-gal-city="${esc(c.id)}" aria-label="Föregående bild för ${esc(c.name)}">‹</button>
+            <button type="button" class="cg-gal-nav next" data-gal-dir="1" data-gal-city="${esc(c.id)}" aria-label="Nästa bild för ${esc(c.name)}">›</button>
+            <div class="cg-gal-dots" role="tablist" aria-label="Bilder för ${esc(c.name)}">
+              ${gal.map((g, gi) => `<button type="button" class="cg-gal-dot ${gi === 0 ? 'active' : ''}" data-gal-idx="${gi}" data-gal-city="${esc(c.id)}" aria-label="Bild ${gi + 1}: ${esc(g.caption || c.name)}"></button>`).join('')}
+            </div>
+          ` : ''}
           <div class="cg-media-bottom">
             <h3 class="cg-name">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h3>
             <span class="cg-temp mono">${esc(c.temp)} • ${esc(c.elevation)}</span>
@@ -613,20 +631,51 @@
           </div>
         </div>
       </article>
-    `).join('');
+    `;
+    }).join('');
+
+    function setCityCardPhoto(cityId, nextIdx) {
+      const city = DATA.cities.find(c => c.id === cityId);
+      if (!city || !city.gallery || !city.gallery.length) return;
+      const len = city.gallery.length;
+      const idx = ((nextIdx % len) + len) % len;
+      state.cityPhotoIdx[cityId] = idx;
+      const card = gridEl.querySelector(`.city-guide-card[data-city-id="${cityId}"]`);
+      if (!card) return;
+      const img = card.querySelector('.cg-img');
+      const item = city.gallery[idx];
+      if (img && item) {
+        img.src = item.src;
+        img.alt = item.caption || city.name;
+        img.style.objectPosition = item.pos || 'center';
+      }
+      card.querySelectorAll('.cg-gal-dot').forEach((d, di) => d.classList.toggle('active', di === idx));
+    }
 
     gridEl.addEventListener('click', e => {
-      const toggleChk = e.target.closest('[data-toggle-chk]');
-      if (toggleChk) {
+      const galDir = e.target.closest('[data-gal-dir]');
+      if (galDir) {
         e.stopPropagation();
-        const id = toggleChk.dataset.toggleChk;
-        const nextVal = !state.checklistDone[id];
-        state.checklistDone[id] = nextVal;
-        saveJson(STORAGE_KEYS.checklist, state.checklistDone);
-        renderChecklist();
-        renderSchedule();
-        const item = DATA.checklist.find(c => c.id === id);
-        if (item) showToast(nextVal ? `Bokat: ${item.task}` : `Avbockad: ${item.task}`);
+        const cid = galDir.dataset.galCity;
+        const cur = state.cityPhotoIdx[cid] || 0;
+        setCityCardPhoto(cid, cur + parseInt(galDir.dataset.galDir, 10));
+        return;
+      }
+      const galDot = e.target.closest('[data-gal-idx]');
+      if (galDot) {
+        e.stopPropagation();
+        setCityCardPhoto(galDot.dataset.galCity, parseInt(galDot.dataset.galIdx, 10));
+        return;
+      }
+      const openGal = e.target.closest('[data-open-city-gallery]');
+      if (openGal) {
+        e.stopPropagation();
+        const cid = openGal.dataset.openCityGallery;
+        const city = DATA.cities.find(c => c.id === cid);
+        if (city) {
+          const gal = (city.gallery && city.gallery.length) ? city.gallery : [{ src: city.image, caption: city.name }];
+          openLightbox(gal.map(g => ({ src: g.src, caption: `${city.name} – ${g.caption || city.name}` })), state.cityPhotoIdx[cid] || 0);
+        }
         return;
       }
       const copyBtn = e.target.closest('[data-copy-cn]');
@@ -689,8 +738,12 @@
     (DATA.waypoints || []).forEach(wp => {
       const wpIcon = L.divIcon({ className: '', html: '<div class="waypoint-marker"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
       const elevBit = wp.elevationM ? ` • ${wp.elevationM.toLocaleString('sv-SE')} möh` : '';
+      const wpImgHtml = wp.photo
+        ? `<img class="wp-popup-img" src="${esc(wp.photo)}" alt="${esc(wp.name)}" />`
+        : '';
       const wpPopup = `
-        <div style="font-family:system-ui,sans-serif;min-width:190px;color:var(--text)">
+        <div style="font-family:system-ui,sans-serif;min-width:205px;color:var(--text)">
+          ${wpImgHtml}
           <div style="font-weight:700;font-size:13.5px;margin-bottom:2px">◆ ${esc(wp.name)} <span style="color:var(--text-muted);font-weight:500">${esc(wp.cn)}</span></div>
           <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px">${esc(wp.date)}${elevBit} • ${esc(wp.note)}</div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
@@ -1001,6 +1054,16 @@
             ${isTransit ? renderTransitStrip(d.transit) : ''}
 
             <div class="day-body">
+              ${d.photo ? `
+                <button type="button" class="day-photo-card" data-open-day-photo="${d.day}" aria-label="Visa bild: ${esc(d.photo.caption)}">
+                  <img class="day-photo-img" src="${esc(d.photo.src)}" alt="${esc(d.photo.caption)}" loading="lazy" style="object-position:${esc(d.photo.pos || 'center')}" />
+                  <span class="day-photo-scrim" aria-hidden="true"></span>
+                  <span class="day-photo-cap">
+                    <span>${esc(d.photo.caption)}</span>
+                    <span class="day-photo-ico" aria-hidden="true">${SVG.expand}</span>
+                  </span>
+                </button>
+              ` : ''}
               <div class="day-detail-grid ${(hasPractical || bookingActionsHtml) ? '' : 'single-col'}">
                 <div>
                   <div class="day-section-lbl">${isFixed ? 'Program' : 'Förslag'}</div>
@@ -1403,6 +1466,37 @@
     document.getElementById('taxi-modal-pinyin').textContent = cur.pinyin || '';
   }
 
+  function openLightbox(items, startIdx = 0) {
+    if (!items || items.length === 0) return;
+    state.lightboxItems = items;
+    state.lightboxIdx = Math.max(0, Math.min(items.length - 1, startIdx));
+    renderLightbox();
+    openModal('modal-lightbox');
+  }
+
+  function stepLightbox(delta) {
+    const len = state.lightboxItems.length;
+    if (len <= 1) return;
+    state.lightboxIdx = ((state.lightboxIdx + delta) % len + len) % len;
+    renderLightbox();
+  }
+
+  function renderLightbox() {
+    const items = state.lightboxItems;
+    const cur = items[state.lightboxIdx] || items[0];
+    if (!cur) return;
+    const img = document.getElementById('lightbox-img');
+    const cap = document.getElementById('lightbox-caption');
+    const cnt = document.getElementById('lightbox-counter');
+    const prevBtn = document.getElementById('lightbox-prev');
+    const nextBtn = document.getElementById('lightbox-next');
+    if (img) { img.src = cur.src; img.alt = cur.caption || ''; }
+    if (cap) cap.textContent = cur.caption || '';
+    if (cnt) cnt.textContent = `${state.lightboxIdx + 1} / ${items.length}`;
+    if (prevBtn) prevBtn.hidden = items.length <= 1;
+    if (nextBtn) nextBtn.hidden = items.length <= 1;
+  }
+
   function updateFxFromCny(cnyVal) {
     const fx = state.sim.exchangeRate;
     const sekInput = document.getElementById('fx-sek-input');
@@ -1548,6 +1642,11 @@
         }
         return;
       }
+      const lbModal = document.getElementById('modal-lightbox');
+      if (lbModal && !lbModal.hidden && state.lightboxItems.length > 1) {
+        if (e.key === 'ArrowRight') { stepLightbox(1); return; }
+        if (e.key === 'ArrowLeft')  { stepLightbox(-1); return; }
+      }
       const taxiModal = document.getElementById('modal-taxi');
       if (taxiModal && !taxiModal.hidden && state.taxiModalItems.length > 1) {
         if (e.key === 'ArrowRight') {
@@ -1559,6 +1658,20 @@
         }
       }
     });
+
+    const lbPrev = document.getElementById('lightbox-prev');
+    const lbNext = document.getElementById('lightbox-next');
+    if (lbPrev) lbPrev.addEventListener('click', () => stepLightbox(-1));
+    if (lbNext) lbNext.addEventListener('click', () => stepLightbox(1));
+    const lbEl = document.getElementById('modal-lightbox');
+    if (lbEl) {
+      let touchX = 0;
+      lbEl.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+      lbEl.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - touchX;
+        if (Math.abs(dx) > 45) stepLightbox(dx < 0 ? 1 : -1);
+      }, { passive: true });
+    }
 
     document.getElementById('taxi-card-switcher').addEventListener('click', e => {
       const btn = e.target.closest('[data-taxi-idx]');
@@ -1626,6 +1739,21 @@
         document.getElementById('schedule-traveler-filter').value = 'all';
         document.getElementById('schedule-fixed-only').checked = false;
         renderSchedule();
+        return;
+      }
+      const dayPhotoBtn = e.target.closest('[data-open-day-photo]');
+      if (dayPhotoBtn) {
+        e.stopPropagation();
+        const dayNum = parseInt(dayPhotoBtn.dataset.openDayPhoto, 10);
+        const dayObj = DATA.days.find(d => d.day === dayNum);
+        if (dayObj && dayObj.photo) {
+          const cityDays = DATA.days.filter(d => d.cityId === dayObj.cityId && d.photo);
+          const startIdx = Math.max(0, cityDays.findIndex(d => d.day === dayNum));
+          openLightbox(cityDays.map(d => ({
+            src: d.photo.src,
+            caption: `Dag ${d.day} · ${d.photo.caption}`,
+          })), startIdx);
+        }
         return;
       }
       const toggleChk = e.target.closest('[data-toggle-chk]');
