@@ -470,21 +470,21 @@
         ${coords.map((c, idx) => `
           <g class="elev-node" data-elev-city="${esc(c.id)}" tabindex="0" role="button" aria-label="${esc(c.label)}, ${c.elev.toLocaleString('sv-SE')} meter över havet, ${esc(c.temp)}">
             <rect x="${(c.x - 30).toFixed(1)}" y="${baseY - 40}" width="60" height="86" fill="transparent" />
-            <line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${baseY}" class="elev-drop" />
-            <circle cx="${c.x}" cy="${c.y}" r="14" fill="transparent" />
-            <circle cx="${c.x}" cy="${c.y}" r="5" class="elev-dot" />
-            <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" class="elev-val">${c.elev.toLocaleString('sv-SE')} m</text>
-            <text x="${c.x}" y="${baseY + 18}" text-anchor="middle" class="elev-city">${esc(c.label)}</text>
-            <text x="${c.x}" y="${baseY + 32}" text-anchor="middle" class="elev-temp">${esc(c.temp)}</text>
+            <circle cx="${c.x}" cy="${c.y}" r="16" fill="transparent" />
+            <line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${baseY}" class="elev-drop" pointer-events="none" />
+            <circle cx="${c.x}" cy="${c.y}" r="5" class="elev-dot" pointer-events="none" />
+            <text x="${c.x}" y="${c.y - 10}" text-anchor="middle" class="elev-val" pointer-events="none">${c.elev.toLocaleString('sv-SE')} m</text>
+            <text x="${c.x}" y="${baseY + 18}" text-anchor="middle" class="elev-city" pointer-events="none">${esc(c.label)}</text>
+            <text x="${c.x}" y="${baseY + 32}" text-anchor="middle" class="elev-temp" pointer-events="none">${esc(c.temp)}</text>
           </g>
         `).join('')}
 
         ${waypoints.map(wp => `
           <g class="elev-wp" data-elev-wp="${esc(wp.id)}" tabindex="0" role="button" aria-label="Utflykt: ${esc(wp.name)}, ${wp.elevationM.toLocaleString('sv-SE')} meter över havet, ${esc(wp.date)}">
-            <line x1="${wp.hostX}" y1="${wp.hostY}" x2="${wp.x}" y2="${wp.y}" class="elev-wp-link" />
-            <circle cx="${wp.x}" cy="${wp.y}" r="16" fill="transparent" />
-            <polygon points="${wp.x},${(wp.y - 5.8).toFixed(1)} ${(wp.x + 5.8).toFixed(1)},${wp.y} ${wp.x},${(wp.y + 5.8).toFixed(1)} ${(wp.x - 5.8).toFixed(1)},${wp.y}" class="elev-diamond" />
-            ${wp.showPeakLabel ? `<text x="${wp.x}" y="${wp.y - 10}" text-anchor="middle" class="elev-wp-lbl">${esc(wp.id === 'jadedragon' ? 'Jade Dragon 4 680 m' : 'Pudacuo 3 800 m')}</text>` : ''}
+            <line x1="${wp.hostX}" y1="${wp.hostY}" x2="${wp.x}" y2="${wp.y}" class="elev-wp-link" pointer-events="none" />
+            <circle cx="${wp.x}" cy="${wp.y}" r="18" fill="transparent" />
+            <polygon points="${wp.x},${(wp.y - 5.8).toFixed(1)} ${(wp.x + 5.8).toFixed(1)},${wp.y} ${wp.x},${(wp.y + 5.8).toFixed(1)} ${(wp.x - 5.8).toFixed(1)},${wp.y}" class="elev-diamond" pointer-events="none" />
+            ${wp.showPeakLabel ? `<text x="${wp.x}" y="${wp.y - 10}" text-anchor="middle" class="elev-wp-lbl" pointer-events="none">${esc(wp.id === 'jadedragon' ? 'Jade Dragon 4 680 m' : 'Pudacuo 3 800 m')}</text>` : ''}
           </g>
         `).join('')}
       </svg>

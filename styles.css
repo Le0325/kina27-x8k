@@ -516,36 +516,41 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .elev-card { margin-top: 16px; padding: 18px 20px 14px; }
 .elev-head {
   display: flex;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 10px;
 }
 .elev-head h2 { margin-bottom: 2px; }
-.elev-readout-wrap {
+.elev-legend { margin: 0; }
+.elev-status-bar {
   display: flex;
   align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  height: 36px;
+  margin-bottom: 8px;
 }
 .elev-readout {
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--terra);
-  padding: 4px 9px;
+  padding: 5px 10px;
   border: 1px solid var(--terra-border);
   background: var(--terra-soft);
   border-radius: var(--radius-xs);
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 .elev-readout.is-wp {
   color: var(--amber);
   border-color: var(--amber-border);
   background: var(--amber-soft);
 }
-.elev-schema-btn { white-space: nowrap; }
-.elev-legend { margin: 0 0 8px 0; }
+.elev-schema-btn { white-space: nowrap; flex-shrink: 0; }
 .elevation-chart {
   width: 100%;
   overflow-x: auto;

@@ -172,14 +172,14 @@
             <h2>Höjdprofil • 8 städer &amp; 6 utflykter</h2>
             <p class="muted">Klicka på en stad eller utflykt för att markera den på kartan ovan — och vice versa.</p>
           </div>
-          <div class="elev-readout-wrap">
-            <div class="elev-readout mono" id="elev-readout">8 städer (43–3 280 m) • 6 utflykter (upp till 4 680 m)</div>
-            <button type="button" class="btn btn-ghost btn-sm elev-schema-btn" id="elev-open-schema" hidden>Öppna i schema →</button>
+          <div class="map-legend elev-legend" aria-label="Förklaring höjdprofil">
+            <span class="legend-item"><span class="legend-line train"></span>8 städer</span>
+            <span class="legend-item"><span class="legend-dot stop"></span>6 stora utflykter</span>
           </div>
         </div>
-        <div class="map-legend elev-legend" aria-label="Förklaring höjdprofil">
-          <span class="legend-item"><span class="legend-line train"></span>8 övernattningsstäder</span>
-          <span class="legend-item"><span class="legend-dot stop"></span>6 stora utflykter (samma som på kartan)</span>
+        <div class="elev-status-bar">
+          <div class="elev-readout mono" id="elev-readout">8 städer (43–3 280 m) • 6 utflykter (upp till 4 680 m)</div>
+          <button type="button" class="btn btn-ghost btn-sm elev-schema-btn" id="elev-open-schema" hidden>Öppna i schema →</button>
         </div>
         <div id="elevation-chart" class="elevation-chart"></div>
       </section>
