@@ -55,7 +55,7 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Beijing%2C+China",
       "image": "images/beijing.jpg",
-      "imagePos": "center 50%"
+      "imagePos": "center 36%"
     },
     {
       "id": "xian",
@@ -143,7 +143,7 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dali+Old+Town%2C+Yunnan%2C+China",
       "image": "images/dali.jpg",
-      "imagePos": "center 40%"
+      "imagePos": "center 18%"
     },
     {
       "id": "lijiang",
@@ -164,7 +164,7 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lijiang+Old+Town%2C+Yunnan%2C+China",
       "image": "images/lijiang.jpg",
-      "imagePos": "center 52%"
+      "imagePos": "center 68%"
     },
     {
       "id": "shangrila",
@@ -206,7 +206,7 @@ window.TRIP_DATA = {
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kunming%2C+Yunnan%2C+China",
       "image": "images/kunming.jpg",
-      "imagePos": "center 48%"
+      "imagePos": "center 62%"
     }
   ],
   "waypoints": [
@@ -481,6 +481,7 @@ window.TRIP_DATA = {
       "friendStatus": "Nej",
       "dayType": "fixed",
       "bookingAlert": true,
+      "bookingChecklistIds": ["chk-13", "chk-16"],
       "transport": "Tunnelbana + promenad",
       "activities": "Himmelska fridens torg → Förbjudna staden (3–4 h) → utsikt från Jingshan Park. Fri kväll.",
       "practical": "Förbjudna staden släpps 8 jun kl. 14:00 CEST (backup utan torgkö: via Donghuamen). Boka tåg Chongqing→Dali idag (15 jun).",
@@ -520,6 +521,7 @@ window.TRIP_DATA = {
       "friendStatus": "Nej",
       "dayType": "fixed",
       "bookingAlert": true,
+      "bookingChecklistIds": ["chk-10", "chk-17"],
       "transit": { "from": "Beijing West", "fromCn": "北京西站", "to": "Xi'an North", "toCn": "西安北站", "code": "Snabbtåg G", "duration": "~4,5 h" },
       "transport": "Snabbtåg G (~4,5 h)",
       "activities": "Tåg Beijing West → Xi'an North. Incheckning för 3 nätter och kväll i de muslimska kvarteren (Huimin & Sajinqiao).",
@@ -562,6 +564,7 @@ window.TRIP_DATA = {
       "friendStatus": "Nej",
       "dayType": "guideline",
       "bookingAlert": true,
+      "bookingChecklistIds": ["chk-18"],
       "transport": "Cykel / tunnelbana",
       "activities": "Valfritt: cykla runt antika stadsmuren (14 km), Big Wild Goose Pagoda och Tang Ever-Bright City på kvällen.",
       "practical": "Cykelhyra kräver ~200 CNY deposition. Boka tåg Dali→Lijiang idag (19 jun).",
@@ -623,6 +626,7 @@ window.TRIP_DATA = {
       "friendStatus": "Nej",
       "dayType": "guideline",
       "bookingAlert": true,
+      "bookingChecklistIds": ["chk-17", "chk-19"],
       "transport": "Regionaltåg 18 min + DiDi",
       "activities": "Valfri halvdag till Sanxingdui Museum (3 000 år gamla bronsmasker, inomhus med AC). Alternativt Wenshu-klostret och Kuanzhai Alley i stan.",
       "practical": "Sanxingdui släpps 17 jun kl. 20:00 CN. Boka tåg Lijiang→Shangri-La (7 jul) idag.",
@@ -679,6 +683,7 @@ window.TRIP_DATA = {
       "friendStatus": "Nej",
       "dayType": "guideline",
       "bookingAlert": true,
+      "bookingChecklistIds": ["chk-20"],
       "transport": "Metro till Xipu + tåg 25 min",
       "activities": "Valfri dagstur till det 2 200 år gamla bevattningssystemet i Dujiangyan och Nanqiao-bron, eller fri dag i Chengdu.",
       "practical": "Boka tåg Shangri-La → Kunming (10 jul) i 12306 idag (25 jun).",
@@ -740,6 +745,7 @@ window.TRIP_DATA = {
       "friendStatus": "Flyg ARN",
       "dayType": "guideline",
       "bookingAlert": true,
+      "bookingChecklistIds": ["chk-22"],
       "transport": "Snabbtåg ~35–40 min + taxi",
       "activities": "Valfri halvdag/heldag till UNESCO-klipprelieferna i Baodingshan (50 000 skulpturer, 31 m liggande Buddha & Tusenarmade i bladguld). Kompis flyger från ARN ikväll.",
       "practical": "Jade Dragon-linbanan (5 jul) släpps ikväll 28 jun kl. 20:00 CN (boka via Trip.com eller hotellet i Lijiang).",
@@ -820,6 +826,7 @@ window.TRIP_DATA = {
       "friendStatus": "Ja",
       "dayType": "guideline",
       "bookingAlert": true,
+      "bookingChecklistIds": ["chk-23"],
       "transport": "DiDi + linbana",
       "activities": "Valfritt: Chongsheng-templet (De Tre Pagoderna) och linbana upp på Cangshan-berget (taoistiska Zhonghe-templet / Ximatan). Barer längs Renmin Lu på kvällen.",
       "practical": "Ev. förbokning till Pudacuo (9 jul) öppnar idag (2 jul).",

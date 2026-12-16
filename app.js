@@ -64,18 +64,32 @@
     taxiModalIndex: 0,
     taxiIsPhrase: false,
     taxiFromGuide: false,
+    cityViewClosed: {},
   };
 
   let leafletMap = null;
+  let allMapBounds = null;
   let toastTimer = null;
+  let toastUndoFn = null;
+  let lastFocusedBeforeModal = null;
 
-  function showToast(msg) {
+  const prefersReducedMotion = () =>
+    !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  function showToast(msg, onUndo = null) {
     const el = document.getElementById('toast');
-    if (!el) return;
-    el.textContent = msg;
+    const msgEl = document.getElementById('toast-msg');
+    const undoBtn = document.getElementById('toast-undo');
+    if (!el || !msgEl) return;
+    msgEl.textContent = msg;
+    toastUndoFn = onUndo;
+    if (undoBtn) undoBtn.hidden = !onUndo;
     el.hidden = false;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+    toastTimer = setTimeout(() => {
+      el.hidden = true;
+      toastUndoFn = null;
+    }, onUndo ? 5200 : 2200);
   }
 
   function flashCopied(btn) {
@@ -206,14 +220,14 @@
     const payFeeFriend = (hotelFriend + domFriend + foodFriend + actFriend + localFriend + extraFeeBaseFriend) * feePct;
 
     const categories = [
-      { key: 'flights',   name: 'Internationella Open-jaw-flyg', desc: 'ARN→BJS & KMG→ARN (huvudgrupp) resp. ARN→CKG & KMG→ARN (kompis), inkl. bagage', color: '#e25f4d', main: p.flightMainSek,              friend: p.flightFriendSek },
-      { key: 'food',      name: 'Mat & Dryck',                   desc: `${foodDay} CNY/dag × 30 resp. 13 dgr i Kina`,                                   color: '#e59a3a', main: foodMain,                     friend: foodFriend },
-      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      desc: `29 nätter huvudgrupp / 12 nätter kompis (${roomMode} vid 3 pers)`,              color: '#5b95ae', main: hotelMain,                    friend: hotelFriend },
-      { key: 'pretravel', name: 'Före avresa & Vacciner',        desc: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring',                      color: '#8f7ec4', main: preTravelMain,                friend: preTravelFriend },
-      { key: 'activities',name: 'Aktiviteter & Guidelines',      desc: 'Fullpris på alla aktiviteter inkl. valfria dagsturer (Leshan, Dazu, Sanxingdui)',color: '#46b583', main: actMain,                      friend: actFriend },
-      { key: 'domestic',  name: 'Snabbtåg i Kina (100 % tåg)',   desc: 'Samtliga 11 tågsträckor inkl. valfria dagsturer via Railway12306',              color: '#5ca3b0', main: domMain,                      friend: domFriend },
-      { key: 'local',     name: 'Lokal transport (metro/DiDi)',  desc: `${localDay} CNY/dag × 30 resp. 13 dgr`,                                         color: '#b48d5c', main: localMain,                    friend: localFriend },
-      { key: 'running',   name: 'Tvätt, Diamox & Betalavgifter', desc: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)',                                color: '#8f887d', main: runningBaseMain + payFeeMain, friend: runningBaseFriend + payFeeFriend },
+      { key: 'flights',   name: 'Internationella Open-jaw-flyg', descMain: 'ARN→BJS & KMG→ARN, inkl. incheckat bagage', descFriend: 'ARN→CKG & KMG→ARN, inkl. incheckat bagage', descGroup: 'Open-jaw för 3 + 1 pers inkl. bagage', color: '#e25f4d', main: p.flightMainSek, friend: p.flightFriendSek },
+      { key: 'food',      name: 'Mat & Dryck',                   descMain: `${foodDay} CNY/dag × ${p.mainDaysInChina} dgr i Kina`, descFriend: `${foodDay} CNY/dag × ${p.friendDaysInChina} dgr i Kina`, descGroup: `${foodDay} CNY/dag × 30 resp. 13 dgr`, color: '#e59a3a', main: foodMain, friend: foodFriend },
+      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      descMain: `${p.mainNights} nätter (${roomMode} vid 3 pers)`, descFriend: `${p.friendNights} nätter (delat 2 twin-rum)`, descGroup: `${p.mainNights} n huvudgrupp / ${p.friendNights} n kompis`, color: '#5b95ae', main: hotelMain, friend: hotelFriend },
+      { key: 'pretravel', name: 'Före avresa & Vacciner',        descMain: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring', descFriend: 'Twinrix + Tyfoid, 15-dgr eSIM, apotek, 3C-powerbank, försäkring', descGroup: 'Vaccinationer, eSIM, apotek, 3C-powerbank & försäkring', color: '#8f7ec4', main: preTravelMain, friend: preTravelFriend },
+      { key: 'activities',name: 'Aktiviteter & Guidelines',      descMain: 'Fullpris på alla 26 poster inkl. valfria dagsturer', descFriend: 'Fullpris på kompisens 11 poster (Chongqing–Kunming)', descGroup: 'Fullpris på samtliga aktiviteter inkl. valfria dagsturer', color: '#46b583', main: actMain, friend: actFriend },
+      { key: 'domestic',  name: 'Snabbtåg i Kina (100 % tåg)',   descMain: 'Samtliga 11 tågsträckor inkl. valfria dagsturer (12306)', descFriend: '4 snabbtågssträckor i Yunnan (Chongqing → Kunming)', descGroup: 'Samtliga tågsträckor via Railway12306 (0 % avgift)', color: '#5ca3b0', main: domMain, friend: domFriend },
+      { key: 'local',     name: 'Lokal transport (metro/DiDi)',  descMain: `${localDay} CNY/dag × ${p.mainDaysInChina} dgr`, descFriend: `${localDay} CNY/dag × ${p.friendDaysInChina} dgr`, descGroup: `${localDay} CNY/dag × 30 resp. 13 dgr`, color: '#b48d5c', main: localMain, friend: localFriend },
+      { key: 'running',   name: 'Tvätt, Diamox & Betalavgifter', descMain: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', descFriend: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', descGroup: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', color: '#8f887d', main: runningBaseMain + payFeeMain, friend: runningBaseFriend + payFeeFriend },
     ].map(c => ({ ...c, group: c.main * nMain + c.friend * nFriend }));
 
     const subMain = categories.reduce((s, c) => s + c.main, 0);
@@ -224,6 +238,9 @@
     const bufFriend = subFriend * bufPct;
     const bufGroup = subGroup * bufPct;
 
+    const onSiteMain = subMain - p.flightMainSek - preTravelMain;
+    const onSiteFriend = subFriend - p.flightFriendSek - preTravelFriend;
+
     return {
       categories,
       hotelRows,
@@ -233,9 +250,9 @@
       preRows,
       payFeeMain,
       payFeeFriend,
-      main:   { sub: subMain,   buf: bufMain,   total: subMain + bufMain,     avgNight: hotelMain / p.mainNights },
-      friend: { sub: subFriend, buf: bufFriend, total: subFriend + bufFriend, avgNight: hotelFriend / p.friendNights },
-      group:  { sub: subGroup,  buf: bufGroup,  total: subGroup + bufGroup },
+      main:   { sub: subMain,   buf: bufMain,   total: subMain + bufMain,     avgNight: hotelMain / p.mainNights,     totalDay: (subMain + bufMain) / p.mainDaysInChina,     onSiteDay: onSiteMain / p.mainDaysInChina },
+      friend: { sub: subFriend, buf: bufFriend, total: subFriend + bufFriend, avgNight: hotelFriend / p.friendNights, totalDay: (subFriend + bufFriend) / p.friendDaysInChina, onSiteDay: onSiteFriend / p.friendDaysInChina },
+      group:  { sub: subGroup,  buf: bufGroup,  total: subGroup + bufGroup,   perPersonAvg: (subGroup + bufGroup) / (nMain + nFriend) },
     };
   }
 
@@ -244,13 +261,16 @@
   // ==========================================================================
   const VALID_TABS = ['oversikt', 'schema', 'budget', 'checklista'];
 
-  function switchTab(tab, updateHash = true) {
+  function switchTab(tab, updateHash = true, skipScroll = false) {
     if (!VALID_TABS.includes(tab)) tab = 'oversikt';
     state.activeTab = tab;
 
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `tab-${tab}`));
     document.querySelectorAll('.nav-pill, .mnav-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.tab === tab);
+      const isAct = btn.dataset.tab === tab;
+      btn.classList.toggle('active', isAct);
+      if (isAct) btn.setAttribute('aria-current', 'page');
+      else btn.removeAttribute('aria-current');
     });
 
     if (updateHash && window.location.hash !== `#${tab}`) {
@@ -259,7 +279,9 @@
     if (tab === 'oversikt' && leafletMap) {
       setTimeout(() => leafletMap.invalidateSize(), 60);
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!skipScroll) {
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    }
   }
 
   function jumpToCityInSchedule(cityName) {
@@ -267,14 +289,10 @@
     state.scheduleTraveler = 'all';
     state.scheduleSearch = '';
     state.scheduleFixedOnly = false;
+    state.cityViewClosed = {};
     document.getElementById('schedule-search').value = '';
     document.getElementById('schedule-traveler-filter').value = 'all';
     document.getElementById('schedule-fixed-only').checked = false;
-    DATA.days.forEach(d => {
-      const c = DATA.cities.find(x => x.id === d.cityId);
-      if ((c && c.name === cityName) || d.hotelCity === cityName) state.expandedDays[d.day] = true;
-    });
-    saveJson(STORAGE_KEYS.expanded, state.expandedDays);
     renderSchedule();
     switchTab('schema');
   }
@@ -286,14 +304,17 @@
     state.scheduleTraveler = 'all';
     state.scheduleSearch = '';
     state.scheduleFixedOnly = false;
+    document.getElementById('schedule-search').value = '';
+    document.getElementById('schedule-traveler-filter').value = 'all';
+    document.getElementById('schedule-fixed-only').checked = false;
     state.expandedDays[dayNum] = true;
     saveJson(STORAGE_KEYS.expanded, state.expandedDays);
     renderSchedule();
-    switchTab('schema');
+    switchTab('schema', true, true);
     setTimeout(() => {
       const el = document.querySelector(`.day-row[data-day="${dayNum}"]`);
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 100);
+      if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+    }, 80);
   }
 
   // ==========================================================================
@@ -334,7 +355,7 @@
     `).join('');
 
     const pillsEl = document.getElementById('map-city-pills');
-    pillsEl.innerHTML = DATA.cities.map((c, idx) => `
+    pillsEl.innerHTML = `<button class="city-pill active" data-city-reset title="Visa hela rutten i Kina">Hela rutten</button>` + DATA.cities.map((c, idx) => `
       <button class="city-pill" data-city-focus="${esc(c.id)}" title="${esc(c.dates)} • ${esc(c.temp)}">
         <span class="num">${String(idx + 1).padStart(2, '0')}</span>
         <span>${esc(c.name)}</span>
@@ -342,13 +363,30 @@
       </button>
     `).join('');
 
+    function setActiveMapPill(cityId) {
+      pillsEl.querySelectorAll('.city-pill').forEach(b => {
+        const match = cityId ? b.dataset.cityFocus === cityId : b.hasAttribute('data-city-reset');
+        b.classList.toggle('active', match);
+      });
+    }
+
     pillsEl.addEventListener('click', e => {
+      const resetBtn = e.target.closest('[data-city-reset]');
+      if (resetBtn) {
+        setActiveMapPill(null);
+        if (leafletMap && allMapBounds) {
+          leafletMap.closePopup();
+          leafletMap.fitBounds(allMapBounds, { padding: [30, 30], animate: !prefersReducedMotion() });
+        }
+        return;
+      }
       const btn = e.target.closest('[data-city-focus]');
       if (!btn) return;
       const city = DATA.cities.find(c => c.id === btn.dataset.cityFocus);
       if (!city) return;
+      setActiveMapPill(city.id);
       if (leafletMap && city._marker) {
-        leafletMap.flyTo([city.lat, city.lng], 7, { duration: 0.6 });
+        leafletMap.flyTo([city.lat, city.lng], 7, { duration: prefersReducedMotion() ? 0 : 0.6 });
         city._marker.openPopup();
       } else {
         window.open(city.mapsUrl, '_blank', 'noopener');
@@ -357,7 +395,7 @@
 
     const gridEl = document.getElementById('city-guides-grid');
     gridEl.innerHTML = DATA.cities.map((c, idx) => `
-      <article class="city-guide-card" data-open-city="${esc(c.name)}">
+      <article class="city-guide-card" data-open-city="${esc(c.name)}" tabindex="0" role="button" aria-label="Öppna ${esc(c.name)} i schemat">
         <div class="cg-media">
           ${c.image ? `<img class="cg-img" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" style="object-position:${esc(c.imagePos || 'center')}" />` : ''}
           <div class="cg-media-scrim" aria-hidden="true"></div>
@@ -404,6 +442,14 @@
       const card = e.target.closest('[data-open-city]');
       if (card) jumpToCityInSchedule(card.dataset.openCity);
     });
+    gridEl.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      if (e.target.closest('[data-copy-cn]')) return;
+      const card = e.target.closest('[data-open-city]');
+      if (!card) return;
+      e.preventDefault();
+      jumpToCityInSchedule(card.dataset.openCity);
+    });
   }
 
   function initMap() {
@@ -423,6 +469,12 @@
     const streetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 18 });
     const satLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 18 });
 
+    const offlineNote = document.getElementById('map-offline-note');
+    [topoLayer, streetLayer, satLayer].forEach(layer => {
+      layer.on('tileerror', () => { if (offlineNote) offlineNote.hidden = false; });
+      layer.on('load', () => { if (offlineNote) offlineNote.hidden = true; });
+    });
+
     topoLayer.addTo(leafletMap);
     L.control.layers({ 'Topografi': topoLayer, 'Karta': streetLayer, 'Satellit': satLayer }, null, { position: 'topright' }).addTo(leafletMap);
 
@@ -440,6 +492,7 @@
         </div>
       `;
       line.bindTooltip(tooltipHtml, { sticky: true, direction: 'top', opacity: 0.96 });
+      line.bindPopup(tooltipHtml);
       line.on('mouseover', () => line.setStyle({ weight: 5.2, opacity: 1 }));
       line.on('mouseout', () => line.setStyle({ weight: 3.2, opacity: 0.94 }));
     });
@@ -474,9 +527,15 @@
         </div>
       `;
       c._marker = L.marker([c.lat, c.lng], { icon, zIndexOffset: 500 }).addTo(leafletMap).bindPopup(popupHtml);
+      c._marker.on('click', () => {
+        document.querySelectorAll('#map-city-pills .city-pill').forEach(b => {
+          b.classList.toggle('active', b.dataset.cityFocus === c.id);
+        });
+      });
     });
 
-    leafletMap.fitBounds(L.latLngBounds(allBoundsCoords), { padding: [30, 30] });
+    allMapBounds = L.latLngBounds(allBoundsCoords);
+    leafletMap.fitBounds(allMapBounds, { padding: [30, 30] });
 
     mapEl.addEventListener('click', e => {
       const link = e.target.closest('[data-popup-city]');
@@ -609,7 +668,12 @@
     const listEl = document.getElementById('timeline-list');
 
     if (filtered.length === 0) {
-      listEl.innerHTML = '<div class="empty-state">Inga dagar matchar dina filter.</div>';
+      listEl.innerHTML = `
+        <div class="empty-state">
+          <p style="margin-bottom:10px">Inga dagar matchar dina filter.</p>
+          <button type="button" class="btn btn-sm" id="btn-clear-schedule-filters">Återställ filter</button>
+        </div>
+      `;
       return;
     }
 
@@ -657,15 +721,23 @@
         </div>
       ` : '';
 
+      const isSingleCity = state.scheduleCity !== 'Alla';
+
       const daysHtml = grp.days.map(d => {
-        const isOpen = isSearching || !!state.expandedDays[d.day];
+        const isOpen = isSearching || (isSingleCity ? !state.cityViewClosed[d.day] : !!state.expandedDays[d.day]);
         const isFixed = d.dayType === 'fixed';
         const hasAlert = !!d.bookingAlert;
+        const linkedIds = d.bookingChecklistIds || [];
+        const alertDone = hasAlert && linkedIds.length > 0 && linkedIds.every(id => !!state.checklistDone[id]);
         const isTransit = !!d.transit;
 
         const statusFlags = [];
         if (isFixed) statusFlags.push('<span class="status-flag is-fixed"><span class="flag-dot"></span>Fast</span>');
-        if (hasAlert) statusFlags.push('<span class="status-flag is-alert"><span class="flag-dot"></span>Släpp</span>');
+        if (hasAlert) {
+          statusFlags.push(alertDone
+            ? '<span class="status-flag is-booked"><span class="flag-dot"></span>Bokat</span>'
+            : '<span class="status-flag is-alert"><span class="flag-dot"></span>Släpp</span>');
+        }
         if (d.friendStatus === 'Ja') statusFlags.push('<span class="status-flag is-group">4 pers</span>');
         else if (d.friendStatus === 'Flyg ARN') statusFlags.push('<span class="status-flag is-group">Kompis flyger</span>');
 
@@ -703,7 +775,7 @@
             <div class="day-header-wrap">
               <button class="day-header" type="button" aria-expanded="${isOpen}">
                 <div class="day-rail-col mono">
-                  <span class="rail-dot ${isFixed ? 'amber' : (hasAlert ? 'terra' : '')}"></span>
+                  <span class="rail-dot ${isFixed ? 'amber' : (hasAlert ? (alertDone ? 'jade' : 'terra') : '')}"></span>
                   <span class="d-num">DAG ${String(d.day).padStart(2, '0')}</span>
                   <span class="d-date">${esc(d.weekday)} ${esc(fmtDateShort(d.date))}</span>
                 </div>
@@ -781,8 +853,27 @@
     document.getElementById('b-hero-buf').textContent = fmtSek(activeObj.buf);
     document.getElementById('b-hero-bufpct').textContent = state.sim.bufferPct;
 
+    const perDayEl = document.getElementById('b-perday-row');
+    if (perDayEl) {
+      if (view === 'group') {
+        perDayEl.innerHTML = `
+          <span class="perday-item"><span class="perday-lbl mono">SNITT / PERS</span><strong class="mono">${fmtSek(b.group.perPersonAvg)}</strong></span>
+          <span class="perday-item"><span class="perday-lbl mono">HUVUDGRUPP (3)</span><strong class="mono">${fmtSek(b.main.total * DATA.params.mainGroupCount)}</strong></span>
+          <span class="perday-item"><span class="perday-lbl mono">KOMPIS (1)</span><strong class="mono">${fmtSek(b.friend.total)}</strong></span>
+        `;
+      } else {
+        const obj = view === 'friend' ? b.friend : b.main;
+        perDayEl.innerHTML = `
+          <span class="perday-item"><span class="perday-lbl mono">TOTALT / DAG</span><strong class="mono">${fmtSek(obj.totalDay)}/dag</strong></span>
+          <span class="perday-item"><span class="perday-lbl mono">PÅ PLATS / DAG</span><strong class="mono">${fmtSek(obj.onSiteDay)}/dag</strong><span class="perday-note">exkl. flyg &amp; före avresa</span></span>
+          <span class="perday-item"><span class="perday-lbl mono">SNITT HOTELL</span><strong class="mono">${fmtSek(obj.avgNight)}/natt</strong></span>
+        `;
+      }
+    }
+
     const sortedCats = [...b.categories].sort((a, c) => c[view] - a[view]);
     const totalDenom = activeObj.total || 1;
+    const descKey = view === 'friend' ? 'descFriend' : (view === 'group' ? 'descGroup' : 'descMain');
     document.getElementById('budget-category-bars').innerHTML = sortedCats.map(c => {
       const val = c[view];
       const pct = (val / totalDenom) * 100;
@@ -792,7 +883,7 @@
             <span class="cat-name"><span class="cat-dot" style="background:${c.color}"></span>${esc(c.name)}</span>
             <span><span class="cat-amount">${fmtSek(val)}</span><span class="cat-pct">${pct.toFixed(1)} %</span></span>
           </div>
-          <div class="cat-desc">${esc(c.desc)}</div>
+          <div class="cat-desc">${esc(c[descKey])}</div>
           <div class="cat-track"><div class="cat-fill" style="width:${Math.max(1.5, pct)}%;background:${c.color}"></div></div>
         </div>
       `;
@@ -807,45 +898,69 @@
       </div>
     `;
 
+    // Sync view class on all 4 detail tables (column highlighting + hiding redundant Kompis column)
+    const isFriendView = view === 'friend';
+    const viewCls = isFriendView ? 'view-friend' : (view === 'main' ? 'view-main' : 'view-group');
+    ['activities-table', 'hotels-table', 'transport-table', 'pretravel-table'].forEach(id => {
+      const tbl = document.getElementById(id);
+      if (tbl) {
+        tbl.classList.remove('view-main', 'view-friend', 'view-group');
+        tbl.classList.add(viewCls);
+      }
+    });
+
     renderActivitiesTable(b);
 
-    document.getElementById('hotels-intro').textContent =
-      `3★ hotellkedjor (Hanting, Home Inn). Rumsval vid 3 pers: ${state.sim.roomModeOdd}. Snitt/natt: Huvudgrupp ${fmtSek(b.main.avgNight)} | Kompis ${fmtSek(b.friend.avgNight)}.`;
-    document.getElementById('hotels-tbody').innerHTML = b.hotelRows.map(h => `
+    const visibleHotels = isFriendView ? b.hotelRows.filter(h => h.friendIncluded) : b.hotelRows;
+    const hotelsBtn = document.getElementById('dtab-btn-hotels');
+    if (hotelsBtn) hotelsBtn.textContent = `Boende (${visibleHotels.length})`;
+    const sumHotelNights = visibleHotels.reduce((s, r) => s + r.nights, 0);
+    const weightedTwinVis = sumHotelNights > 0
+      ? visibleHotels.reduce((s, r) => s + r.twinNightCny * r.nights, 0) / sumHotelNights
+      : 0;
+
+    document.getElementById('hotels-intro').textContent = isFriendView
+      ? `3★ hotellkedjor (Hanting, Home Inn) • 12 nätter i Chongqing–Kunming (4 pers / 2 twin-rum). Snitt/natt: ${fmtSek(b.friend.avgNight)}.`
+      : `3★ hotellkedjor (Hanting, Home Inn). Rumsval vid 3 pers: ${state.sim.roomModeOdd}. Snitt/natt: Huvudgrupp ${fmtSek(b.main.avgNight)} | Kompis ${fmtSek(b.friend.avgNight)}.`;
+    document.getElementById('hotels-tbody').innerHTML = visibleHotels.map(h => `
       <tr>
         <td><strong>${esc(h.label)}</strong></td>
         <td class="num">${fmtCny(h.twinNightCny)}</td>
         <td class="num">${h.nights}</td>
         <td class="num">${h.travelers}</td>
-        <td class="num">${fmtSek(h.mainSek)}</td>
-        <td class="num">${h.friendIncluded ? fmtSek(h.friendSek) : '–'}</td>
+        <td class="num col-main">${fmtSek(h.mainSek)}</td>
+        <td class="num col-friend">${h.friendIncluded ? fmtSek(h.friendSek) : '–'}</td>
       </tr>
     `).join('') + `
       <tr class="total-row">
-        <td>Totalt boende (29 n huvudgrupp / 12 n kompis)</td>
-        <td class="num">${fmtCny(b.weightedAvgTwinCny)}</td>
-        <td class="num">${DATA.params.mainNights}</td>
+        <td>${isFriendView ? 'Totalt boende (Kompis, 12 nätter)' : 'Totalt boende (29 n huvudgrupp / 12 n kompis)'}</td>
+        <td class="num">${fmtCny(weightedTwinVis)}</td>
+        <td class="num">${sumHotelNights}</td>
         <td class="num">–</td>
-        <td class="num">${fmtSek(b.hotelRows.reduce((s, r) => s + r.mainSek, 0))}</td>
-        <td class="num">${fmtSek(b.hotelRows.reduce((s, r) => s + r.friendSek, 0))}</td>
+        <td class="num col-main">${fmtSek(visibleHotels.reduce((s, r) => s + r.mainSek, 0))}</td>
+        <td class="num col-friend">${fmtSek(visibleHotels.reduce((s, r) => s + r.friendSek, 0))}</td>
       </tr>
     `;
 
-    document.getElementById('transport-tbody').innerHTML = b.transportRows.map(t => `
+    const visibleTransport = isFriendView ? b.transportRows.filter(t => t.friendIncluded) : b.transportRows;
+    const transportBtn = document.getElementById('dtab-btn-transport');
+    if (transportBtn) transportBtn.textContent = `Snabbtåg (${visibleTransport.length})`;
+
+    document.getElementById('transport-tbody').innerHTML = visibleTransport.map(t => `
       <tr>
         <td><strong>${esc(t.route)}</strong></td>
         <td>${esc(t.mode)}</td>
-        <td class="muted">${t.friendIncluded ? 'Ja' : 'Nej'}</td>
+        <td class="muted col-kompis">${t.friendIncluded ? 'Ja' : 'Nej'}</td>
         <td class="num">${fmtCny(t.priceCny)}</td>
-        <td class="num">${fmtSek(t.mainSek)}</td>
-        <td class="num">${t.friendIncluded ? fmtSek(t.friendSek) : '–'}</td>
+        <td class="num col-main">${fmtSek(t.mainSek)}</td>
+        <td class="num col-friend">${t.friendIncluded ? fmtSek(t.friendSek) : '–'}</td>
       </tr>
     `).join('') + `
       <tr class="total-row">
-        <td colspan="3">Totalt snabbtåg</td>
-        <td class="num">${fmtCny(b.transportRows.reduce((s, r) => s + r.priceCny, 0))}</td>
-        <td class="num">${fmtSek(b.transportRows.reduce((s, r) => s + r.mainSek, 0))}</td>
-        <td class="num">${fmtSek(b.transportRows.reduce((s, r) => s + r.friendSek, 0))}</td>
+        <td colspan="${isFriendView ? 2 : 3}">${isFriendView ? 'Totalt snabbtåg (Kompis, 4 sträckor)' : 'Totalt snabbtåg'}</td>
+        <td class="num">${fmtCny(visibleTransport.reduce((s, r) => s + r.priceCny, 0))}</td>
+        <td class="num col-main">${fmtSek(visibleTransport.reduce((s, r) => s + r.mainSek, 0))}</td>
+        <td class="num col-friend">${fmtSek(visibleTransport.reduce((s, r) => s + r.friendSek, 0))}</td>
       </tr>
     `;
 
@@ -854,27 +969,26 @@
         <td><strong>${esc(r.name)}</strong>${r.note ? `<span class="td-sub">${esc(r.note)}</span>` : ''}</td>
         <td class="muted">${esc(r.type)}</td>
         <td>${esc(r.details)}</td>
-        <td class="num">${fmtSek(r.calcMainSek)}</td>
-        <td class="num">${fmtSek(r.calcFriendSek)}</td>
+        <td class="num col-main">${fmtSek(r.calcMainSek)}</td>
+        <td class="num col-friend">${fmtSek(r.calcFriendSek)}</td>
       </tr>
     `).join('') + `
       <tr>
         <td><strong>Kort- &amp; betalavgifter (Alipay/WeChat)</strong><span class="td-sub">Köp ≤200 CNY = 0 % avgift</span></td>
         <td class="muted">Löpande</td>
         <td>Effektiv avgift (${(DATA.params.paymentFeePct * 100).toFixed(1)} %) på lokala utgifter</td>
-        <td class="num">${fmtSek(b.payFeeMain)}</td>
-        <td class="num">${fmtSek(b.payFeeFriend)}</td>
+        <td class="num col-main">${fmtSek(b.payFeeMain)}</td>
+        <td class="num col-friend">${fmtSek(b.payFeeFriend)}</td>
       </tr>
       <tr class="total-row">
         <td colspan="3">Totalt Före avresa &amp; Övrigt</td>
-        <td class="num">${fmtSek(b.preRows.reduce((s, r) => s + r.calcMainSek, 0) + b.payFeeMain)}</td>
-        <td class="num">${fmtSek(b.preRows.reduce((s, r) => s + r.calcFriendSek, 0) + b.payFeeFriend)}</td>
+        <td class="num col-main">${fmtSek(b.preRows.reduce((s, r) => s + r.calcMainSek, 0) + b.payFeeMain)}</td>
+        <td class="num col-friend">${fmtSek(b.preRows.reduce((s, r) => s + r.calcFriendSek, 0) + b.payFeeFriend)}</td>
       </tr>
     `;
   }
 
   function renderActivitiesTable(b) {
-    // Bugfix: filter to Kompis activities when Kompis view is selected!
     const isFriendView = state.budgetView === 'friend';
     const baseRows = isFriendView ? b.activityRows.filter(a => a.friendIncluded) : b.activityRows;
 
@@ -892,6 +1006,8 @@
       ? baseRows
       : baseRows.filter(a => a.region === state.activityRegion);
 
+    const sumEntry = rows.reduce((s, a) => s + a.entryCny, 0);
+    const sumExtra = rows.reduce((s, a) => s + a.extraCny, 0);
     const sumCny = rows.reduce((s, a) => s + a.totalCny, 0);
     const sumSek = rows.reduce((s, a) => s + a.totalSek, 0);
     document.getElementById('act-sum-label').textContent =
@@ -901,13 +1017,21 @@
       <tr>
         <td class="muted">${esc(a.region)}</td>
         <td><strong>${esc(a.name)}</strong><span class="td-sub">${esc(a.notes)}</span></td>
-        <td class="muted">${a.friendIncluded ? 'Ja' : 'Nej'}</td>
+        <td class="muted col-kompis">${a.friendIncluded ? 'Ja' : 'Nej'}</td>
         <td class="num">${a.entryCny > 0 ? fmtCny(a.entryCny) : 'Gratis'}</td>
         <td class="num">${a.extraCny > 0 ? fmtCny(a.extraCny) : '–'}</td>
         <td class="num"><strong>${fmtSek(a.totalSek)}</strong><span class="td-sub">${fmtCny(a.totalCny)}</span></td>
         <td><a class="table-link" href="${esc(a.mapsUrl)}" target="_blank" rel="noopener noreferrer">Maps ↗</a></td>
       </tr>
-    `).join('');
+    `).join('') + `
+      <tr class="total-row">
+        <td colspan="${isFriendView ? 2 : 3}">Totalt (${rows.length} poster)</td>
+        <td class="num">${fmtCny(sumEntry)}</td>
+        <td class="num">${fmtCny(sumExtra)}</td>
+        <td class="num">${fmtSek(sumSek)}<span class="td-sub">${fmtCny(sumCny)}</span></td>
+        <td></td>
+      </tr>
+    `;
   }
 
   // ==========================================================================
@@ -922,6 +1046,31 @@
     document.getElementById('chk-progress-title').textContent = `${doneCount} av ${total} klara`;
     document.getElementById('chk-progress-pct').textContent = `${pct}%`;
     document.getElementById('chk-progress-bar').style.width = `${pct}%`;
+
+    const resetBtn = document.getElementById('btn-reset-checklist');
+    if (resetBtn) resetBtn.disabled = doneCount === 0;
+
+    // Proactive "Next action" highlight (first chronologically unchecked item)
+    const nextBox = document.getElementById('chk-next-box');
+    const nextItem = DATA.checklist.find(c => !state.checklistDone[c.id]);
+    if (nextBox) {
+      if (nextItem) {
+        const nextLink = nextItem.url
+          ? `<a class="chk-inline-link" href="${esc(nextItem.url)}" target="_blank" rel="noopener noreferrer">${esc(nextItem.urlLabel || 'Öppna')} ↗</a>`
+          : '';
+        nextBox.hidden = false;
+        nextBox.innerHTML = `
+          <span class="chk-next-tag mono">NÄSTA</span>
+          <input class="check-box" type="checkbox" id="next-${esc(nextItem.id)}" data-chk-id="${esc(nextItem.id)}" />
+          <label class="chk-next-title" for="next-${esc(nextItem.id)}">${esc(nextItem.task)}</label>
+          ${nextLink}
+          <span class="chk-next-dl mono">${esc(nextItem.deadline)}</span>
+        `;
+      } else {
+        nextBox.hidden = true;
+        nextBox.innerHTML = '';
+      }
+    }
 
     const filtered = DATA.checklist.filter(item => {
       const isDone = !!state.checklistDone[item.id];
@@ -985,13 +1134,19 @@
   // ==========================================================================
   // 5. MODALS
   // ==========================================================================
-  function closeAllModals() {
+  function closeAllModals(restoreFocus = true) {
     document.querySelectorAll('.modal-backdrop').forEach(m => { m.hidden = true; });
     document.body.style.overflow = '';
+    if (restoreFocus && lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+      lastFocusedBeforeModal.focus();
+      lastFocusedBeforeModal = null;
+    }
   }
 
   function openModal(id) {
-    closeAllModals();
+    const anyOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => !m.hidden);
+    if (!anyOpen) lastFocusedBeforeModal = document.activeElement;
+    closeAllModals(false);
     const el = document.getElementById(id);
     if (!el) return;
     el.hidden = false;
@@ -1093,8 +1248,18 @@
   function bindEvents() {
     document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => {
       switchTab(btn.dataset.tab);
-      btn.blur();
     }));
+    const undoBtn = document.getElementById('toast-undo');
+    if (undoBtn) {
+      undoBtn.addEventListener('click', () => {
+        if (typeof toastUndoFn === 'function') {
+          const fn = toastUndoFn;
+          toastUndoFn = null;
+          fn();
+        }
+        document.getElementById('toast').hidden = true;
+      });
+    }
     document.querySelectorAll('[data-nav]').forEach(link => link.addEventListener('click', e => {
       e.preventDefault();
       switchTab(link.dataset.nav);
@@ -1145,7 +1310,19 @@
     document.getElementById('btn-taxi-back').addEventListener('click', () => openModal('modal-guide'));
     document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', closeAllModals));
     document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) closeAllModals(); }));
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAllModals(); });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { closeAllModals(); return; }
+      const taxiModal = document.getElementById('modal-taxi');
+      if (taxiModal && !taxiModal.hidden && state.taxiModalItems.length > 1) {
+        if (e.key === 'ArrowRight') {
+          state.taxiModalIndex = (state.taxiModalIndex + 1) % state.taxiModalItems.length;
+          renderTaxiModalContent();
+        } else if (e.key === 'ArrowLeft') {
+          state.taxiModalIndex = (state.taxiModalIndex - 1 + state.taxiModalItems.length) % state.taxiModalItems.length;
+          renderTaxiModalContent();
+        }
+      }
+    });
 
     document.getElementById('taxi-card-switcher').addEventListener('click', e => {
       const btn = e.target.closest('[data-taxi-idx]');
@@ -1193,16 +1370,28 @@
       const btn = e.target.closest('[data-scity]');
       if (!btn) return;
       state.scheduleCity = btn.dataset.scity;
-      if (state.scheduleCity !== 'Alla') {
-        DATA.days.forEach(d => {
-          const c = DATA.cities.find(x => x.id === d.cityId);
-          if ((c && c.name === state.scheduleCity) || d.hotelCity === state.scheduleCity) state.expandedDays[d.day] = true;
-        });
-        saveJson(STORAGE_KEYS.expanded, state.expandedDays);
-      }
+      state.cityViewClosed = {};
       renderSchedule();
+      const bar = document.querySelector('.schedule-bar');
+      if (bar) {
+        const y = Math.max(0, bar.getBoundingClientRect().top + window.scrollY - 70);
+        if (window.scrollY > y + 40) {
+          window.scrollTo({ top: y, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+        }
+      }
     });
     document.getElementById('timeline-list').addEventListener('click', e => {
+      if (e.target.closest('#btn-clear-schedule-filters')) {
+        state.scheduleCity = 'Alla';
+        state.scheduleTraveler = 'all';
+        state.scheduleSearch = '';
+        state.scheduleFixedOnly = false;
+        document.getElementById('schedule-search').value = '';
+        document.getElementById('schedule-traveler-filter').value = 'all';
+        document.getElementById('schedule-fixed-only').checked = false;
+        renderSchedule();
+        return;
+      }
       const copyBtn = e.target.closest('[data-copy-cn]');
       if (copyBtn) {
         e.stopPropagation();
@@ -1223,17 +1412,29 @@
       row.classList.toggle('collapsed', !willOpen);
       row.classList.toggle('is-open', willOpen);
       hdr.setAttribute('aria-expanded', String(willOpen));
-      state.expandedDays[row.dataset.day] = willOpen;
-      saveJson(STORAGE_KEYS.expanded, state.expandedDays);
+      if (state.scheduleCity !== 'Alla') {
+        state.cityViewClosed[row.dataset.day] = !willOpen;
+      } else {
+        state.expandedDays[row.dataset.day] = willOpen;
+        saveJson(STORAGE_KEYS.expanded, state.expandedDays);
+      }
     });
     document.getElementById('btn-expand-all').addEventListener('click', () => {
-      DATA.days.forEach(d => { state.expandedDays[d.day] = true; });
-      saveJson(STORAGE_KEYS.expanded, state.expandedDays);
+      if (state.scheduleCity !== 'Alla') {
+        state.cityViewClosed = {};
+      } else {
+        DATA.days.forEach(d => { state.expandedDays[d.day] = true; });
+        saveJson(STORAGE_KEYS.expanded, state.expandedDays);
+      }
       renderSchedule();
     });
     document.getElementById('btn-collapse-all').addEventListener('click', () => {
-      state.expandedDays = {};
-      saveJson(STORAGE_KEYS.expanded, state.expandedDays);
+      if (state.scheduleCity !== 'Alla') {
+        DATA.days.forEach(d => { state.cityViewClosed[d.day] = true; });
+      } else {
+        state.expandedDays = {};
+        saveJson(STORAGE_KEYS.expanded, state.expandedDays);
+      }
       renderSchedule();
     });
 
@@ -1242,14 +1443,20 @@
       const btn = e.target.closest('[data-bview]');
       if (!btn) return;
       state.budgetView = btn.dataset.bview;
-      document.querySelectorAll('#budget-view-toggle .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('#budget-view-toggle .seg-btn').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', String(b === btn));
+      });
       renderBudget();
     });
     document.querySelector('.detail-tab-bar').addEventListener('click', e => {
       const btn = e.target.closest('[data-dtab]');
       if (!btn) return;
       state.activeDetailTab = btn.dataset.dtab;
-      document.querySelectorAll('.dtab').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.dtab').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', String(b === btn));
+      });
       document.querySelectorAll('.dtab-panel').forEach(p => p.classList.toggle('active', p.id === `dtab-${state.activeDetailTab}`));
     });
     document.getElementById('act-region-chips').addEventListener('click', e => {
@@ -1275,14 +1482,17 @@
       renderBudget();
     });
 
-    // Checklist
-    document.getElementById('checklist-groups').addEventListener('change', e => {
+    // Checklist (+ live sync to Schema!)
+    const handleChecklistToggle = e => {
       const cb = e.target.closest('[data-chk-id]');
       if (!cb) return;
       state.checklistDone[cb.dataset.chkId] = cb.checked;
       saveJson(STORAGE_KEYS.checklist, state.checklistDone);
       renderChecklist();
-    });
+      renderSchedule();
+    };
+    document.getElementById('checklist-groups').addEventListener('change', handleChecklistToggle);
+    document.getElementById('chk-next-box').addEventListener('change', handleChecklistToggle);
     document.getElementById('chk-filter-bar').addEventListener('click', e => {
       const btn = e.target.closest('[data-cfilter]');
       if (!btn) return;
@@ -1291,10 +1501,18 @@
       renderChecklist();
     });
     document.getElementById('btn-reset-checklist').addEventListener('click', () => {
-      if (!confirm('Nollställa alla avbockningar i checklistan?')) return;
+      const prev = { ...state.checklistDone };
+      if (Object.values(prev).filter(Boolean).length === 0) return;
       state.checklistDone = {};
       saveJson(STORAGE_KEYS.checklist, state.checklistDone);
       renderChecklist();
+      renderSchedule();
+      showToast('Checklista nollställd', () => {
+        state.checklistDone = prev;
+        saveJson(STORAGE_KEYS.checklist, state.checklistDone);
+        renderChecklist();
+        renderSchedule();
+      });
     });
   }
 

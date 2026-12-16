@@ -1,8 +1,8 @@
 // ============================================================================
-// KINA 2027 – OFFLINE SERVICE WORKER (v11)
+// KINA 2027 – OFFLINE SERVICE WORKER (v12)
 // ============================================================================
 
-const CACHE_NAME = 'kina2027-pwa-v11c';
+const CACHE_NAME = 'kina2027-pwa-v12';
 const CORE_ASSETS = [
   './',
   './index.html',
