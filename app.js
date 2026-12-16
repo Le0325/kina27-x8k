@@ -25,7 +25,7 @@
     checklist: 'kina2027_checklist_v3',
     expanded:  'kina2027_expanded_days_v3',
     theme:     'kina2027_theme_v1',
-    sim:       'kina2027_sim_v1',
+    sim:       'kina2027_sim_v2',
   };
 
   function loadJson(key, fallback) {
@@ -222,9 +222,9 @@
     const categories = [
       { key: 'flights',   name: 'Internationella Open-jaw-flyg', descMain: 'ARN→BJS & KMG→ARN, inkl. incheckat bagage', descFriend: 'ARN→CKG & KMG→ARN, inkl. incheckat bagage', descGroup: 'Open-jaw för 3 + 1 pers inkl. bagage', color: '#e25f4d', main: p.flightMainSek, friend: p.flightFriendSek },
       { key: 'food',      name: 'Mat & Dryck',                   descMain: `${foodDay} CNY/dag × ${p.mainDaysInChina} dgr i Kina`, descFriend: `${foodDay} CNY/dag × ${p.friendDaysInChina} dgr i Kina`, descGroup: `${foodDay} CNY/dag × 30 resp. 13 dgr`, color: '#e59a3a', main: foodMain, friend: foodFriend },
-      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      descMain: `${p.mainNights} nätter (${roomMode} vid 3 pers)`, descFriend: `${p.friendNights} nätter (delat 2 twin-rum)`, descGroup: `${p.mainNights} n huvudgrupp / ${p.friendNights} n kompis`, color: '#5b95ae', main: hotelMain, friend: hotelFriend },
+      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      descMain: `${p.mainNights} nätter (${roomMode === 'Twin-rum' ? '2 rum hela vägen' : '3-bäddsrum vid 3 pers'})`, descFriend: `${p.friendNights} nätter (2 twin-rum / 4 pers)`, descGroup: `${p.mainNights} n huvudgrupp / ${p.friendNights} n kompis`, color: '#5b95ae', main: hotelMain, friend: hotelFriend },
       { key: 'pretravel', name: 'Före avresa & Vacciner',        descMain: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring', descFriend: 'Twinrix + Tyfoid, 15-dgr eSIM, apotek, 3C-powerbank, försäkring', descGroup: 'Vaccinationer, eSIM, apotek, 3C-powerbank & försäkring', color: '#8f7ec4', main: preTravelMain, friend: preTravelFriend },
-      { key: 'activities',name: 'Aktiviteter & utflykter',       descMain: 'Alla 26 aktiviteter inkl. valfria dagsturer', descFriend: 'Kompisens 11 aktiviteter (Chongqing–Kunming)', descGroup: 'Alla aktiviteter inkl. valfria dagsturer', color: '#46b583', main: actMain, friend: actFriend },
+      { key: 'activities',name: 'Aktiviteter & utflykter',       descMain: `Alla ${activityRows.length} aktiviteter inkl. valfria dagsturer`, descFriend: `Kompisens ${activityRows.filter(a => a.friendIncluded).length} aktiviteter (Chongqing–Kunming)`, descGroup: 'Alla aktiviteter inkl. valfria dagsturer', color: '#46b583', main: actMain, friend: actFriend },
       { key: 'domestic',  name: 'Snabbtåg i Kina',               descMain: 'Alla 11 tågsträckor inkl. dagsturer (12306)', descFriend: '4 tågsträckor i Yunnan (Chongqing → Kunming)', descGroup: 'Alla tågsträckor via Railway12306 (0 % avgift)', color: '#5ca3b0', main: domMain, friend: domFriend },
       { key: 'local',     name: 'Lokal transport (metro/DiDi)',  descMain: `${localDay} CNY/dag × ${p.mainDaysInChina} dgr`, descFriend: `${localDay} CNY/dag × ${p.friendDaysInChina} dgr`, descGroup: `${localDay} CNY/dag × 30 resp. 13 dgr`, color: '#b48d5c', main: localMain, friend: localFriend },
       { key: 'running',   name: 'Tvätt, Diamox & Betalavgifter', descMain: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', descFriend: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', descGroup: 'Hotelltvätt, ev. Diamox & kortavgifter (0,8 %)', color: '#8f887d', main: runningBaseMain + payFeeMain, friend: runningBaseFriend + payFeeFriend },
@@ -1133,7 +1133,7 @@
 
     document.getElementById('hotels-intro').textContent = isFriendView
       ? `3★ hotellkedjor (Hanting, Home Inn) • 12 nätter i Chongqing–Kunming (4 pers / 2 twin-rum). Snitt/natt: ${fmtSek(b.friend.avgNight)}.`
-      : `3★ hotellkedjor (Hanting, Home Inn). Rumsval vid 3 pers: ${state.sim.roomModeOdd}. Snitt/natt: Huvudgrupp ${fmtSek(b.main.avgNight)} | Kompis ${fmtSek(b.friend.avgNight)}.`;
+      : `3★ hotellkedjor (Hanting, Home Inn). Rumsval vid 3 pers: ${state.sim.roomModeOdd === 'Twin-rum' ? '2 separata rum' : '3-bäddsrum'}. Snitt/natt: Huvudgrupp ${fmtSek(b.main.avgNight)} | Kompis ${fmtSek(b.friend.avgNight)}.`;
     document.getElementById('hotels-tbody').innerHTML = visibleHotels.map(h => `
       <tr>
         <td><strong>${esc(h.label)}</strong></td>
