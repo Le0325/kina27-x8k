@@ -1,8 +1,8 @@
 // ============================================================================
-// KINA 2027 – OFFLINE SERVICE WORKER (v12)
+// KINA 2027 – OFFLINE SERVICE WORKER (v13)
 // ============================================================================
 
-const CACHE_NAME = 'kina2027-pwa-v12b';
+const CACHE_NAME = 'kina2027-pwa-v13';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -11,6 +11,13 @@ const CORE_ASSETS = [
   './data.js',
   './manifest.json',
   './icon.svg',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  './vendor/leaflet/leaflet.css',
+  './vendor/leaflet/leaflet.js',
+  './vendor/leaflet/images/layers.png',
+  './vendor/leaflet/images/layers-2x.png',
   './images/hero.jpg',
   './images/beijing.jpg',
   './images/xian.jpg',
@@ -56,22 +63,6 @@ self.addEventListener('fetch', event => {
           return res;
         })
         .catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
-    );
-    return;
-  }
-
-  if (url.hostname.includes('unpkg.com')) {
-    event.respondWith(
-      caches.match(req).then(hit => {
-        if (hit) return hit;
-        return fetch(req).then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(req, copy));
-          }
-          return res;
-        });
-      })
     );
   }
 });

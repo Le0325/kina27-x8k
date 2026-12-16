@@ -1,5 +1,5 @@
 // ============================================================================
-// KINA 2027 – APP-LOGIK v11 (0 emojis, SVG-ikoner, öppen tidslinje, delade platser)
+// KINA 2027 – APP-LOGIK v13 (1:1 Checklista↔Schema, lokal Leaflet, WCAG & mobil-UI)
 // ============================================================================
 
 (function () {
@@ -395,7 +395,7 @@
 
     const gridEl = document.getElementById('city-guides-grid');
     gridEl.innerHTML = DATA.cities.map((c, idx) => `
-      <article class="city-guide-card" data-open-city="${esc(c.name)}" tabindex="0" role="button" aria-label="Öppna ${esc(c.name)} i schemat">
+      <article class="city-guide-card" data-open-city="${esc(c.name)}">
         <div class="cg-media">
           ${c.image ? `<img class="cg-img" src="${esc(c.image)}" alt="${esc(c.name)}" loading="lazy" style="object-position:${esc(c.imagePos || 'center')}" />` : ''}
           <div class="cg-media-scrim" aria-hidden="true"></div>
@@ -425,7 +425,7 @@
 
           <div class="cg-foot">
             <span class="cg-travelers ${c.travelers.includes('Hela') ? 'is-all' : ''}">${esc(c.travelers)}</span>
-            <span class="cg-cta">Schema →</span>
+            <button type="button" class="cg-cta" data-open-city="${esc(c.name)}" aria-label="Öppna ${esc(c.name)} i schemat">Schema →</button>
           </div>
         </div>
       </article>
@@ -441,14 +441,6 @@
       }
       const card = e.target.closest('[data-open-city]');
       if (card) jumpToCityInSchedule(card.dataset.openCity);
-    });
-    gridEl.addEventListener('keydown', e => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      if (e.target.closest('[data-copy-cn]')) return;
-      const card = e.target.closest('[data-open-city]');
-      if (!card) return;
-      e.preventDefault();
-      jumpToCityInSchedule(card.dataset.openCity);
     });
   }
 
@@ -549,9 +541,9 @@
 
   function updateCountdown() {
     // Use China time (+08:00) during the trip so day number matches local Beijing/Yunnan date
-    const startCn = new Date('2027-06-11T00:00:00+08:00').getTime();
-    const endCn   = new Date('2027-07-11T23:59:59+08:00').getTime();
-    const depSe   = new Date('2027-06-11T00:00:00+02:00').getTime();
+    const startCn = new Date(`${DATA.meta.startDate || '2027-06-11'}T00:00:00+08:00`).getTime();
+    const endCn   = new Date(`${DATA.meta.endDate || '2027-07-11'}T23:59:59+08:00`).getTime();
+    const depSe   = new Date(DATA.meta.departureIso || '2027-06-11T00:00:00+02:00').getTime();
     const now     = Date.now();
     const lbl     = document.getElementById('countdown-label');
     const todayBtn = document.getElementById('btn-jump-today');
@@ -705,7 +697,7 @@
                 <span class="cg-num">${String(cityIdx).padStart(2, '0')}</span>
                 <div>
                   <h2 class="csh-title">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h2>
-                  <div class="csh-meta mono">${esc(c.dates)} • ${c.nights} nätter • ${esc(c.elevation)} • ${esc(c.temp)}</div>
+                  <div class="csh-meta mono">${esc(c.dates)} • ${c.nights} ${c.nights === 1 ? 'natt' : 'nätter'} • ${esc(c.elevation)} • ${esc(c.temp)}</div>
                 </div>
               </div>
               <span class="csh-travelers-tag">${esc(c.travelers)}</span>
@@ -1143,6 +1135,12 @@
     }
   }
 
+  function getModalFocusables(modalEl) {
+    if (!modalEl) return [];
+    const sel = 'button:not([disabled]):not([hidden]), a[href]:not([hidden]), input:not([disabled]):not([hidden]), select:not([disabled]):not([hidden]), [tabindex]:not([tabindex="-1"]):not([hidden])';
+    return Array.from(modalEl.querySelectorAll(sel)).filter(el => el.offsetParent !== null);
+  }
+
   function openModal(id) {
     const anyOpen = Array.from(document.querySelectorAll('.modal-backdrop')).some(m => !m.hidden);
     if (!anyOpen) lastFocusedBeforeModal = document.activeElement;
@@ -1151,6 +1149,8 @@
     if (!el) return;
     el.hidden = false;
     document.body.style.overflow = 'hidden';
+    const focusables = getModalFocusables(el);
+    if (focusables.length > 0) focusables[0].focus();
   }
 
   function openTaxiModal(items, badgeText = 'VISA FÖR CHAUFFÖREN', opts = {}) {
@@ -1267,7 +1267,11 @@
     document.querySelectorAll('[data-jump]').forEach(card => card.addEventListener('click', () => {
       if (card.dataset.jumpBview) {
         state.budgetView = card.dataset.jumpBview;
-        document.querySelectorAll('#budget-view-toggle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.bview === state.budgetView));
+        document.querySelectorAll('#budget-view-toggle .seg-btn').forEach(b => {
+          const isAct = b.dataset.bview === state.budgetView;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-selected', String(isAct));
+        });
         renderBudget();
       }
       switchTab(card.dataset.jump);
@@ -1312,6 +1316,22 @@
     document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) closeAllModals(); }));
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') { closeAllModals(); return; }
+      const openModalEl = Array.from(document.querySelectorAll('.modal-backdrop')).find(m => !m.hidden);
+      if (openModalEl && e.key === 'Tab') {
+        const focusables = getModalFocusables(openModalEl);
+        if (focusables.length > 0) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && (document.activeElement === first || !openModalEl.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && (document.activeElement === last || !openModalEl.contains(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
       const taxiModal = document.getElementById('modal-taxi');
       if (taxiModal && !taxiModal.hidden && state.taxiModalItems.length > 1) {
         if (e.key === 'ArrowRight') {

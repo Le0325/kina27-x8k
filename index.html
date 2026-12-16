@@ -9,7 +9,7 @@
 
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <meta name="theme-color" content="#0e0e0d" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -27,7 +27,7 @@
     })();
   </script>
 
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -45,7 +45,7 @@
         <button class="nav-pill active" data-tab="oversikt">Översikt</button>
         <button class="nav-pill" data-tab="schema">Schema <span class="nav-count">31</span></button>
         <button class="nav-pill" data-tab="budget">Budget</button>
-        <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/22</span></button>
+        <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/24</span></button>
       </nav>
 
       <div class="topbar-tools">
@@ -182,7 +182,7 @@
       <div class="section-header">
         <div>
           <h1>Schema &amp; Guidelines</h1>
-          <p class="muted"><span class="inline-dot amber"></span><strong>Fast</strong> = tåg &amp; bokade måsten. <span class="inline-dot terra"></span><strong>Släpp</strong> = biljettsläpp den dagen. Övriga dagar är fria förslag.</p>
+          <p class="muted"><span class="inline-dot amber"></span><strong>Fast</strong> = tåg &amp; bokade måsten. <span class="inline-dot terra"></span><strong>Släpp</strong> = kräver förbokning (blir grön <strong>Bokat</strong> via Checklista). Övriga dagar är fria förslag.</p>
         </div>
         <div class="toolbar-actions">
           <button class="btn btn-ghost btn-sm" id="btn-expand-all">Öppna alla</button>
@@ -235,7 +235,7 @@
         <div class="budget-big-num mono" id="b-hero-total">–</div>
         <div class="budget-breakdown-line">
           <span>Delsumma: <strong class="mono" id="b-hero-sub">–</strong></span>
-          <span>•</span>
+          <span class="breakdown-sep" aria-hidden="true">•</span>
           <span>Buffert (<span id="b-hero-bufpct">10</span>%): <strong class="mono" id="b-hero-buf">–</strong></span>
         </div>
         <div class="budget-perday-row" id="b-perday-row"></div>
@@ -394,7 +394,7 @@
 
       <div class="progress-strip">
         <div class="progress-card-top">
-          <strong id="chk-progress-title">0 av 22 klara</strong>
+          <strong id="chk-progress-title">0 av 24 klara</strong>
           <span class="mono big-pct" id="chk-progress-pct">0%</span>
         </div>
         <div class="progress-track"><div class="progress-fill jade" id="chk-progress-bar" style="width:0%"></div></div>
@@ -529,7 +529,7 @@
     <button type="button" class="toast-action" id="toast-undo" hidden>Ångra</button>
   </div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
