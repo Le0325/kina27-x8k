@@ -20,7 +20,6 @@ window.TRIP_DATA = {
   "params": {
     "mainGroupCount": 3,
     "friendCount": 1,
-    "roomModeOdd": "Twin-rum",
     "exchangeRate": 1.6,
     "bufferPct": 0.1,
     "paymentFeePct": 0.008,

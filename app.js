@@ -41,7 +41,6 @@
   }
 
   const defaultSim = {
-    roomModeOdd: DATA.params.roomModeOdd,
     exchangeRate: DATA.params.exchangeRate,
     foodPerDayCny: DATA.params.foodPerDayCny,
     bufferPct: Math.round(DATA.params.bufferPct * 100),
@@ -156,7 +155,6 @@
     const bufPct = state.sim.bufferPct / 100;
     const foodDay = state.sim.foodPerDayCny;
     const localDay = p.localTransportDayCny;
-    const roomMode = state.sim.roomModeOdd;
     const feePct = p.paymentFeePct;
     const nMain = p.mainGroupCount;
     const nFriend = p.friendCount;
@@ -165,9 +163,7 @@
       const travelers = h.friendIncluded ? (nMain + nFriend) : nMain;
       let perPersSek = 0;
       if (travelers > 0) {
-        const rooms = (roomMode === '3-bäddsrum' && travelers % 2 === 1 && travelers >= 3)
-          ? ((travelers - 3) / 2 + 1.3)
-          : Math.ceil(travelers / 2);
+        const rooms = Math.ceil(travelers / 2);
         perPersSek = (rooms * h.twinNightCny * h.nights / travelers) * fx;
       }
       return {
@@ -222,7 +218,7 @@
     const categories = [
       { key: 'flights',   name: 'Internationella Open-jaw-flyg', descMain: 'ARN→BJS & KMG→ARN, inkl. incheckat bagage', descFriend: 'ARN→CKG & KMG→ARN, inkl. incheckat bagage', descGroup: 'Open-jaw för 3 + 1 pers inkl. bagage', color: '#e25f4d', main: p.flightMainSek, friend: p.flightFriendSek },
       { key: 'food',      name: 'Mat & Dryck',                   descMain: `${foodDay} CNY/dag × ${p.mainDaysInChina} dgr i Kina`, descFriend: `${foodDay} CNY/dag × ${p.friendDaysInChina} dgr i Kina`, descGroup: `${foodDay} CNY/dag × 30 resp. 13 dgr`, color: '#e59a3a', main: foodMain, friend: foodFriend },
-      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      descMain: `${p.mainNights} nätter (${roomMode === 'Twin-rum' ? '2 rum hela vägen' : '3-bäddsrum vid 3 pers'})`, descFriend: `${p.friendNights} nätter (2 twin-rum / 4 pers)`, descGroup: `${p.mainNights} n huvudgrupp / ${p.friendNights} n kompis`, color: '#5b95ae', main: hotelMain, friend: hotelFriend },
+      { key: 'hotels',    name: 'Boende (3★ hotellkedjor)',      descMain: `${p.mainNights} nätter (2 rum hela vägen)`, descFriend: `${p.friendNights} nätter (2 twin-rum / 4 pers)`, descGroup: `${p.mainNights} n huvudgrupp / ${p.friendNights} n kompis`, color: '#5b95ae', main: hotelMain, friend: hotelFriend },
       { key: 'pretravel', name: 'Före avresa & Vacciner',        descMain: 'Twinrix + Tyfoid, eSIM, apotek, 3C-powerbank, försäkring', descFriend: 'Twinrix + Tyfoid, 15-dgr eSIM, apotek, 3C-powerbank, försäkring', descGroup: 'Vaccinationer, eSIM, apotek, 3C-powerbank & försäkring', color: '#8f7ec4', main: preTravelMain, friend: preTravelFriend },
       { key: 'activities',name: 'Aktiviteter & utflykter',       descMain: `Alla ${activityRows.length} aktiviteter inkl. valfria dagsturer`, descFriend: `Kompisens ${activityRows.filter(a => a.friendIncluded).length} aktiviteter (Chongqing–Kunming)`, descGroup: 'Alla aktiviteter inkl. valfria dagsturer', color: '#46b583', main: actMain, friend: actFriend },
       { key: 'domestic',  name: 'Snabbtåg i Kina',               descMain: 'Alla 11 tågsträckor inkl. dagsturer (12306)', descFriend: '4 tågsträckor i Yunnan (Chongqing → Kunming)', descGroup: 'Alla tågsträckor via Railway12306 (0 % avgift)', color: '#5ca3b0', main: domMain, friend: domFriend },
@@ -1133,7 +1129,7 @@
 
     document.getElementById('hotels-intro').textContent = isFriendView
       ? `3★ hotellkedjor (Hanting, Home Inn) • 12 nätter i Chongqing–Kunming (4 pers / 2 twin-rum). Snitt/natt: ${fmtSek(b.friend.avgNight)}.`
-      : `3★ hotellkedjor (Hanting, Home Inn). Rumsval vid 3 pers: ${state.sim.roomModeOdd === 'Twin-rum' ? '2 separata rum' : '3-bäddsrum'}. Snitt/natt: Huvudgrupp ${fmtSek(b.main.avgNight)} | Kompis ${fmtSek(b.friend.avgNight)}.`;
+      : `3★ hotellkedjor (Hanting, Home Inn) • 2 separata rum hela vägen. Snitt/natt: Huvudgrupp ${fmtSek(b.main.avgNight)} | Kompis ${fmtSek(b.friend.avgNight)}.`;
     document.getElementById('hotels-tbody').innerHTML = visibleHotels.map(h => `
       <tr>
         <td><strong>${esc(h.label)}</strong></td>
@@ -1718,13 +1714,11 @@
     });
 
     const syncSimInputs = () => {
-      document.getElementById('sim-room').value = state.sim.roomModeOdd;
       document.getElementById('sim-fx').value = state.sim.exchangeRate;
       document.getElementById('sim-food').value = state.sim.foodPerDayCny;
       document.getElementById('sim-buffer').value = state.sim.bufferPct;
     };
     syncSimInputs();
-    document.getElementById('sim-room').addEventListener('change', e => { state.sim.roomModeOdd = e.target.value; saveJson(STORAGE_KEYS.sim, state.sim); renderBudget(); });
     document.getElementById('sim-fx').addEventListener('input', e => { const v = parseFloat(e.target.value); if (v > 0) { state.sim.exchangeRate = v; saveJson(STORAGE_KEYS.sim, state.sim); renderBudget(); } });
     document.getElementById('sim-food').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v) && v >= 0) { state.sim.foodPerDayCny = v; saveJson(STORAGE_KEYS.sim, state.sim); renderBudget(); } });
     document.getElementById('sim-buffer').addEventListener('input', e => { const v = parseFloat(e.target.value); if (!isNaN(v) && v >= 0) { state.sim.bufferPct = v; saveJson(STORAGE_KEYS.sim, state.sim); renderBudget(); } });
