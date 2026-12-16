@@ -370,17 +370,17 @@
     const readout = document.getElementById('elev-readout');
     if (!el) return;
 
-    const points = [
-      { label: 'Beijing',     elev: 43,   temp: '28–34 °C', city: 'Beijing' },
-      { label: "Xi'an",       elev: 405,  temp: '29–35 °C', city: "Xi'an" },
-      { label: 'Chengdu',     elev: 500,  temp: '26–32 °C', city: 'Chengdu' },
-      { label: 'Chongqing',   elev: 260,  temp: '28–35 °C', city: 'Chongqing' },
-      { label: 'Dali',        elev: 2000, temp: '19–25 °C', city: 'Dali' },
-      { label: 'Lijiang',     elev: 2400, temp: '16–23 °C', city: 'Lijiang' },
-      { label: 'Jade Dragon', elev: 4680, temp: '~0–8 °C',  day: 24, peak: true },
-      { label: 'Shangri-La',  elev: 3280, temp: '9–20 °C',  city: 'Shangri-La' },
-      { label: 'Kunming',     elev: 1890, temp: '18–24 °C', city: 'Kunming' },
-    ];
+    const cityPts = DATA.cities.map(c => ({
+      label: c.name,
+      elev: parseInt(String(c.elevation || '0').replace(/\s+/g, ''), 10) || 0,
+      temp: c.temp,
+      city: c.name,
+    }));
+    const lijiangIdx = cityPts.findIndex(p => p.city === 'Lijiang');
+    const points = [...cityPts];
+    points.splice(lijiangIdx >= 0 ? lijiangIdx + 1 : 6, 0, {
+      label: 'Jade Dragon', elev: 4680, temp: '~0–8 °C', day: 24, peak: true,
+    });
 
     const W = 920, H = 196, padL = 46, padR = 46, padT = 26, baseY = 148, maxElev = 5000;
     const coords = points.map((p, i) => ({
@@ -400,18 +400,18 @@
             <stop offset="100%" stop-color="var(--terra)" stop-opacity="0.02"/>
           </linearGradient>
         </defs>
-        <rect x="${padL - 10}" y="${padT - 8}" width="${W - padL - padR + 20}" height="${y3000 - (padT - 8)}" class="elev-high-zone" />
-        <line x1="${padL - 10}" y1="${y3000}" x2="${W - padR + 10}" y2="${y3000}" class="elev-threshold" />
-        <text x="${padL - 6}" y="${y3000 - 5}" class="elev-thresh-lbl">3 000 m · HÖGHÖJDSZON</text>
-        <line x1="${padL - 10}" y1="${baseY}" x2="${W - padR + 10}" y2="${baseY}" class="elev-baseline" />
-        <polygon points="${areaPts}" fill="url(#elevFillGrad)" />
-        <polyline points="${linePts}" class="elev-line" fill="none" />
+        <rect x="${padL - 10}" y="${padT - 8}" width="${W - padL - padR + 20}" height="${y3000 - (padT - 8)}" class="elev-high-zone" pointer-events="none" />
+        <line x1="${padL - 10}" y1="${y3000}" x2="${W - padR + 10}" y2="${y3000}" class="elev-threshold" pointer-events="none" />
+        <text x="${padL - 6}" y="${y3000 - 5}" class="elev-thresh-lbl" pointer-events="none">3 000 m · HÖGHÖJDSZON</text>
+        <line x1="${padL - 10}" y1="${baseY}" x2="${W - padR + 10}" y2="${baseY}" class="elev-baseline" pointer-events="none" />
+        <polygon points="${areaPts}" fill="url(#elevFillGrad)" pointer-events="none" />
+        <polyline points="${linePts}" class="elev-line" fill="none" pointer-events="none" />
         ${coords.map((c, idx) => `
           <g class="elev-node ${c.peak ? 'is-peak' : ''}" data-elev-idx="${idx}" tabindex="0" role="button" aria-label="${esc(c.label)}, ${c.elev.toLocaleString('sv-SE')} meter över havet, ${esc(c.temp)}">
+            <rect x="${(c.x - 42).toFixed(1)}" y="${padT - 8}" width="84" height="${H - padT}" fill="transparent" />
             <line x1="${c.x}" y1="${c.y}" x2="${c.x}" y2="${baseY}" class="elev-drop" />
-            <circle cx="${c.x}" cy="${c.y}" r="20" fill="transparent" />
             <circle cx="${c.x}" cy="${c.y}" r="${c.peak ? 6 : 4.8}" class="elev-dot" />
-            <text x="${c.x}" y="${c.y - (c.peak ? 11 : 9)}" text-anchor="middle" class="elev-val">${c.elev.toLocaleString('sv-SE')} m</text>
+            <text x="${c.x}" y="${c.y - (c.peak ? 11 : 10)}" text-anchor="middle" class="elev-val">${c.elev.toLocaleString('sv-SE')} m</text>
             <text x="${c.x}" y="${baseY + 18}" text-anchor="middle" class="elev-city">${esc(c.label)}</text>
             <text x="${c.x}" y="${baseY + 32}" text-anchor="middle" class="elev-temp">${esc(c.temp)}</text>
           </g>
