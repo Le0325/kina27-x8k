@@ -1,8 +1,8 @@
 // ============================================================================
-// KINA 2027 – OFFLINE SERVICE WORKER (Final / v21)
+// KINA 2027 – OFFLINE SERVICE WORKER (Final-1.1 / v22)
 // ============================================================================
 
-const CACHE_NAME = 'kina2027-pwa-v21';
+const CACHE_NAME = 'kina2027-pwa-v22';
 const NETWORK_TIMEOUT_MS = 2800;
 
 const CORE_ASSETS = [

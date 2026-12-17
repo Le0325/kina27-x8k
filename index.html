@@ -206,6 +206,7 @@
         <div class="toolbar-actions">
           <button class="btn btn-ghost btn-sm" id="btn-expand-all">Öppna alla</button>
           <button class="btn btn-ghost btn-sm" id="btn-collapse-all">Fäll ihop</button>
+          <button class="btn btn-ghost btn-sm" id="btn-print-pdf" title="Skriv ut eller spara komplett schema och nödnummer som PDF">Spara PDF</button>
         </div>
       </div>
 
@@ -408,7 +409,10 @@
             <h1>Checklista</h1>
             <p class="tab-hero-sub">Sparas lokalt på din enhet. Tider före 12 jun är svensk tid, från 12 jun kinesisk tid.</p>
           </div>
-          <button class="btn btn-sm tab-hero-btn" id="btn-reset-checklist">Återställ</button>
+          <div class="tab-hero-actions">
+            <button class="btn btn-sm tab-hero-btn" id="btn-export-ics" title="Ladda ner biljettsläpp till Google eller Apple Kalender">Lägg i kalender (.ics)</button>
+            <button class="btn btn-sm tab-hero-btn" id="btn-reset-checklist">Återställ</button>
+          </div>
         </div>
       </div>
 
@@ -432,6 +436,7 @@
       <div id="checklist-groups" class="checklist-groups"></div>
     </section>
 
+    <section id="print-emergency-sheet" class="print-only" aria-hidden="true"></section>
   </main>
 
   <footer class="footer container">

@@ -1,5 +1,5 @@
 // ============================================================================
-// KINA 2027 – APP-LOGIK Final (v21) (Sammankopplad Ruttkarta ↔ Höjdprofil, 2-vägsbokning, galleri & budgetsimulator)
+// KINA 2027 – APP-LOGIK Final-1.1 (v22) (Sammankopplad Ruttkarta ↔ Höjdprofil, 2-vägsbokning, .ics-export & PDF-läge)
 // ============================================================================
 
 (function () {
@@ -1620,6 +1620,140 @@
         <span class="phrase-py">${esc(p.pinyin)}</span>
       </button>
     `).join('');
+
+    const printEl = document.getElementById('print-emergency-sheet');
+    if (printEl) {
+      printEl.innerHTML = `
+        <div class="print-sheet-head">
+          <h2>${esc(DATA.meta.title)} – Utskrift &amp; Nödnummer</h2>
+          <p class="mono">${esc(DATA.meta.subtitle)} • 11 jun – 11 jul 2027</p>
+        </div>
+        <div class="print-info-grid">
+          <div><strong>Visum &amp; marginal:</strong> ${esc(DATA.meta.visaSummary)}</div>
+          <div><strong>Tåg &amp; bagage:</strong> ${esc(DATA.meta.trainBaggageRule)}</div>
+        </div>
+        <div class="print-emerg-grid">
+          ${(DATA.emergencyContacts || []).map(c => `
+            <div class="print-emerg-item">
+              <strong class="mono">${esc(c.number)}</strong>
+              <span>${esc(c.label)}</span>
+              <span class="print-emerg-note">${esc(c.note)}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+  }
+
+  function icsEsc(str) {
+    return String(str ?? '')
+      .replace(/\\/g, '\\\\')
+      .replace(/;/g, '\\;')
+      .replace(/,/g, '\\,')
+      .replace(/\r?\n/g, '\\n');
+  }
+
+  function formatUtcIcs(dateObj) {
+    const pad = n => String(n).padStart(2, '0');
+    return `${dateObj.getUTCFullYear()}${pad(dateObj.getUTCMonth() + 1)}${pad(dateObj.getUTCDate())}T${pad(dateObj.getUTCHours())}${pad(dateObj.getUTCMinutes())}${pad(dateObj.getUTCSeconds())}Z`;
+  }
+
+  function nextDayYmd(y, m, d) {
+    const dt = new Date(Date.UTC(y, m - 1, d + 1));
+    const pad = n => String(n).padStart(2, '0');
+    return `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}`;
+  }
+
+  function buildBookingIcs(items) {
+    const dtstamp = formatUtcIcs(new Date());
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Kina 2027//Reseplan Final-1.1//SV',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:Kina 2027 – Biljettsläpp',
+    ];
+
+    items.forEach(item => {
+      const m = String(item.deadline || '').match(/(\d{4})-(\d{2})-(\d{2})(?:\s+(\d{2}):(\d{2}))?/);
+      if (!m) return;
+      const y = parseInt(m[1], 10);
+      const mo = parseInt(m[2], 10);
+      const da = parseInt(m[3], 10);
+      const hasTime = m[4] !== undefined && m[5] !== undefined;
+      const descParts = [
+        item.details,
+        `Gäller: ${item.appliesTo}`,
+        `Deadline: ${item.deadline}`,
+      ];
+      if (item.url) descParts.push(item.url);
+
+      lines.push('BEGIN:VEVENT');
+      lines.push(`UID:kina2027-${item.id}@le0325.github.io`);
+      lines.push(`DTSTAMP:${dtstamp}`);
+
+      if (hasTime) {
+        const hh = parseInt(m[4], 10);
+        const mm = parseInt(m[5], 10);
+        const tzOffsetHours = item.timezone === 'CN' ? 8 : 2; // CN = UTC+8, CEST = UTC+2
+        const startUtc = new Date(Date.UTC(y, mo - 1, da, hh - tzOffsetHours, mm, 0));
+        const endUtc = new Date(startUtc.getTime() + 30 * 60000);
+        lines.push(`DTSTART:${formatUtcIcs(startUtc)}`);
+        lines.push(`DTEND:${formatUtcIcs(endUtc)}`);
+        lines.push(`SUMMARY:${icsEsc(`Kina 2027: ${item.task}`)}`);
+        lines.push(`DESCRIPTION:${icsEsc(descParts.join('\n'))}`);
+        lines.push('BEGIN:VALARM');
+        lines.push('TRIGGER:-PT30M');
+        lines.push('ACTION:DISPLAY');
+        lines.push(`DESCRIPTION:${icsEsc(`Biljettsläpp om 30 min: ${item.task}`)}`);
+        lines.push('END:VALARM');
+        lines.push('BEGIN:VALARM');
+        lines.push('TRIGGER:-PT15M');
+        lines.push('ACTION:DISPLAY');
+        lines.push(`DESCRIPTION:${icsEsc(`Biljettsläpp om 15 min: ${item.task}`)}`);
+        lines.push('END:VALARM');
+      } else {
+        const ymd = `${m[1]}${m[2]}${m[3]}`;
+        lines.push(`DTSTART;VALUE=DATE:${ymd}`);
+        lines.push(`DTEND;VALUE=DATE:${nextDayYmd(y, mo, da)}`);
+        lines.push(`SUMMARY:${icsEsc(`Kina 2027: ${item.task}`)}`);
+        lines.push(`DESCRIPTION:${icsEsc(descParts.join('\n'))}`);
+        lines.push('BEGIN:VALARM');
+        lines.push('TRIGGER:PT8H');
+        lines.push('ACTION:DISPLAY');
+        lines.push(`DESCRIPTION:${icsEsc(`Idag: ${item.task}`)}`);
+        lines.push('END:VALARM');
+      }
+
+      lines.push('END:VEVENT');
+    });
+
+    lines.push('END:VCALENDAR');
+    return `${lines.join('\r\n')}\r\n`;
+  }
+
+  function exportBookingCalendarIcs() {
+    const isKompis = state.chkFilter === 'kompis';
+    const items = DATA.checklist.filter(item => {
+      const isRelease = item.category.startsWith('4.') || item.category.startsWith('5.');
+      if (!isRelease) return false;
+      if (isKompis) return item.appliesTo === 'Kompis' || item.appliesTo === 'Alla';
+      return true;
+    });
+    const ics = buildBookingIcs(items);
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = isKompis ? 'kina-2027-biljettslapp-kompis.ics' : 'kina-2027-biljettslapp.ics';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(isKompis
+      ? `Laddade ner ${items.length} biljettsläpp för Kompis (.ics)`
+      : `Laddade ner ${items.length} biljettsläpp (.ics)`);
   }
 
   // ==========================================================================
@@ -1884,6 +2018,10 @@
       }
       renderSchedule();
     });
+    const printBtn = document.getElementById('btn-print-pdf');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => window.print());
+    }
 
     // Budget
     document.getElementById('budget-view-toggle').addEventListener('click', e => {
@@ -1945,6 +2083,10 @@
       document.querySelectorAll('#chk-filter-bar .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
       renderChecklist();
     });
+    const icsBtn = document.getElementById('btn-export-ics');
+    if (icsBtn) {
+      icsBtn.addEventListener('click', exportBookingCalendarIcs);
+    }
     document.getElementById('btn-reset-checklist').addEventListener('click', () => {
       const prev = { ...state.checklistDone };
       if (Object.values(prev).filter(Boolean).length === 0) return;

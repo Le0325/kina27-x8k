@@ -1,5 +1,5 @@
 /* ============================================================================
-   KINA 2027 – SKARP REDAKTIONELL RESEAPP (Final / v21)
+   KINA 2027 – SKARP REDAKTIONELL RESEAPP (Final-1.1 / v22)
    0 emojis, skarpa SVG-ikoner, öppen tidslinje, sammansatta plats-komponenter.
    ============================================================================ */
 
@@ -912,6 +912,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .tab-hero-banner .seg-btn { color: rgba(244, 242, 236, 0.78); }
 .tab-hero-banner .seg-btn.active { background: #ffffff; color: #141312; }
+.tab-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .tab-hero-btn {
   background: rgba(14, 13, 12, 0.68);
   border: 1px solid rgba(255, 255, 255, 0.26);
@@ -1426,11 +1432,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   transition: background 0.14s;
 }
 .day-row:last-child { border-bottom: 0; }
+.day-row.is-fixed {
+  background: rgba(252, 243, 227, 0.44);
+  box-shadow: inset 2px 0 0 var(--amber-border);
+}
 .day-row.is-open {
   background: var(--surface);
   box-shadow: inset 2px 0 0 var(--terra);
 }
 .day-row.is-open.is-fixed {
+  background: var(--surface);
   box-shadow: inset 2px 0 0 var(--amber);
 }
 .day-row.collapsed .day-body { display: none; }
@@ -2328,6 +2339,12 @@ details[open] > summary .details-chevron { transform: rotate(180deg); color: var
     linear-gradient(180deg, rgba(12, 11, 10, 0.12) 0%, rgba(12, 11, 10, 0.70) 100%),
     linear-gradient(95deg, rgba(12, 11, 10, 0.84) 0%, rgba(12, 11, 10, 0.44) 50%, rgba(12, 11, 10, 0.16) 100%);
 }
+:root[data-theme="dark"] .day-row.is-fixed {
+  background: rgba(240, 168, 67, 0.045);
+}
+:root[data-theme="dark"] .day-row.is-open.is-fixed {
+  background: var(--surface);
+}
 :root[data-theme="dark"] .day-practical.alert,
 :root[data-theme="dark"] .fx-warning { color: #f7c982; }
 :root[data-theme="dark"] .seg-btn.active { background: #2c2a26; color: var(--text); }
@@ -2571,4 +2588,160 @@ details[open] > summary .details-chevron { transform: rotate(180deg); color: var
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ==================== UTSKRIFTS- / PDF-LÄGE (SVARTVITT NÖDFORMAT) ==================== */
+.print-only { display: none; }
+
+@media print {
+  @page { margin: 12mm 14mm; }
+
+  :root, :root[data-theme="dark"] {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --bg-subtle: #f4f4f4;
+    --border: #d0d0d0;
+    --border-strong: #999999;
+    --text: #111111;
+    --text-muted: #444444;
+    --text-light: #555555;
+    --terra: #111111;
+    --terra-soft: #f4f4f4;
+    --terra-border: #bbbbbb;
+    --amber: #111111;
+    --amber-soft: #f4f4f4;
+    --amber-border: #bbbbbb;
+    --jade: #111111;
+    --jade-soft: #f4f4f4;
+    --jade-border: #bbbbbb;
+    --slate: #111111;
+    --slate-soft: #f4f4f4;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+  }
+
+  .topbar,
+  .mobile-nav,
+  .schedule-bar,
+  .toolbar-actions,
+  .day-taxi-quick,
+  .taxi-btn,
+  .day-book-actions,
+  .day-photo-card,
+  .copy-ico-slot,
+  .ext-arrow,
+  .chevron,
+  .modal-backdrop,
+  .toast,
+  .csh-bg-img,
+  .csh-scrim,
+  .tab-hero-img,
+  .tab-hero-scrim,
+  .tab-hero-actions,
+  .tab-hero-banner .segmented,
+  .sim-details,
+  .mobile-scroll-hint {
+    display: none !important;
+  }
+
+  .container,
+  .main-content {
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: #ffffff !important;
+  }
+  .main-content {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+
+  /* Nödnummer & sammanfattning överst på sida 1 */
+  .print-only {
+    display: block !important;
+    order: -1;
+    border: 1px solid #999;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    break-inside: avoid;
+  }
+  .print-sheet-head h2 {
+    font-size: 14px !important;
+    margin-bottom: 2px;
+    color: #111 !important;
+  }
+  .print-sheet-head p {
+    font-size: 10px;
+    color: #444;
+    margin-bottom: 8px;
+  }
+  .print-info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 14px;
+    font-size: 10px;
+    padding: 6px 0;
+    border-top: 1px solid #ccc;
+    border-bottom: 1px solid #ccc;
+    margin-bottom: 8px;
+  }
+  .print-emerg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px 10px;
+    font-size: 10px;
+  }
+  .print-emerg-item {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+  .print-emerg-note { font-size: 9px; color: #555; }
+
+  /* Fäll ut alla dagar i schemat vid utskrift */
+  .day-row.collapsed .day-body { display: flex !important; }
+  .timeline-grouped { gap: 16px !important; }
+  .timeline-list { margin-left: 0 !important; border-left: 1px solid #bbb !important; }
+  .city-section-head {
+    min-height: 0 !important;
+    background: #f5f5f5 !important;
+    color: #111 !important;
+    border: 1px solid #999 !important;
+    margin-bottom: 4px !important;
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  .csh-content { padding: 8px 10px !important; gap: 4px !important; }
+  .csh-title, .csh-meta, .csh-vibe-bar, .csh-vibe-bar strong, .csh-travelers-tag, .bar-split.on-photo, .bar-split.on-photo .bar-split-cn {
+    color: #111 !important;
+    background: transparent !important;
+    text-shadow: none !important;
+    border-color: #bbb !important;
+  }
+  .csh-vibe-bar { border-top-color: #ccc !important; padding-top: 4px !important; }
+
+  .day-row,
+  .day-row.is-fixed,
+  .day-row.is-open {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border-bottom: 1px solid #ccc !important;
+    break-inside: avoid;
+  }
+  .day-header { padding: 6px 6px 4px 10px !important; }
+  .rail-dot { display: none !important; }
+  .day-body { padding: 2px 6px 8px 10px !important; gap: 5px !important; }
+  .day-body-main.has-photo { display: block !important; margin-bottom: 0 !important; }
+  .day-detail-grid { grid-template-columns: 1.5fr 1fr !important; gap: 10px !important; }
+  .day-practical.alert { background: #f4f4f4 !important; color: #111 !important; border-left: 2px solid #555 !important; padding: 4px 8px !important; }
+  .transit-strip { margin: 2px 6px 4px 10px !important; padding: 4px 8px !important; background: #f8f8f8 !important; border: 1px solid #bbb !important; }
+  .place-split { border-color: #bbb !important; }
+  .place-split-map, .place-split-copy { padding: 2px 5px !important; font-size: 9.5px !important; color: #111 !important; background: #fff !important; }
+  .footer { margin: 12px 0 0 !important; padding: 8px 0 0 !important; border-top: 1px solid #ccc !important; }
 }
