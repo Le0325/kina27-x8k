@@ -1,5 +1,5 @@
 // ============================================================================
-// KINA 2027 – APP-LOGIK v20 (Sammankopplad Ruttkarta ↔ Höjdprofil, 2-vägsbokning, galleri & budgetsimulator)
+// KINA 2027 – APP-LOGIK Final (v21) (Sammankopplad Ruttkarta ↔ Höjdprofil, 2-vägsbokning, galleri & budgetsimulator)
 // ============================================================================
 
 (function () {
@@ -744,22 +744,26 @@
     });
 
     const wpOverviewOffsets = {
-      jinshanling: [8, -8],
-      terracotta:  [15, -4],
-      leshan:      [-8, 10],
-      dazu:        [-15, -6],
-      jadedragon:  [15, -10],
-      pudacuo:     [16, -6],
+      jinshanling: [6, -6],
+      terracotta:  [16, -6],
+      leshan:      [-10, 6],
+      dazu:        [-8, -10],
+      jadedragon:  [22, 4],
+      pudacuo:     [22, -16],
+    };
+
+    const makeWpIcon = (wp, isOverview) => {
+      const [dx, dy] = isOverview ? (wpOverviewOffsets[wp.id] || [0, 0]) : [0, 0];
+      return L.divIcon({
+        className: '',
+        html: `<div class="waypoint-marker" aria-label="Utflykt: ${esc(wp.name)}"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8 - dx, 8 - dy],
+        popupAnchor: [dx, dy - 8],
+      });
     };
 
     (DATA.waypoints || []).forEach(wp => {
-      const [dx, dy] = wpOverviewOffsets[wp.id] || [0, 0];
-      const wpIcon = L.divIcon({
-        className: '',
-        html: `<div class="waypoint-marker" style="--wp-dx:${dx}px;--wp-dy:${dy}px" aria-label="Utflykt: ${esc(wp.name)}"></div>`,
-        iconSize: [16, 16],
-        iconAnchor: [8, 8],
-      });
       const elevBit = wp.elevationM ? ` • ${wp.elevationM.toLocaleString('sv-SE')} möh` : '';
       const wpImgHtml = wp.photo
         ? `<img class="wp-popup-img" src="${esc(wp.photo)}" alt="${esc(wp.name)}" />`
@@ -776,7 +780,7 @@
         </div>
       `;
       wp._marker = L.marker([wp.lat, wp.lng], {
-        icon: wpIcon,
+        icon: makeWpIcon(wp, true),
         title: `Utflykt: ${wp.name}`,
         alt: `Utflykt: ${wp.name}`,
         zIndexOffset: 620,
@@ -812,8 +816,16 @@
     allMapBounds = L.latLngBounds(allBoundsCoords);
     leafletMap.fitBounds(allMapBounds, { padding: [30, 30] });
 
+    let lastOverviewZoom = null;
     const syncOverviewZoomClass = () => {
-      mapEl.classList.toggle('is-overview-zoom', leafletMap.getZoom() <= 6);
+      const isOverview = leafletMap.getZoom() <= 6;
+      mapEl.classList.toggle('is-overview-zoom', isOverview);
+      if (isOverview !== lastOverviewZoom) {
+        lastOverviewZoom = isOverview;
+        (DATA.waypoints || []).forEach(wp => {
+          if (wp._marker) wp._marker.setIcon(makeWpIcon(wp, isOverview));
+        });
+      }
     };
     leafletMap.on('zoomend', syncOverviewZoomClass);
     syncOverviewZoomClass();
