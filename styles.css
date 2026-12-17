@@ -1433,16 +1433,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 .day-row:last-child { border-bottom: 0; }
 .day-row.is-fixed {
-  background: rgba(252, 243, 227, 0.44);
-  box-shadow: inset 2px 0 0 var(--amber-border);
+  background: var(--surface);
+  box-shadow: inset 3px 0 0 var(--amber);
+}
+.day-row.is-fixed .transit-strip {
+  background: var(--bg);
 }
 .day-row.is-open {
   background: var(--surface);
-  box-shadow: inset 2px 0 0 var(--terra);
+  box-shadow: inset 3px 0 0 var(--terra);
 }
 .day-row.is-open.is-fixed {
   background: var(--surface);
-  box-shadow: inset 2px 0 0 var(--amber);
+  box-shadow: inset 3px 0 0 var(--amber);
 }
 .day-row.collapsed .day-body { display: none; }
 .day-row.collapsed .chevron { transform: rotate(-90deg); }
@@ -2338,12 +2341,6 @@ details[open] > summary .details-chevron { transform: rotate(180deg); color: var
   background:
     linear-gradient(180deg, rgba(12, 11, 10, 0.12) 0%, rgba(12, 11, 10, 0.70) 100%),
     linear-gradient(95deg, rgba(12, 11, 10, 0.84) 0%, rgba(12, 11, 10, 0.44) 50%, rgba(12, 11, 10, 0.16) 100%);
-}
-:root[data-theme="dark"] .day-row.is-fixed {
-  background: rgba(240, 168, 67, 0.045);
-}
-:root[data-theme="dark"] .day-row.is-open.is-fixed {
-  background: var(--surface);
 }
 :root[data-theme="dark"] .day-practical.alert,
 :root[data-theme="dark"] .fx-warning { color: #f7c982; }
