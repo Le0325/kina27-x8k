@@ -10,10 +10,10 @@ window.TRIP_DATA = {
     "endDate": "2027-07-11",
     "departureIso": "2027-06-11T00:00:00+02:00",
     "sourceFile": "Kina 2027",
-    "lastSynced": "2026-12-16",
-    "visaSummary": "Svenskar reser visumfritt i max 30 dagar (t.o.m. 31 dec 2028). Vi landar 12 jun och flyger hem 11 jul – 1 dags marginal.",
+    "lastSynced": "2026-12-17",
+    "visaSummary": "Svenskar reser visumfritt i max 30 dagar (t.o.m. 31 dec 2028). Vi landar 12 jun och flyger hem 11 jul – 29 visumdagar (räknas fr.o.m. dagen efter inresa, sista lagliga utresedag 12 jul) = 1 dags marginal.",
     "groupSummary": "3 pers åker 11 jun–11 jul (29 nätter). 1 kompis hakar på i Chongqing 29 jun–11 jul (12 nätter).",
-    "trainBaggageRule": "Snabbtåg: kom 45–60 min innan, fysiskt pass gäller som biljett via manuella spärren (人工通道). Max 20 kg / L+B+H ≤ 130 cm, spray ≤ 150 ml, inga syrgasburkar, 3C-powerbank på inrikesflyg.",
+    "trainBaggageRule": "Snabbtåg: kom 45–60 min innan, fysiskt pass gäller som biljett via manuella spärren (人工通道). Biljetter på 12306 släpps 14 dagar före avresa (olika klockslag per avgångsstation). Max 20 kg / L+B+H ≤ 130 cm, spray ≤ 150 ml, inga syrgasburkar. 3C-powerbank krävs på kinesiska inrikesflyg (t.ex. inrikes anslutning hem från Kunming).",
     "chinaMapsTip": "Google Maps funkar dåligt på plats. Kör Amap eller Apple Maps i Kina, och klistra in de kinesiska namnen i DiDi.",
     "heroImage": "images/hero.jpg"
   },
@@ -48,7 +48,7 @@ window.TRIP_DATA = {
       "mustDo": "Kinesiska muren (Jinshanling) & Förbjudna staden",
       "mustEat": "Pekinganka, dumplings, Jianbing, lamm-hotpot",
       "bars": [
-        { "name": "Gulou", "cn": "鼓楼" },
+        { "name": "Gulou", "cn": "北京鼓楼" },
         { "name": "Shichahai", "cn": "什刹海" },
         { "name": "Sanlitun", "cn": "三里屯" }
       ],
@@ -131,7 +131,7 @@ window.TRIP_DATA = {
       "mustDo": "Hongyadong & kompisens ankomst",
       "mustEat": "Chongqing hotpot, Xiaomian, Kao Yu (grillad fisk)",
       "bars": [
-        { "name": "Jiu Jie (9th Street)", "cn": "九街" },
+        { "name": "Jiu Jie (9th Street)", "cn": "重庆九街" },
         { "name": "Hongyadong", "cn": "洪崖洞" }
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chongqing%2C+China",
@@ -164,7 +164,7 @@ window.TRIP_DATA = {
       "image": "images/dali.jpg",
       "imagePos": "center 18%",
       "gallery": [
-        { "src": "images/dali.jpg",         "caption": "De Tre Pagoderna", "pos": "center 18%" },
+        { "src": "images/dali.jpg",         "caption": "De tre pagoderna", "pos": "center 18%" },
         { "src": "images/dali-erhai.jpg",   "caption": "Erhai-sjön", "pos": "center 55%" },
         { "src": "images/dali-oldtown.jpg", "caption": "Dali Old Town – Södra porten", "pos": "center 42%" }
       ]
@@ -182,7 +182,7 @@ window.TRIP_DATA = {
       "travelers": "Hela gänget (4 pers)",
       "vibe": "Gamla stan vid foten av Jade Dragon, med lugnare Shuhe precis utanför.",
       "mustDo": "Jade Dragon Snow Mountain (4 680 möh)",
-      "mustEat": "Naxi revbensgryta, grillat fläsk (Kao Rou)",
+      "mustEat": "Naxi-revbensgryta, grillat fläsk (Kao Rou)",
       "bars": [
         { "name": "Shuhe Ancient Town", "cn": "束河古镇" }
       ],
@@ -234,9 +234,9 @@ window.TRIP_DATA = {
       "travelers": "Hela gänget (4 pers)",
       "vibe": "Sista natten före hemflyget – park, pubar på Wenlin Street och Yunnan-mat.",
       "mustDo": "Open-jaw hemflyg KMG → ARN (11 jul)",
-      "mustEat": "Yunnan svamp-hotpot, Cross-bridge noodles",
+      "mustEat": "Yunnan-svamphotpot, Cross-bridge noodles",
       "bars": [
-        { "name": "Wenlin Street", "cn": "文林街" }
+        { "name": "Wenlin Street", "cn": "昆明文林街" }
       ],
       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kunming%2C+Yunnan%2C+China",
       "image": "images/kunming.jpg",
@@ -383,7 +383,7 @@ window.TRIP_DATA = {
       "id": "leg-4",
       "label": "Chongqing West → Dali",
       "day": "Dag 19 (30 jun)",
-      "duration": "~7h15m • Direkttåg G/D",
+      "duration": "~7 h 15 min • Direkttåg G/D",
       "via": "via Zunyi, Guiyang, Qujing & Kunming",
       "path": [
         [29.563, 106.5516], [29.02, 106.666], [28.18, 106.827], [27.717, 106.969],
@@ -432,7 +432,7 @@ window.TRIP_DATA = {
   "usefulLinks": [
     {
       "label": "Digital China Arrival Card (NIA – gratis)",
-      "url": "https://s.nia.gov.cn/ArrivalCardFillingPC/entry-registation-home",
+      "url": "https://s.nia.gov.cn/ArrivalCardFillingPC/",
       "tag": "Inresa"
     },
     {
@@ -467,6 +467,8 @@ window.TRIP_DATA = {
       "nightsBookedHere": 0,
       "friendStatus": "Nej",
       "dayType": "fixed",
+      "bookingAlert": true,
+      "bookingChecklistIds": ["chk-14"],
       "transport": "Kvällsflyg från Arlanda (ARN)",
       "activities": "Avresa från Arlanda fredag kväll, ankomst Beijing på lördagen.",
       "practical": "Fyll i Digital China Arrival Card 24–72 h före ankomst. Flyget ska landa 12 jun lokal tid.",
@@ -487,8 +489,8 @@ window.TRIP_DATA = {
       "friendStatus": "Nej",
       "dayType": "guideline",
       "transport": "Airport Express / DiDi (~1 h)",
-      "activities": "Ankomst, incheckning för 5 nätter, köpa 3C-powerbank (Xiaomi/Anker) och käka i närområdet.",
-      "practical": "Aktivera Beijing Transit Card i Alipay.",
+      "activities": "Ankomst, incheckning för 5 nätter, köpa 3C-powerbank (Xiaomi/Anker, krav vid inrikes anslutning hem) och käka i närområdet.",
+      "practical": "Aktivera Beijing Transit Card i Alipay. Boka tåg Chengdu→Chongqing (26 jun) i 12306 idag (12 jun).",
       "foodToTry": "Dumplings",
       "places": [
         { "label": "Beijing centrum", "cn": "北京市中心", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Beijing%2C+China" }
@@ -511,7 +513,7 @@ window.TRIP_DATA = {
       "foodToTry": "Jianbing",
       "places": [
         { "label": "Shichahai", "cn": "什刹海", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Shichahai+Beijing" },
-        { "label": "Gulou", "cn": "鼓楼", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Drum+Tower+Beijing" },
+        { "label": "Gulou", "cn": "北京鼓楼", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Drum+Tower+Beijing" },
         { "label": "Lamatemplet", "cn": "雍和宫", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lama+Temple+Beijing" },
         { "label": "Sanlitun", "cn": "三里屯", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sanlitun+Beijing" }
       ]
@@ -549,10 +551,10 @@ window.TRIP_DATA = {
       "friendStatus": "Nej",
       "dayType": "fixed",
       "bookingAlert": true,
-      "bookingChecklistIds": ["chk-13"],
+      "bookingChecklistIds": ["chk-13", "chk-14b"],
       "transport": "Tunnelbana + promenad",
       "activities": "Himmelska fridens torg → Förbjudna staden (3–4 h) → utsikt från Jingshan Park. Fri kväll.",
-      "practical": "Förbjudna staden släpps 8 jun kl. 14:00 CEST (backup utan torgkö: via Donghuamen). Boka tåg Chongqing→Dali idag (15 jun).",
+      "practical": "Förbjudna staden släpps 8 jun kl. 14:00 CEST (backup utan torgkö: via Donghuamen).",
       "foodToTry": "Zhajiangmian",
       "places": [
         { "label": "Förbjudna staden", "cn": "故宫博物院", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Forbidden+City+Beijing" },
@@ -572,7 +574,7 @@ window.TRIP_DATA = {
       "dayType": "guideline",
       "transport": "Tunnelbana",
       "activities": "Valfritt: Himmelens tempel och/eller Sommarpalatset med båttur på Kunming-sjön. Annars öppen dag i stan.",
-      "practical": "",
+      "practical": "Boka tåg Chongqing→Dali (30 jun) i 12306 idag (16 jun) – bara ~2 direkttåg/dag.",
       "foodToTry": "Beijing lamm-hotpot",
       "places": [
         { "label": "Himmelens tempel", "cn": "天坛公园", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Temple+of+Heaven+Beijing" },
@@ -594,7 +596,7 @@ window.TRIP_DATA = {
       "transit": { "from": "Beijing West", "fromCn": "北京西站", "to": "Xi'an North", "toCn": "西安北站", "code": "Snabbtåg G", "duration": "~4,5 h" },
       "transport": "Snabbtåg G (~4,5 h)",
       "activities": "Tåg Beijing West → Xi'an North. Incheckning för 3 nätter och kväll i de muslimska kvarteren (Huimin & Sajinqiao).",
-      "practical": "Tåg bokas 2 jun (15 dgr innan). Ev. Sanxingdui-biljetter (22 jun) släpps ikväll kl. 20:00 CN.",
+      "practical": "Tåg bokas 3 jun (14 dgr före avresa). Ev. Sanxingdui-biljetter (22 jun) släpps ikväll kl. 20:00 CN.",
       "foodToTry": "Roujiamo & lammspett",
       "places": [
         { "label": "Beijing West Station", "cn": "北京西站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Beijing+West+Railway+Station" },
@@ -638,7 +640,7 @@ window.TRIP_DATA = {
       "dayType": "guideline",
       "transport": "Cykel / tunnelbana",
       "activities": "Valfritt: cykla runt antika stadsmuren (14 km), Big Wild Goose Pagoda och Tang Ever-Bright City på kvällen.",
-      "practical": "Cykelhyra kräver ~200 CNY deposition. Boka tåg Dali→Lijiang idag (19 jun).",
+      "practical": "Cykelhyra kräver ~200 CNY deposition.",
       "foodToTry": "Yangrou Paomo",
       "places": [
         { "label": "Xi'an stadsmur", "cn": "西安城墙永宁门", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Xi%27an+City+Wall" },
@@ -660,7 +662,7 @@ window.TRIP_DATA = {
       "transit": { "from": "Xi'an North", "fromCn": "西安北站", "to": "Chengdu East", "toCn": "成都东站", "code": "Snabbtåg G/D", "duration": "~3,5–4 h" },
       "transport": "Snabbtåg G/D (~3,5–4 h)",
       "activities": "Tåg till Chengdu och incheckning för 6 nätter. Kväll kring Jinli / Taikoo Li och Sichuan hotpot.",
-      "practical": "Tåg bokas 5 jun (15 dgr innan).",
+      "practical": "Tåg bokas 6 jun (14 dgr före avresa). Boka tåg Dali→Lijiang (4 jul) i 12306 idag (20 jun).",
       "foodToTry": "Sichuan hotpot",
       "places": [
         { "label": "Xi'an North Station", "cn": "西安北站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Xi%27an+North+Railway+Station" },
@@ -706,7 +708,7 @@ window.TRIP_DATA = {
       "bookingChecklistIds": ["chk-17"],
       "transport": "Regionaltåg 18 min + DiDi",
       "activities": "Valfri halvdag till Sanxingdui Museum (3 000 år gamla bronsmasker, inomhus med AC). Alternativt Wenshu-klostret och Kuanzhai Alley i stan.",
-      "practical": "Sanxingdui släpps 17 jun kl. 20:00 CN. Boka tåg Lijiang→Shangri-La (7 jul) idag.",
+      "practical": "Sanxingdui släpps 17 jun kl. 20:00 CN.",
       "foodToTry": "Dan Dan-nudlar",
       "places": [
         { "label": "Sanxingdui Museum", "cn": "三星堆博物馆", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Sanxingdui+Museum+Guanghan" },
@@ -725,7 +727,7 @@ window.TRIP_DATA = {
       "dayType": "guideline",
       "transport": "Metro / DiDi",
       "activities": "Helt öppen dag. Hotelltvätt vid behov och barer/klubbar längs Jiuyanqiao på kvällen.",
-      "practical": "",
+      "practical": "Boka tåg Lijiang→Shangri-La (7 jul) i 12306 idag (23 jun).",
       "foodToTry": "Gongbao Ji Ding",
       "places": [
         { "label": "Jiuyanqiao", "cn": "九眼桥酒吧街", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jiuyanqiao+Bar+Street+Chengdu" }
@@ -763,7 +765,7 @@ window.TRIP_DATA = {
       "dayType": "guideline",
       "transport": "Metro till Xipu + tåg 25 min",
       "activities": "Valfri dagstur till det 2 200 år gamla bevattningssystemet i Dujiangyan och Nanqiao-bron, eller fri dag i Chengdu.",
-      "practical": "Boka tåg Shangri-La → Kunming (10 jul) i 12306 idag (25 jun).",
+      "practical": "",
       "foodToTry": "Sichuan-husmanskost",
       "places": [
         { "label": "Dujiangyan", "cn": "都江堰景区", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dujiangyan+Irrigation+System+Sichuan" }
@@ -785,13 +787,13 @@ window.TRIP_DATA = {
       "transit": { "from": "Chengdu East", "fromCn": "成都东站", "to": "Chongqing West", "toCn": "重庆西站", "code": "Snabbtåg G", "duration": "~1 h 15 min" },
       "transport": "Direktsnabbtåg G (~1 h 15 min)",
       "activities": "Tåg direkt till Chongqing, incheckning för 4 nätter. Hongyadong från Qiansimen-bron, hotpot och uteliv i Jiu Jie.",
-      "practical": "Tåg bokas 11 jun (15 dgr innan).",
+      "practical": "Tåg bokas 12 jun (14 dgr före avresa). Boka tåg Shangri-La→Kunming (10 jul) i 12306 idag (26 jun).",
       "foodToTry": "Chongqing hotpot",
       "places": [
         { "label": "Chengdu East Station", "cn": "成都东站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chengdu+East+Railway+Station" },
         { "label": "Chongqing West Station", "cn": "重庆西站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chongqing+West+Railway+Station" },
         { "label": "Hongyadong", "cn": "洪崖洞", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Hongyadong+Chongqing" },
-        { "label": "Jiu Jie (9th Street)", "cn": "九街", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jiu+Jie+9th+Street+Chongqing" }
+        { "label": "Jiu Jie (9th Street)", "cn": "重庆九街", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jiu+Jie+9th+Street+Chongqing" }
       ]
     },
     {
@@ -845,9 +847,11 @@ window.TRIP_DATA = {
       "nightsBookedHere": 0,
       "friendStatus": "Ja",
       "dayType": "fixed",
+      "bookingAlert": true,
+      "bookingChecklistIds": ["chk-21"],
       "transport": "Tunnelbana / DiDi",
       "activities": "Fri dag för huvudgruppen. Kompisen landar CKG sen e.m./kväll → gemensam middag, Hongyadong och kväll i Jiu Jie.",
-      "practical": "Kompisen köper 3C-powerbank här (kan ev. flyga 27 jun för en extra natt i Chongqing).",
+      "practical": "Kompisen köper 3C-powerbank här vid inrikes anslutning hem från Kunming (kan ev. flyga 27 jun för en extra natt i Chongqing).",
       "foodToTry": "Chongqing hotpot",
       "places": [
         { "label": "Chongqing Airport (CKG)", "cn": "重庆江北国际机场", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chongqing+Jiangbei+International+Airport" },
@@ -870,7 +874,7 @@ window.TRIP_DATA = {
       "transit": { "from": "Chongqing West", "fromCn": "重庆西站", "to": "Dali Station", "toCn": "大理站", "code": "Direkttåg G/D", "duration": "~7 h 15 min" },
       "transport": "Direkttåg G/D (~7 h 15 min)",
       "activities": "Direkttåg till Yunnan (2 000 möh). Incheckning för 4 nätter och kväll i Dali Old Town / Renmin Lu.",
-      "practical": "Endast ~2 direkttåg/dag (~06:41 och ~13:30) – bokas 15 jun.",
+      "practical": "Endast ~2 direkttåg/dag (~06:41 och ~13:30) – bokas 16 jun (14 dgr före avresa).",
       "foodToTry": "Erkuai",
       "places": [
         { "label": "Chongqing West Station", "cn": "重庆西站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Chongqing+West+Railway+Station" },
@@ -901,22 +905,22 @@ window.TRIP_DATA = {
     },
     {
       "day": 21,
-      "photo": {"src":"images/dali.jpg","caption":"De Tre Pagoderna i Dali","pos":"center 22%"},
+      "photo": {"src":"images/dali.jpg","caption":"De tre pagoderna i Dali","pos":"center 22%"},
       "date": "2027-07-02",
       "weekday": "Fre",
-      "title": "Tre Pagoderna & Cangshan",
+      "title": "De tre pagoderna & Cangshan",
       "cityId": "dali",
       "hotelCity": "Dali",
       "nightsBookedHere": 0,
       "friendStatus": "Ja",
       "dayType": "guideline",
       "transport": "DiDi + linbana",
-      "activities": "Valfritt: Chongsheng-templet (De Tre Pagoderna) och linbana upp på Cangshan-berget (taoistiska Zhonghe-templet / Ximatan). Barer längs Renmin Lu på kvällen.",
+      "activities": "Valfritt: Chongsheng-templet (De tre pagoderna) och linbana upp på Cangshan-berget (taoistiska Zhonghe-templet / Ximatan). Barer längs Renmin Lu på kvällen.",
       "practical": "Ev. förbokning till Pudacuo (9 jul) öppnar idag (2 jul).",
       "foodToTry": "Bai-fiskgryta",
       "places": [
-        { "label": "De Tre Pagoderna", "cn": "崇圣寺三塔", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Three+Pagodas+of+Chongsheng+Temple+Dali" },
-        { "label": "Cangshan Mountain", "cn": "苍山索道", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Cangshan+Mountain+Dali" }
+        { "label": "De tre pagoderna", "cn": "崇圣寺三塔", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Three+Pagodas+of+Chongsheng+Temple+Dali" },
+        { "label": "Cangshan (Ximatan-linbanan)", "cn": "苍山洗马潭索道", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Cangshan+Mountain+Dali" }
       ]
     },
     {
@@ -953,8 +957,8 @@ window.TRIP_DATA = {
       "transit": { "from": "Dali Station", "fromCn": "大理站", "to": "Lijiang Station", "toCn": "丽江站", "code": "Snabbtåg C", "duration": "~2 h" },
       "transport": "Snabbtåg C (~2 h)",
       "activities": "Tåg upp till Lijiang (2 400 möh), incheckning för 3 nätter. Promenad i gamla stan och Black Dragon Pool.",
-      "practical": "Tåg bokas 19 jun. Ev. Diamox påbörjas idag (24 h före 4 680 m).",
-      "foodToTry": "Naxi griskött (Kao Rou)",
+      "practical": "Tåg bokas 20 jun (14 dgr före avresa). Ev. Diamox påbörjas idag (24 h före 4 680 m).",
+      "foodToTry": "Naxi-griskött (Kao Rou)",
       "places": [
         { "label": "Dali Railway Station", "cn": "大理站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dali+Railway+Station+Yunnan" },
         { "label": "Lijiang Railway Station", "cn": "丽江站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lijiang+Railway+Station+Yunnan" },
@@ -978,9 +982,9 @@ window.TRIP_DATA = {
       "transport": "Buss 101 / delad bil (~45 min) + linbana",
       "activities": "Glacier Park-linbanan (4 506–4 680 möh) och Blue Moon Valley. Vid moln eller slutsålt: Spruce Meadow (3 240 m) eller byt dag till imorgon.",
       "practical": "Släpps 28 jun kl. 20:00 CN – sikta på tidig morgonslot. Packa skaljacka, mössa och vantar.",
-      "foodToTry": "Naxi revbensgryta",
+      "foodToTry": "Naxi-revbensgryta",
       "places": [
-        { "label": "Jade Dragon Mountain", "cn": "玉龙雪山冰川公园", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jade+Dragon+Snow+Mountain+Lijiang" },
+        { "label": "Jade Dragon (besökscenter)", "cn": "玉龙雪山游客中心", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jade+Dragon+Snow+Mountain+Lijiang" },
         { "label": "Blue Moon Valley", "cn": "蓝月谷", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Blue+Moon+Valley+Lijiang" }
       ]
     },
@@ -989,7 +993,7 @@ window.TRIP_DATA = {
       "photo": {"src":"images/lijiang-oldtown.jpg","caption":"Lijiang Old Town","pos":"center 50%"},
       "date": "2027-07-06",
       "weekday": "Tis",
-      "title": "Fri dag, Shuhe & väder-backup",
+      "title": "Fri dag, Shuhe & reservdag",
       "cityId": "lijiang",
       "hotelCity": "Lijiang",
       "nightsBookedHere": 0,
@@ -998,7 +1002,7 @@ window.TRIP_DATA = {
       "transport": "DiDi / promenad",
       "activities": "Reservdag för Jade Dragon vid dåligt väder, annars öppen dag i lugnare Shuhe Ancient Town.",
       "practical": "",
-      "foodToTry": "Yunnan grillspett",
+      "foodToTry": "Yunnan-grillspett",
       "places": [
         { "label": "Shuhe Ancient Town", "cn": "束河古镇", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Shuhe+Ancient+Town+Lijiang" }
       ]
@@ -1019,7 +1023,7 @@ window.TRIP_DATA = {
       "transit": { "from": "Lijiang Station", "fromCn": "丽江站", "to": "Shangri-La Station", "toCn": "香格里拉站", "code": "Snabbtåg C", "duration": "~1 h 15 min" },
       "transport": "Snabbtåg C (~1 h 15 min)",
       "activities": "Direkttåg upp till Shangri-La (3 280 möh). Incheckning för 3 nätter, Dukezong Old Town och stora bönehjulet vid Guishan-templet på kvällen.",
-      "practical": "Tåg bokas 22 jun.",
+      "practical": "Tåg bokas 23 jun (14 dgr före avresa).",
       "foodToTry": "Yak-hotpot & smörte",
       "places": [
         { "label": "Lijiang Railway Station", "cn": "丽江站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lijiang+Railway+Station+Yunnan" },
@@ -1084,14 +1088,14 @@ window.TRIP_DATA = {
       "bookingChecklistIds": ["chk-20"],
       "transit": { "from": "Shangri-La Station", "fromCn": "香格里拉站", "to": "Kunming Station", "toCn": "昆明站", "code": "Snabbtåg C", "duration": "~5 h" },
       "transport": "Snabbtåg C (~5 h)",
-      "activities": "Tåg ned till Kunming (1 890 möh). Incheckning sista natten, Green Lake Park, Yunnan svamp-hotpot och pubar på Wenlin Street.",
-      "practical": "Tåg bokas 25 jun.",
-      "foodToTry": "Yunnan svamp-hotpot",
+      "activities": "Tåg ned till Kunming (1 890 möh). Incheckning sista natten, Green Lake Park, Yunnan-svamphotpot och pubar på Wenlin Street.",
+      "practical": "Tåg bokas 26 jun (14 dgr före avresa).",
+      "foodToTry": "Yunnan-svamphotpot",
       "places": [
         { "label": "Shangri-La Station", "cn": "香格里拉站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Shangri-La+Railway+Station+Yunnan" },
         { "label": "Kunming Station", "cn": "昆明站", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Kunming+Railway+Station" },
         { "label": "Green Lake Park", "cn": "昆明翠湖公园", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Green+Lake+Park+Kunming" },
-        { "label": "Wenlin Street", "cn": "文林街", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Wenlin+Street+Kunming" }
+        { "label": "Wenlin Street", "cn": "昆明文林街", "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Wenlin+Street+Kunming" }
       ]
     },
     {
@@ -1105,7 +1109,7 @@ window.TRIP_DATA = {
       "friendStatus": "Ja",
       "dayType": "fixed",
       "transport": "Open-jaw KMG → ARN",
-      "activities": "Gemensam hemresa direkt från Kunming. 30 dagar i Kina = 1 dags marginal till visumgränsen.",
+      "activities": "Gemensam hemresa direkt från Kunming. 29 visumdagar i Kina (räknas fr.o.m. dagen efter inresa, sista lagliga utresedag 12 jul) = 1 dags marginal.",
       "practical": "Var på KMG 3 h före avgång.",
       "foodToTry": "-",
       "places": [
@@ -1128,11 +1132,12 @@ window.TRIP_DATA = {
     { "id": "act-12", "region": "Chengdu",    "name": "Dujiangyan bevattningssystem",                     "friendIncluded": false, "entryCny": 80.0,  "extraCny": 20.0,  "notes": "Valfri • 80 entré + 20 parkbuss.",                         "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dujiangyan+Irrigation+System+Sichuan" },
     { "id": "act-13", "region": "Chengdu",    "name": "Qingyang taoisttempel & Wenshu-klostret",          "friendIncluded": false, "entryCny": 10.0,  "extraCny": 0.0,   "notes": "Valfri • 10 CNY taoisttempel, kloster gratis.",            "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Qingyang+Palace+Chengdu" },
     { "id": "act-14", "region": "Chengdu",    "name": "People's Park, Taikoo Li & Jiuyanqiao",            "friendIncluded": false, "entryCny": 0.0,   "extraCny": 40.0,  "notes": "Ca 40 CNY för te i parken.",                               "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jiuyanqiao+Bar+Street+Chengdu" },
-    { "id": "act-15", "region": "Chongqing",  "name": "Hongyadong, Liziba, Ciqikou & Jiu Jie",            "friendIncluded": true,  "entryCny": 0.0,   "extraCny": 0.0,   "notes": "Gratis.",                                                  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Hongyadong+Chongqing" },
+    { "id": "act-15", "region": "Chongqing",  "name": "Hongyadong & Jiu Jie",                             "friendIncluded": true,  "entryCny": 0.0,   "extraCny": 0.0,   "notes": "Gratis.",                                                  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Hongyadong+Chongqing" },
+    { "id": "act-15b","region": "Chongqing",  "name": "Liziba Monorail & Ciqikou Old Town",               "friendIncluded": false, "entryCny": 0.0,   "extraCny": 0.0,   "notes": "Gratis (Dag 16, före kompisens ankomst).",                 "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Liziba+Station+Chongqing" },
     { "id": "act-16", "region": "Chongqing",  "name": "Yangtze River Cableway",                           "friendIncluded": false, "entryCny": 0.0,   "extraCny": 50.0,  "notes": "Valfri • 30 enkel / 50 t/r.",                              "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Yangtze+River+Cableway+Chongqing" },
     { "id": "act-17", "region": "Chongqing",  "name": "Dazu Rock Carvings (Baodingshan)",                 "friendIncluded": false, "entryCny": 115.0, "extraCny": 40.0,  "notes": "Valfri • 115 entré + 40 transfer från Dazu South.",        "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dazu+Rock+Carvings+Baodingshan+Chongqing" },
     { "id": "act-18", "region": "Dali",       "name": "Erhai-sjön (cykel / elcykel)",                     "friendIncluded": true,  "entryCny": 0.0,   "extraCny": 40.0,  "notes": "Valfri • Ca 30–40 CNY/dag.",                               "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Caicun+Wharf+Erhai+Lake+Dali" },
-    { "id": "act-19", "region": "Dali",       "name": "De Tre Pagoderna & Cangshan-linbana",              "friendIncluded": true,  "entryCny": 121.0, "extraCny": 240.0, "notes": "Valfri • 121 entré + linbana.",                            "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Three+Pagodas+of+Chongsheng+Temple+Dali" },
+    { "id": "act-19", "region": "Dali",       "name": "De tre pagoderna & Cangshan-linbana",              "friendIncluded": true,  "entryCny": 121.0, "extraCny": 240.0, "notes": "Valfri • 121 entré + linbana.",                            "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Three+Pagodas+of+Chongsheng+Temple+Dali" },
     { "id": "act-20", "region": "Dali",       "name": "Dali Old Town, Renmin Lu & Xizhou",                "friendIncluded": true,  "entryCny": 0.0,   "extraCny": 0.0,   "notes": "Gratis.",                                                  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Dali+Ancient+City+Yunnan" },
     { "id": "act-21", "region": "Lijiang",    "name": "Lijiang Old Town, Black Dragon Pool & Shuhe",      "friendIncluded": true,  "entryCny": 50.0,  "extraCny": 0.0,   "notes": "50 CNY underhållsavgift (inkl. Black Dragon Pool).",       "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Lijiang+Old+Town+Yunnan" },
     { "id": "act-22", "region": "Lijiang",    "name": "Jade Dragon Snow Mountain & Blue Moon Valley",     "friendIncluded": true,  "entryCny": 100.0, "extraCny": 220.0, "notes": "100 entré + linbana + buss. Släpps 28 jun kl. 20:00 CN.",  "mapsUrl": "https://www.google.com/maps/search/?api=1&query=Jade+Dragon+Snow+Mountain+Lijiang" },
@@ -1170,7 +1175,7 @@ window.TRIP_DATA = {
       { "id": "pre-1", "name": "Vaccinationer (Twinrix + Tyfoid)",       "details": "2 doser Twinrix + 1 dos Tyfoid",                       "type": "Pre-travel", "mainSek": 1900.0, "friendSek": 1900.0, "cnyFixed": null, "includeInPaymentFee": false, "note": "Kolla lokal vaccinationsmottagning." },
       { "id": "pre-2", "name": "eSIM + Backup-eSIM",                     "details": "30-dgr resp. 15-dgr Kina/HK-eSIM + backup",            "type": "Pre-travel", "mainSek": 350.0,  "friendSek": 230.0,  "cnyFixed": null, "includeInPaymentFee": false, "note": "LetsVPN nedstängt i Kina 2026." },
       { "id": "pre-3", "name": "Reseapotek & småprylar",                 "details": "Dimor, Resorb, Compeed, SPF, myggmedel, drybags m.m.", "type": "Pre-travel", "mainSek": 950.0,  "friendSek": 750.0,  "cnyFixed": null, "includeInPaymentFee": false, "note": "Exkl. ryggsäck, skor och jacka." },
-      { "id": "pre-4", "name": "3C-märkt Powerbank (köps i Kina)",       "details": "Xiaomi/Anker 10–20 000 mAh (~130 CNY)",                "type": "Pre-travel", "mainSek": 208.0,  "friendSek": 208.0,  "cnyFixed": 130,  "includeInPaymentFee": true,  "note": "Krav på kinesiska inrikesflyg." },
+      { "id": "pre-4", "name": "3C-märkt Powerbank (köps i Kina)",       "details": "Xiaomi/Anker 10–20 000 mAh (~130 CNY)",                "type": "Pre-travel", "mainSek": 208.0,  "friendSek": 208.0,  "cnyFixed": 130,  "includeInPaymentFee": true,  "note": "Krav på kinesiska inrikesflyg (t.ex. vid inrikes anslutning hem från Kunming)." },
       { "id": "pre-5", "name": "Reseförsäkring (höghöjdstillägg)",       "details": "Ev. tillägg över 3 000–4 500 möh",                     "type": "Pre-travel", "mainSek": 450.0,  "friendSek": 450.0,  "cnyFixed": null, "includeInPaymentFee": false, "note": "Kolla hemförsäkringen först." },
       { "id": "pre-7", "name": "Tvätt under resan",                      "details": "Hotelltvättmaskiner under resan",                      "type": "Löpande",    "mainSek": 300.0,  "friendSek": 150.0,  "cnyFixed": null, "includeInPaymentFee": true,  "note": "" },
       { "id": "pre-8", "name": "Ev. Diamox-recept",                      "details": "Läkarbesök och recept inför 3 280–4 680 möh",          "type": "Löpande",    "mainSek": 350.0,  "friendSek": 350.0,  "cnyFixed": null, "includeInPaymentFee": false, "note": "" }
@@ -1179,33 +1184,34 @@ window.TRIP_DATA = {
   "checklist": [
     { "id": "chk-1",  "category": "1. Hälsa & Pass",                  "task": "Vaccination (Twinrix + Tyfoid)",                                 "appliesTo": "Alla",       "details": "Kolla även grundskydd (stelkramp/polio/MPR) hos lokal vaccinationsmottagning.",                        "deadline": "Dec 2026 – Apr 2027", "timezone": "" },
     { "id": "chk-2",  "category": "1. Hälsa & Pass",                  "task": "Passgiltighet (minst till jan 2028)",                            "appliesTo": "Alla",       "details": "Kontrollera att passen är hela och giltiga minst 6 månader efter inresa.",                            "deadline": "Mars 2027",           "timezone": "" },
-    { "id": "chk-3",  "category": "1. Hälsa & Pass",                  "task": "Reseförsäkring (>4 500 möh) & ev. Diamox",                       "appliesTo": "Alla",       "details": "Kolla med hemförsäkringen att 4 680 möh ingår. Fixa ev. Diamox och ev. studentintyg.",                "deadline": "Apr–Maj 2027",        "timezone": "" },
+    { "id": "chk-3",  "category": "1. Hälsa & Pass",                  "task": "Reseförsäkring (>4 500 möh) & ev. Diamox",                       "appliesTo": "Alla",       "details": "Kolla med hemförsäkringen att 4 680 möh ingår. Fixa ev. Diamox och studentintyg.",                    "deadline": "Apr–Maj 2027",        "timezone": "" },
     { "id": "chk-4",  "category": "1. Hälsa & Pass",                  "task": "Dubbelkolla visumfri 30-dagarsregel",                            "appliesTo": "Alla",       "details": "Svenskar reser visumfritt ≤ 30 dgr t.o.m. 31 dec 2028 – stäm av mot UD 1 månad innan.",               "deadline": "Maj 2027",            "timezone": "", "url": "https://www.swedenabroad.se/sv/om-utlandet-f%C3%B6r-svenska-medborgare/kina/", "urlLabel": "UD Kina" },
     { "id": "chk-5",  "category": "2. Flyg, Tåg & Hotell",            "task": "Boka Open-jaw-flyg (från Arlanda)",                              "appliesTo": "Alla",       "details": "Huvudgrupp: ARN→BJS (11 jun, landa 12 jun) & KMG→ARN (11 jul). Kompis: ARN→CKG (28 el. 27 jun) & KMG→ARN.", "deadline": "Jan–Apr 2027", "timezone": "" },
     { "id": "chk-7",  "category": "2. Flyg, Tåg & Hotell",            "task": "Boka avbokningsbara 3★ hotell (8 städer)",                       "appliesTo": "Alla",       "details": "Hanting / Home Inn via Trip.com med filtret 'Accepts Foreigners'. 2 separata rum hela vägen.",       "deadline": "Apr–Maj 2027",        "timezone": "", "url": "https://www.trip.com/", "urlLabel": "Trip.com" },
     { "id": "chk-8",  "category": "3. Betalning & Appar",             "task": "Revolut/Wise + Alipay & WeChat Pay",                             "appliesTo": "Alla",       "details": "Passverifiera apparna i Sverige och koppla två kort. Växla CNY på vardagar och håll köp ≤ 200 CNY. Alipay Transit Card aktiveras separat per ny stad.",  "deadline": "Maj 2027",            "timezone": "" },
-    { "id": "chk-9",  "category": "3. Betalning & Appar",             "task": "Appar: Railway12306, Amap, DiDi, eSIM & offline-översättning",   "appliesTo": "Alla",       "details": "Passverifiera 12306 före 2 jun. Köp Kina/HK-eSIM + backup (ej LetsVPN). Ladda ner kinesiska offline i Google Translate/Pleco och spara skärmdumpar på pass & hotelladresser.", "deadline": "Maj – 1 v innan",  "timezone": "", "url": "https://www.12306.cn/en/index.html", "urlLabel": "Railway12306" },
-    { "id": "chk-10", "category": "4. Biljettsläpp – Före resan",     "task": "Tåg: Beijing → Xi'an (17 jun)",                                  "appliesTo": "Huvudgrupp", "details": "Railway12306, 15 dgr innan (0 % avgift).",                                                            "deadline": "2027-06-02",          "timezone": "" },
-    { "id": "chk-11", "category": "4. Biljettsläpp – Före resan",     "task": "Tåg: Xi'an → Chengdu (20 jun)",                                  "appliesTo": "Huvudgrupp", "details": "Railway12306, 15 dgr innan.",                                                                         "deadline": "2027-06-05",          "timezone": "" },
+    { "id": "chk-9",  "category": "3. Betalning & Appar",             "task": "Appar: Railway12306, Amap, DiDi, eSIM & offline-översättning",   "appliesTo": "Alla",       "details": "Passverifiera 12306 före 3 jun. Köp Kina/HK-eSIM + backup (ej LetsVPN). Ladda ner kinesiska offline i Google Translate/Pleco och spara skärmdumpar på pass & hotelladresser.", "deadline": "Maj – 1 v innan",  "timezone": "", "url": "https://www.12306.cn/en/index.html", "urlLabel": "Railway12306" },
+    { "id": "chk-10", "category": "4. Biljettsläpp – Före resan",     "task": "Tåg: Beijing → Xi'an (17 jun)",                                  "appliesTo": "Huvudgrupp", "details": "Railway12306, 14 dgr före avresa (0 % avgift; släpptiden på dagen varierar per avgångsstation).",     "deadline": "2027-06-03",          "timezone": "" },
+    { "id": "chk-11", "category": "4. Biljettsläpp – Före resan",     "task": "Tåg: Xi'an → Chengdu (20 jun)",                                  "appliesTo": "Huvudgrupp", "details": "Railway12306, 14 dgr före avresa.",                                                                   "deadline": "2027-06-06",          "timezone": "" },
     { "id": "chk-12", "category": "4. Biljettsläpp – Före resan",     "task": "Chengdu Panda Base – morgonslot (21 jun)",                       "appliesTo": "Huvudgrupp", "details": "Förboka 07:30-slot 14 dgr innan.",                                                                    "deadline": "2027-06-07",          "timezone": "" },
     { "id": "chk-13", "category": "4. Biljettsläpp – Före resan",     "task": "Förbjudna staden (15 jun)",                                      "appliesTo": "Huvudgrupp", "details": "Släpps 7 dgr innan kl. 14:00 CEST. Ha allas passnummer klara i förväg.",                              "deadline": "2027-06-08 14:00 CEST","timezone": "CEST" },
-    { "id": "chk-14", "category": "4. Biljettsläpp – Före resan",     "task": "Himmelska fridens torg + Digital Arrival Card",                  "appliesTo": "Huvudgrupp", "details": "Gratis torgslot i WeChat + gratis Digital Arrival Card 24–72 h före ankomst.",                        "deadline": "2027-06-09",          "timezone": "", "url": "https://s.nia.gov.cn/ArrivalCardFillingPC/entry-registation-home", "urlLabel": "Arrival Card" },
+    { "id": "chk-14b","category": "4. Biljettsläpp – Före resan",     "task": "Himmelska fridens torg – gratis slot (15 jun)",                  "appliesTo": "Huvudgrupp", "details": "Boka gratis torgslot i WeChat 1–7 dgr innan (backup utan torgkö: via Donghuamen).",                   "deadline": "2027-06-09",          "timezone": "" },
+    { "id": "chk-14", "category": "4. Biljettsläpp – Före resan",     "task": "Digital China Arrival Card (huvudgrupp)",                        "appliesTo": "Huvudgrupp", "details": "Fyll i gratis online 24–72 h före ankomst 12 jun.",                                                   "deadline": "2027-06-09 – 06-11",  "timezone": "", "url": "https://s.nia.gov.cn/ArrivalCardFillingPC/", "urlLabel": "Arrival Card" },
     { "id": "chk-15", "category": "4. Biljettsläpp – Före resan",     "task": "Jinshanling Great Wall – måndagsshuttle (14 jun)",               "appliesTo": "Huvudgrupp", "details": "Statliga bussen går inte måndagar – förboka kommersiell shuttle (~08:00).",                           "deadline": "2027-06-10",          "timezone": "" },
     { "id": "chk-15b","category": "4. Biljettsläpp – Före resan",     "task": "Terrakottaarmén – förbokad entré (18 jun)",                      "appliesTo": "Huvudgrupp", "details": "Förboka entré 3–7 dagar innan med passnummer.",                                                       "deadline": "2027-06-11",          "timezone": "" },
-    { "id": "chk-15c","category": "4. Biljettsläpp – Före resan",     "task": "Tåg: Chengdu → Chongqing (26 jun)",                              "appliesTo": "Huvudgrupp", "details": "Railway12306, direktsnabbtåg G, 15 dgr innan.",                                                       "deadline": "2027-06-11",          "timezone": "" },
-    { "id": "chk-16", "category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Chongqing → Dali (30 jun)",                                 "appliesTo": "Alla",       "details": "Bara ~2 direkttåg/dag (~06:41 och ~13:30) – boka exakt 15 dgr innan.",                                "deadline": "2027-06-15 (CN)",     "timezone": "CN" },
+    { "id": "chk-15c","category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Chengdu → Chongqing (26 jun)",                              "appliesTo": "Huvudgrupp", "details": "Railway12306, direktsnabbtåg G, 14 dgr före avresa (ankomstdag i Beijing).",                          "deadline": "2027-06-12 (CN)",     "timezone": "CN" },
+    { "id": "chk-16", "category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Chongqing → Dali (30 jun)",                                 "appliesTo": "Alla",       "details": "Bara ~2 direkttåg/dag (~06:41 och ~13:30) – boka exakt 14 dgr före avresa.",                          "deadline": "2027-06-16 (CN)",     "timezone": "CN" },
     { "id": "chk-17", "category": "5. Biljettsläpp – På plats i Kina","task": "(Valfri) Sanxingdui Museum (22 jun)",                            "appliesTo": "Huvudgrupp", "details": "Släpps 5 dgr innan kl. 20:00 CN (säljer slut snabbt).",                                               "deadline": "2027-06-17 20:00 CN", "timezone": "CN" },
-    { "id": "chk-18", "category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Dali → Lijiang (4 jul)",                                    "appliesTo": "Alla",       "details": "Railway12306, 15 dgr innan.",                                                                         "deadline": "2027-06-19 (CN)",     "timezone": "CN" },
-    { "id": "chk-19", "category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Lijiang → Shangri-La (7 jul)",                              "appliesTo": "Alla",       "details": "Railway12306, 15 dgr innan.",                                                                         "deadline": "2027-06-22 (CN)",     "timezone": "CN" },
-    { "id": "chk-20", "category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Shangri-La → Kunming (10 jul)",                             "appliesTo": "Alla",       "details": "Railway12306, 15 dgr innan.",                                                                         "deadline": "2027-06-25 (CN)",     "timezone": "CN" },
-    { "id": "chk-21", "category": "5. Biljettsläpp – På plats i Kina","task": "Kompis: Digital Arrival Card + 3C-powerbank",                    "appliesTo": "Kompis",     "details": "Digital Arrival Card 24–72 h före ankomst. Köp 3C-powerbank i Chongqing.",                            "deadline": "2027-06-26 – 06-29",  "timezone": "", "url": "https://s.nia.gov.cn/ArrivalCardFillingPC/entry-registation-home", "urlLabel": "Arrival Card" },
+    { "id": "chk-18", "category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Dali → Lijiang (4 jul)",                                    "appliesTo": "Alla",       "details": "Railway12306, 14 dgr före avresa.",                                                                   "deadline": "2027-06-20 (CN)",     "timezone": "CN" },
+    { "id": "chk-19", "category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Lijiang → Shangri-La (7 jul)",                              "appliesTo": "Alla",       "details": "Railway12306, 14 dgr före avresa.",                                                                   "deadline": "2027-06-23 (CN)",     "timezone": "CN" },
+    { "id": "chk-20", "category": "5. Biljettsläpp – På plats i Kina","task": "Tåg: Shangri-La → Kunming (10 jul)",                             "appliesTo": "Alla",       "details": "Railway12306, 14 dgr före avresa.",                                                                   "deadline": "2027-06-26 (CN)",     "timezone": "CN" },
+    { "id": "chk-21", "category": "5. Biljettsläpp – På plats i Kina","task": "Kompis: Digital Arrival Card + 3C-powerbank",                    "appliesTo": "Kompis",     "details": "Digital Arrival Card 24–72 h före ankomst. Köp 3C-powerbank i Chongqing vid inrikes anslutning hem.", "deadline": "2027-06-26 – 06-29",  "timezone": "", "url": "https://s.nia.gov.cn/ArrivalCardFillingPC/", "urlLabel": "Arrival Card" },
     { "id": "chk-22", "category": "5. Biljettsläpp – På plats i Kina","task": "Jade Dragon Glacier-linbana (5 jul)",                            "appliesTo": "Alla",       "details": "Släpps 7 dgr innan kl. 20:00 CN – boka morgonslot via Trip.com eller hotellet i Lijiang.",            "deadline": "2027-06-28 20:00 CN", "timezone": "CN" },
     { "id": "chk-23", "category": "5. Biljettsläpp – På plats i Kina","task": "(Valfri) Pudacuo National Park (9 jul)",                         "appliesTo": "Alla",       "details": "Förboka 7 dgr innan via Trip.com/WeChat.",                                                            "deadline": "2027-07-02 (CN)",     "timezone": "CN" }
   ],
   "taxiCards": [
     { "day": 1,  "city": "Beijing",    "label": "Beijing Capital Airport (PEK)", "cn": "北京首都国际机场", "pinyin": "Běijīng Shǒudū Guójì Jīchǎng" },
     { "day": 2,  "city": "Beijing",    "label": "Shichahai", "cn": "什刹海", "pinyin": "Shíchàhǎi" },
-    { "day": 2,  "city": "Beijing",    "label": "Gulou (Drum Tower)", "cn": "鼓楼", "pinyin": "Gǔlóu" },
+    { "day": 2,  "city": "Beijing",    "label": "Gulou (Drum Tower)", "cn": "北京鼓楼", "pinyin": "Běijīng Gǔlóu" },
     { "day": 2,  "city": "Beijing",    "label": "Lamatemplet (Yonghegong)", "cn": "雍和宫", "pinyin": "Yōnghégōng" },
     { "day": 2,  "city": "Beijing",    "label": "Sanlitun", "cn": "三里屯", "pinyin": "Sānlǐtún" },
     { "day": 3,  "city": "Beijing",    "label": "Jinshanling Great Wall", "cn": "金山岭长城", "pinyin": "Jīnshānlǐng Chángchéng" },
@@ -1237,7 +1243,7 @@ window.TRIP_DATA = {
     { "day": 15, "city": "Chongqing",  "label": "Chongqing West Station", "cn": "重庆西站", "pinyin": "Chóngqìng Xīzhàn" },
     { "day": 15, "city": "Chongqing",  "label": "Hongyadong", "cn": "洪崖洞", "pinyin": "Hóngyádòng" },
     { "day": 15, "city": "Chongqing",  "label": "Qiansimen Bridge", "cn": "千厮门大桥", "pinyin": "Qiānsīmén Dàqiáo" },
-    { "day": 15, "city": "Chongqing",  "label": "Jiu Jie (9th Street)", "cn": "九街", "pinyin": "Jiǔ Jiē" },
+    { "day": 15, "city": "Chongqing",  "label": "Jiu Jie (9th Street)", "cn": "重庆九街", "pinyin": "Chóngqìng Jiǔ Jiē" },
     { "day": 16, "city": "Chongqing",  "label": "Liziba Monorail", "cn": "李子坝轻轨站", "pinyin": "Lǐzibà Qīngguǐzhàn" },
     { "day": 16, "city": "Chongqing",  "label": "Yangtze River Cableway", "cn": "长江索道", "pinyin": "Chángjiāng Suǒdào" },
     { "day": 16, "city": "Chongqing",  "label": "Ciqikou Old Town", "cn": "磁器口古镇", "pinyin": "Cíqìkǒu Gǔzhèn" },
@@ -1251,27 +1257,27 @@ window.TRIP_DATA = {
     { "day": 19, "city": "Dali",       "label": "Renmin Lu", "cn": "大理古城人民路", "pinyin": "Dàlǐ Gǔchéng Rénmín Lù" },
     { "day": 20, "city": "Dali",       "label": "Erhai Lake (Caicun Wharf)", "cn": "才村码头", "pinyin": "Cáicūn Mǎtóu" },
     { "day": 20, "city": "Dali",       "label": "Panxi S-kurvan", "cn": "磻溪S弯", "pinyin": "Pánxī S-wān" },
-    { "day": 21, "city": "Dali",       "label": "De Tre Pagoderna", "cn": "崇圣寺三塔", "pinyin": "Chóngshèngsì Sāntǎ" },
-    { "day": 21, "city": "Dali",       "label": "Cangshan Cableway", "cn": "苍山索道", "pinyin": "Cāngshān Suǒdào" },
+    { "day": 21, "city": "Dali",       "label": "De tre pagoderna", "cn": "崇圣寺三塔", "pinyin": "Chóngshèngsì Sāntǎ" },
+    { "day": 21, "city": "Dali",       "label": "Cangshan (Ximatan-linbanan)", "cn": "苍山洗马潭索道", "pinyin": "Cāngshān Xǐmǎtán Suǒdào" },
     { "day": 22, "city": "Dali",       "label": "Xizhou Ancient Town", "cn": "喜洲古镇", "pinyin": "Xǐzhōu Gǔzhèn" },
     { "day": 23, "city": "Dali",       "label": "Dali Railway Station", "cn": "大理站", "pinyin": "Dàlǐ Zhàn" },
     { "day": 23, "city": "Lijiang",    "label": "Lijiang Railway Station", "cn": "丽江站", "pinyin": "Lìjiāng Zhàn" },
     { "day": 23, "city": "Lijiang",    "label": "Lijiang Old Town", "cn": "丽江古城", "pinyin": "Lìjiāng Gǔchéng" },
     { "day": 23, "city": "Lijiang",    "label": "Black Dragon Pool", "cn": "黑龙潭公园", "pinyin": "Hēilóngtán Gōngyuán" },
-    { "day": 24, "city": "Lijiang",    "label": "Jade Dragon Snow Mountain", "cn": "玉龙雪山冰川公园", "pinyin": "Yùlóng Xuěshān Bīngchuān Gōngyuán" },
+    { "day": 24, "city": "Lijiang",    "label": "Jade Dragon (besökscenter)", "cn": "玉龙雪山游客中心", "pinyin": "Yùlóng Xuěshān Yóukè Zhōngxīn" },
     { "day": 24, "city": "Lijiang",    "label": "Blue Moon Valley", "cn": "蓝月谷", "pinyin": "Lányuè Gǔ" },
     { "day": 25, "city": "Lijiang",    "label": "Shuhe Ancient Town", "cn": "束河古镇", "pinyin": "Shùhé Gǔzhèn" },
     { "day": 26, "city": "Lijiang",    "label": "Lijiang Railway Station", "cn": "丽江站", "pinyin": "Lìjiāng Zhàn" },
     { "day": 26, "city": "Shangri-La", "label": "Shangri-La Station", "cn": "香格里拉站", "pinyin": "Xiānggélǐlā Zhàn" },
     { "day": 26, "city": "Shangri-La", "label": "Dukezong Old Town", "cn": "独克宗古城", "pinyin": "Dúkèzōng Gǔchéng" },
     { "day": 26, "city": "Shangri-La", "label": "Guishan Temple", "cn": "龟山公园", "pinyin": "Guīshān Gōngyuán" },
-    { "day": 27, "city": "Shangri-La", "label": "Songzanlin Monastery", "cn": "噶丹松赞林寺", "pinyin": "Sōngzànlínsì" },
+    { "day": 27, "city": "Shangri-La", "label": "Songzanlin Monastery", "cn": "噶丹松赞林寺", "pinyin": "Gádān Sōngzànlínsì" },
     { "day": 27, "city": "Shangri-La", "label": "Napa Lake", "cn": "纳帕海", "pinyin": "Nàpàhǎi" },
     { "day": 28, "city": "Shangri-La", "label": "Pudacuo National Park", "cn": "普达措国家公园", "pinyin": "Pǔdácuò Guójiā Gōngyuán" },
     { "day": 29, "city": "Shangri-La", "label": "Shangri-La Station", "cn": "香格里拉站", "pinyin": "Xiānggélǐlā Zhàn" },
     { "day": 29, "city": "Kunming",    "label": "Kunming Railway Station", "cn": "昆明站", "pinyin": "Kūnmíng Zhàn" },
     { "day": 29, "city": "Kunming",    "label": "Green Lake Park", "cn": "昆明翠湖公园", "pinyin": "Kūnmíng Cuìhú Gōngyuán" },
-    { "day": 29, "city": "Kunming",    "label": "Wenlin Street", "cn": "文林街", "pinyin": "Wénlín Jiē" },
+    { "day": 29, "city": "Kunming",    "label": "Wenlin Street", "cn": "昆明文林街", "pinyin": "Kūnmíng Wénlín Jiē" },
     { "day": 30, "city": "Kunming",    "label": "Kunming Airport (KMG)", "cn": "昆明长水国际机场", "pinyin": "Kūnmíng Chángshuǐ Guójì Jīchǎng" }
   ],
   "emergencyContacts": [

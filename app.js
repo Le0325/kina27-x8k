@@ -1,5 +1,5 @@
 // ============================================================================
-// KINA 2027 – APP-LOGIK v16 (Sammankopplad Ruttkarta ↔ Höjdprofil med 8 städer + 6 utflyktsdiamanter)
+// KINA 2027 – APP-LOGIK v20 (Sammankopplad Ruttkarta ↔ Höjdprofil, 2-vägsbokning, galleri & budgetsimulator)
 // ============================================================================
 
 (function () {
@@ -453,7 +453,7 @@
     const areaPts = `${coords[0].x},${baseY} ${linePts} ${coords[coords.length - 1].x},${baseY}`;
 
     el.innerHTML = `
-      <svg class="elev-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Höjdprofil för 8 övernattningsstäder och 6 utflykter från Beijing 43 m upp till Jade Dragon 4 680 m">
+      <svg class="elev-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Höjdprofil för 8 övernattningsstäder och 6 utflykter från Beijing 43 m upp till Jade Dragon 4 680 m">
         <defs>
           <linearGradient id="elevFillGrad" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="var(--terra)" stop-opacity="0.24"/>
@@ -484,7 +484,7 @@
             <line x1="${wp.hostX}" y1="${wp.hostY}" x2="${wp.x}" y2="${wp.y}" class="elev-wp-link" pointer-events="none" />
             <circle cx="${wp.x}" cy="${wp.y}" r="18" fill="transparent" />
             <polygon points="${wp.x},${(wp.y - 5.8).toFixed(1)} ${(wp.x + 5.8).toFixed(1)},${wp.y} ${wp.x},${(wp.y + 5.8).toFixed(1)} ${(wp.x - 5.8).toFixed(1)},${wp.y}" class="elev-diamond" pointer-events="none" />
-            ${wp.showPeakLabel ? `<text x="${wp.x}" y="${wp.y - 10}" text-anchor="middle" class="elev-wp-lbl" pointer-events="none">${esc(wp.id === 'jadedragon' ? 'Jade Dragon 4 680 m' : 'Pudacuo 3 800 m')}</text>` : ''}
+            ${wp.showPeakLabel ? `<text x="${wp.x}" y="${wp.y - 10}" text-anchor="middle" class="elev-wp-lbl">${esc(wp.id === 'jadedragon' ? 'Jade Dragon 4 680 m' : 'Pudacuo 3 800 m')}</text>` : ''}
           </g>
         `).join('')}
       </svg>
@@ -596,7 +596,7 @@
               <span class="cg-num">${String(idx + 1).padStart(2, '0')}</span>
               ${hasMulti ? `
                 <div class="cg-gal-dots" role="tablist" aria-label="Bilder för ${esc(c.name)}">
-                  ${gal.map((g, gi) => `<button type="button" class="cg-gal-dot ${gi === 0 ? 'active' : ''}" data-gal-idx="${gi}" data-gal-city="${esc(c.id)}" aria-label="Bild ${gi + 1}: ${esc(g.caption || c.name)}"></button>`).join('')}
+                  ${gal.map((g, gi) => `<button type="button" class="cg-gal-dot ${gi === 0 ? 'active' : ''}" role="tab" aria-selected="${gi === 0}" data-gal-idx="${gi}" data-gal-city="${esc(c.id)}" aria-label="Bild ${gi + 1}: ${esc(g.caption || c.name)}"><span class="cg-gal-dot-bar" aria-hidden="true"></span></button>`).join('')}
                 </div>
               ` : ''}
             </div>
@@ -653,7 +653,11 @@
         img.alt = item.caption || city.name;
         img.style.objectPosition = item.pos || 'center';
       }
-      card.querySelectorAll('.cg-gal-dot').forEach((d, di) => d.classList.toggle('active', di === idx));
+      card.querySelectorAll('.cg-gal-dot').forEach((d, di) => {
+        const isAct = di === idx;
+        d.classList.toggle('active', isAct);
+        d.setAttribute('aria-selected', String(isAct));
+      });
     }
 
     gridEl.addEventListener('click', e => {
@@ -739,8 +743,23 @@
       line.on('mouseout', () => line.setStyle({ weight: 3.2, opacity: 0.94 }));
     });
 
+    const wpOverviewOffsets = {
+      jinshanling: [8, -8],
+      terracotta:  [15, -4],
+      leshan:      [-8, 10],
+      dazu:        [-15, -6],
+      jadedragon:  [15, -10],
+      pudacuo:     [16, -6],
+    };
+
     (DATA.waypoints || []).forEach(wp => {
-      const wpIcon = L.divIcon({ className: '', html: '<div class="waypoint-marker"></div>', iconSize: [14, 14], iconAnchor: [7, 7] });
+      const [dx, dy] = wpOverviewOffsets[wp.id] || [0, 0];
+      const wpIcon = L.divIcon({
+        className: '',
+        html: `<div class="waypoint-marker" style="--wp-dx:${dx}px;--wp-dy:${dy}px" aria-label="Utflykt: ${esc(wp.name)}"></div>`,
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      });
       const elevBit = wp.elevationM ? ` • ${wp.elevationM.toLocaleString('sv-SE')} möh` : '';
       const wpImgHtml = wp.photo
         ? `<img class="wp-popup-img" src="${esc(wp.photo)}" alt="${esc(wp.name)}" />`
@@ -756,13 +775,19 @@
           </div>
         </div>
       `;
-      wp._marker = L.marker([wp.lat, wp.lng], { icon: wpIcon, zIndexOffset: 300 }).addTo(leafletMap).bindPopup(wpPopup);
+      wp._marker = L.marker([wp.lat, wp.lng], {
+        icon: wpIcon,
+        title: `Utflykt: ${wp.name}`,
+        alt: `Utflykt: ${wp.name}`,
+        zIndexOffset: 620,
+        riseOnHover: true,
+      }).addTo(leafletMap).bindPopup(wpPopup);
       wp._marker.on('click', () => selectRouteFocus('waypoint', wp.id, { flyMap: false }));
     });
 
     DATA.cities.forEach((c, idx) => {
       allBoundsCoords.push([c.lat, c.lng]);
-      const icon = L.divIcon({ className: '', html: `<div class="china-marker">${idx + 1}</div>`, iconSize: [24, 24], iconAnchor: [12, 12] });
+      const icon = L.divIcon({ className: '', html: `<div class="china-marker">${idx + 1}</div>`, iconSize: [22, 22], iconAnchor: [11, 11] });
       const popupHtml = `
         <div style="font-family:system-ui,sans-serif;min-width:200px;color:var(--text)">
           <div style="font-weight:700;font-size:14px;margin-bottom:2px">${String(idx + 1).padStart(2, '0')} ${esc(c.name)} <span style="color:var(--text-muted);font-weight:500">${esc(c.cn)}</span></div>
@@ -774,12 +799,24 @@
           </div>
         </div>
       `;
-      c._marker = L.marker([c.lat, c.lng], { icon, zIndexOffset: 500 }).addTo(leafletMap).bindPopup(popupHtml);
+      c._marker = L.marker([c.lat, c.lng], {
+        icon,
+        title: c.name,
+        alt: c.name,
+        zIndexOffset: 500 + idx * 10,
+        riseOnHover: true,
+      }).addTo(leafletMap).bindPopup(popupHtml);
       c._marker.on('click', () => selectRouteFocus('city', c.id, { flyMap: false }));
     });
 
     allMapBounds = L.latLngBounds(allBoundsCoords);
     leafletMap.fitBounds(allMapBounds, { padding: [30, 30] });
+
+    const syncOverviewZoomClass = () => {
+      mapEl.classList.toggle('is-overview-zoom', leafletMap.getZoom() <= 6);
+    };
+    leafletMap.on('zoomend', syncOverviewZoomClass);
+    syncOverviewZoomClass();
 
     mapEl.addEventListener('click', e => {
       const dayLink = e.target.closest('[data-popup-day]');
@@ -798,25 +835,25 @@
   let currentTripDay = null;
 
   function updateCountdown() {
-    // Use China time (+08:00) during the trip so day number matches local Beijing/Yunnan date
-    const startCn = new Date(`${DATA.meta.startDate || '2027-06-11'}T00:00:00+08:00`).getTime();
-    const endCn   = new Date(`${DATA.meta.endDate || '2027-07-11'}T23:59:59+08:00`).getTime();
-    const depSe   = new Date(DATA.meta.departureIso || '2027-06-11T00:00:00+02:00').getTime();
-    const now     = Date.now();
-    const lbl     = document.getElementById('countdown-label');
+    // Count down to Swedish departure day (11 jun CEST), then use China time (+08:00) for Dag 1–30
+    const depSe    = new Date(DATA.meta.departureIso || '2027-06-11T00:00:00+02:00').getTime();
+    const day1Cn   = new Date('2027-06-12T00:00:00+08:00').getTime();
+    const endCn    = new Date(`${DATA.meta.endDate || '2027-07-11'}T23:59:59+08:00`).getTime();
+    const now      = Date.now();
+    const lbl      = document.getElementById('countdown-label');
     const todayBtn = document.getElementById('btn-jump-today');
+    const hrsUnit  = document.getElementById('cd-hours-unit');
+    const minUnit  = document.getElementById('cd-mins-unit');
 
-    if (now >= startCn && now <= endCn) {
-      const dayIdx = Math.min(30, Math.max(0, Math.floor((now - startCn) / 86400000)));
+    if (now >= depSe && now <= endCn) {
+      const dayIdx = now < day1Cn ? 0 : Math.min(30, 1 + Math.floor((now - day1Cn) / 86400000));
       currentTripDay = dayIdx;
       const dayObj = DATA.days.find(d => d.day === dayIdx);
       lbl.textContent = 'PÅGÅR NU';
       document.getElementById('cd-days').textContent = `DAG ${String(dayIdx).padStart(2, '0')}`;
       document.getElementById('cd-days-lbl').textContent = dayObj ? dayObj.hotelCity : 'Kina';
-      document.getElementById('cd-hours').textContent = '';
-      document.getElementById('cd-hours-lbl').textContent = '';
-      document.getElementById('cd-mins').textContent = '';
-      document.getElementById('cd-mins-lbl').textContent = '';
+      if (hrsUnit) hrsUnit.hidden = true;
+      if (minUnit) minUnit.hidden = true;
       document.getElementById('cd-sep-1').hidden = true;
       document.getElementById('cd-sep-2').hidden = true;
       if (todayBtn) {
@@ -828,6 +865,8 @@
 
     currentTripDay = null;
     if (todayBtn) todayBtn.hidden = true;
+    if (hrsUnit) hrsUnit.hidden = false;
+    if (minUnit) minUnit.hidden = false;
     document.getElementById('cd-sep-1').hidden = false;
     document.getElementById('cd-sep-2').hidden = false;
     document.getElementById('cd-days-lbl').textContent = 'dgr';
@@ -908,7 +947,8 @@
       if (state.scheduleTraveler === 'with-friend' && d.friendStatus !== 'Ja') return false;
       if (state.scheduleFixedOnly && d.dayType !== 'fixed' && !d.bookingAlert) return false;
       if (q) {
-        const hay = `${d.day} ${d.date} ${d.weekday} ${d.title} ${d.hotelCity} ${d.transport} ${d.activities} ${d.practical} ${d.foodToTry}`.toLowerCase();
+        const placesHay = (d.places || []).map(p => `${p.label || ''} ${p.cn || ''}`).join(' ');
+        const hay = `${d.day} ${d.date} ${d.weekday} ${d.title} ${d.hotelCity} ${d.transport} ${d.activities} ${d.practical} ${d.foodToTry} ${placesHay}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -955,7 +995,7 @@
                 <span class="cg-num">${String(cityIdx).padStart(2, '0')}</span>
                 <div>
                   <h2 class="csh-title">${esc(c.name)} <span class="cg-cn">${esc(c.cn)}</span></h2>
-                  <div class="csh-meta mono">${esc(c.dates)} • ${c.nights} ${c.nights === 1 ? 'natt' : 'nätter'} • ${esc(c.elevation)} • ${esc(c.temp)}</div>
+                  <div class="csh-meta mono"><span class="nowrap">${esc(c.dates)}</span> • <span class="nowrap">${c.nights} ${c.nights === 1 ? 'natt' : 'nätter'}</span> • <span class="nowrap">${esc(c.elevation)}</span> • <span class="nowrap">${esc(c.temp)}</span></div>
                 </div>
               </div>
               <span class="csh-travelers-tag">${esc(c.travelers)}</span>
@@ -1108,6 +1148,15 @@
 
     const fxRateInp = document.getElementById('fx-rate-input');
     if (fxRateInp && document.activeElement !== fxRateInp) fxRateInp.value = fx.toFixed(2);
+
+    const bBannerSub = document.getElementById('b-banner-sub');
+    if (bBannerSub) {
+      bBannerSub.textContent = `Räknat på kurs ${fx.toFixed(2).replace('.', ',')}, ${state.sim.bufferPct} % buffert och fullpris på alla aktiviteter och dagsturer.`;
+    }
+    const bCatSub = document.getElementById('b-cat-sub');
+    if (bCatSub) {
+      bCatSub.textContent = `Inkl. ${state.sim.bufferPct} % buffert`;
+    }
 
     const heroMainTotal = document.getElementById('hero-main-total');
     if (heroMainTotal) heroMainTotal.textContent = fmtSek(b.main.total);
@@ -1327,9 +1376,12 @@
     const resetBtn = document.getElementById('btn-reset-checklist');
     if (resetBtn) resetBtn.disabled = doneCount === 0;
 
-    // Proactive "Next action" highlight (first chronologically unchecked item)
+    // Proactive "Next action" highlight (first chronologically unchecked item, respecting Kompis filter)
     const nextBox = document.getElementById('chk-next-box');
-    const nextItem = DATA.checklist.find(c => !state.checklistDone[c.id]);
+    const nextPool = state.chkFilter === 'kompis'
+      ? DATA.checklist.filter(c => c.appliesTo === 'Kompis' || c.appliesTo === 'Alla')
+      : DATA.checklist;
+    const nextItem = nextPool.find(c => !state.checklistDone[c.id]);
     if (nextBox) {
       if (nextItem) {
         const nextLink = nextItem.url
@@ -1917,5 +1969,5 @@
   registerServiceWorker();
 
   const initialHash = window.location.hash.replace('#', '');
-  if (VALID_TABS.includes(initialHash)) switchTab(initialHash, false);
+  switchTab(VALID_TABS.includes(initialHash) ? initialHash : 'oversikt', false, true);
 })();

@@ -42,10 +42,10 @@
       </a>
 
       <nav class="desktop-nav" aria-label="Huvudmeny">
-        <button class="nav-pill active" data-tab="oversikt">Översikt</button>
+        <button class="nav-pill active" data-tab="oversikt" aria-current="page">Översikt</button>
         <button class="nav-pill" data-tab="schema">Schema <span class="nav-count">31</span></button>
         <button class="nav-pill" data-tab="budget">Budget</button>
-        <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/24</span></button>
+        <button class="nav-pill" data-tab="checklista">Checklista <span class="nav-count" id="nav-check-count">0/25</span></button>
       </nav>
 
       <div class="topbar-tools">
@@ -84,9 +84,9 @@
             <div class="countdown-grid">
               <div class="cd-unit"><span class="cd-num" id="cd-days">–</span><span class="cd-lbl" id="cd-days-lbl">dgr</span></div>
               <div class="cd-sep" id="cd-sep-1">:</div>
-              <div class="cd-unit"><span class="cd-num" id="cd-hours">–</span><span class="cd-lbl" id="cd-hours-lbl">tim</span></div>
+              <div class="cd-unit" id="cd-hours-unit"><span class="cd-num" id="cd-hours">–</span><span class="cd-lbl" id="cd-hours-lbl">tim</span></div>
               <div class="cd-sep" id="cd-sep-2">:</div>
-              <div class="cd-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl" id="cd-mins-lbl">min</span></div>
+              <div class="cd-unit" id="cd-mins-unit"><span class="cd-num" id="cd-mins">–</span><span class="cd-lbl" id="cd-mins-lbl">min</span></div>
             </div>
             <button type="button" class="btn btn-sm hero-today-btn" id="btn-jump-today" hidden>Hoppa till idag →</button>
           </div>
@@ -215,7 +215,7 @@
         <div class="schedule-tools-row">
           <div class="search-inline">
             <svg class="search-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="search" id="schedule-search" class="input sm search-input" placeholder="Sök stad, plats, tåg eller mat..." aria-label="Sök i schemat" />
+            <input type="search" id="schedule-search" class="input sm search-input" placeholder="Sök plats, tåg eller mat..." aria-label="Sök i schemat" />
           </div>
           <label class="toggle-chip">
             <input type="checkbox" id="schedule-fixed-only" />
@@ -241,12 +241,12 @@
         <div class="tab-hero-inner">
           <div>
             <h1>Budget</h1>
-            <p class="tab-hero-sub">Räknat på kurs 1,60, 10 % buffert och fullpris på alla aktiviteter och dagsturer.</p>
+            <p class="tab-hero-sub" id="b-banner-sub">Räknat på kurs 1,60, 10 % buffert och fullpris på alla aktiviteter och dagsturer.</p>
           </div>
           <div class="segmented" id="budget-view-toggle" role="tablist" aria-label="Välj vems budget">
-            <button class="seg-btn active" data-bview="main">Huvudgrupp (30 dgr)</button>
-            <button class="seg-btn" data-bview="friend">Kompis (13 dgr)</button>
-            <button class="seg-btn" data-bview="group">Hela gänget</button>
+            <button class="seg-btn active" data-bview="main" role="tab" aria-selected="true">Huvudgrupp (30 dgr)</button>
+            <button class="seg-btn" data-bview="friend" role="tab" aria-selected="false">Kompis (13 dgr)</button>
+            <button class="seg-btn" data-bview="group" role="tab" aria-selected="false">Hela gänget</button>
           </div>
         </div>
       </div>
@@ -292,7 +292,7 @@
         <div class="card-header">
           <div>
             <h2>Per kategori</h2>
-            <p class="muted">Inkl. 10 % buffert</p>
+            <p class="muted" id="b-cat-sub">Inkl. 10 % buffert</p>
           </div>
         </div>
         <div id="budget-category-bars" class="cat-bars"></div>
@@ -306,7 +306,7 @@
         </summary>
         <div class="detail-tabs-inner">
           <div class="detail-tab-bar" role="tablist">
-            <button class="dtab active" data-dtab="activities" id="dtab-btn-activities" role="tab" aria-selected="true">Aktiviteter (26)</button>
+            <button class="dtab active" data-dtab="activities" id="dtab-btn-activities" role="tab" aria-selected="true">Aktiviteter (27)</button>
             <button class="dtab" data-dtab="hotels" id="dtab-btn-hotels" role="tab" aria-selected="false">Boende (9)</button>
             <button class="dtab" data-dtab="transport" id="dtab-btn-transport" role="tab" aria-selected="false">Snabbtåg (11)</button>
             <button class="dtab" data-dtab="pretravel" role="tab" aria-selected="false">Före avresa &amp; Övrigt</button>
@@ -414,7 +414,7 @@
 
       <div class="progress-strip">
         <div class="progress-card-top">
-          <strong id="chk-progress-title">0 av 24 klara</strong>
+          <strong id="chk-progress-title">0 av 25 klara</strong>
           <span class="mono big-pct" id="chk-progress-pct">0%</span>
         </div>
         <div class="progress-track"><div class="progress-fill jade" id="chk-progress-bar" style="width:0%"></div></div>
@@ -440,7 +440,7 @@
   </footer>
 
   <nav class="mobile-nav" aria-label="Mobilmeny">
-    <button class="mnav-btn active" data-tab="oversikt">
+    <button class="mnav-btn active" data-tab="oversikt" aria-current="page">
       <svg class="mnav-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
       <span>Översikt</span>
     </button>

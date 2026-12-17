@@ -1,8 +1,10 @@
 // ============================================================================
-// KINA 2027 – OFFLINE SERVICE WORKER (v19)
+// KINA 2027 – OFFLINE SERVICE WORKER (v20)
 // ============================================================================
 
-const CACHE_NAME = 'kina2027-pwa-v19b';
+const CACHE_NAME = 'kina2027-pwa-v20';
+const NETWORK_TIMEOUT_MS = 2800;
+
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -65,6 +67,49 @@ self.addEventListener('activate', event => {
   );
 });
 
+function isDynamicAsset(req, url) {
+  if (req.mode === 'navigate') return true;
+  return /\.(html|js|css|json)$/i.test(url.pathname) || url.pathname.endsWith('/');
+}
+
+function networkWithTimeout(req) {
+  const fetchPromise = fetch(req).then(res => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then(c => c.put(req, copy));
+    }
+    return res;
+  });
+  fetchPromise.catch(() => {});
+
+  const timeoutPromise = new Promise((_, reject) => {
+    setTimeout(() => reject(new Error('network-timeout')), NETWORK_TIMEOUT_MS);
+  });
+
+  return Promise.race([fetchPromise, timeoutPromise]).catch(() =>
+    caches.match(req).then(hit => {
+      if (hit) return hit;
+      if (req.mode === 'navigate') return caches.match('./index.html');
+      return Response.error();
+    })
+  );
+}
+
+function staleWhileRevalidate(req) {
+  return caches.match(req).then(cached => {
+    const netFetch = fetch(req)
+      .then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then(c => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => cached);
+    return cached || netFetch;
+  });
+}
+
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -74,15 +119,7 @@ self.addEventListener('fetch', event => {
 
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(req)
-        .then(res => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then(c => c.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
+      isDynamicAsset(req, url) ? networkWithTimeout(req) : staleWhileRevalidate(req)
     );
   }
 });
